@@ -15,5 +15,5 @@ if defined NEON_URL (
 ) else (
   set /p "NEON_URL=Paste your Neon connection string and press Enter: "
 )
-"C:\Program Files\PostgreSQL\18\bin\psql.exe" "!NEON_URL!" -v ON_ERROR_STOP=1 -f migrations-f refresh-shows.sql04_posters.sql
+"C:\Program Files\PostgreSQL\18\bin\psql.exe" "!NEON_URL!" -v ON_ERROR_STOP=1 -f migrations_posters.sql
 pause
