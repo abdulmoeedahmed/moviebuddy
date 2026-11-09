@@ -3,6 +3,10 @@
 Cinema browsing and ticket booking for Karachi: showtimes, a live seat map, seat holds,
 payment (simulated), e-tickets and an admin dashboard.
 
+**Live:** <https://moviebuddy-q17t.onrender.com>. Hosted on Render, with the database on Neon.
+The free plan sleeps after 15 minutes without visitors, so the first visit after that takes
+up to a minute to load.
+
 | Folder | What it is |
 |---|---|
 | `frontend/` | React + Vite website ([README](frontend/README.md)) |
