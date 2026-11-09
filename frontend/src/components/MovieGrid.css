@@ -1,0 +1,47 @@
+.movie-grid--grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 600px) {
+  .movie-grid--grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+}
+@media (min-width: 900px) {
+  .movie-grid--grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1150px) {
+  .movie-grid--grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px; }
+}
+
+/* Horizontal scrolling strip (used for "Coming Soon") */
+.movie-grid--row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(150px, 46%);
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 8px;
+  scrollbar-width: thin;
+}
+.movie-grid--row > * { scroll-snap-align: start; }
+
+@media (min-width: 600px) {
+  .movie-grid--row { grid-auto-columns: minmax(170px, 30%); }
+}
+@media (min-width: 900px) {
+  .movie-grid--row { grid-auto-columns: minmax(190px, 22%); gap: 18px; }
+}
+
+.movie-grid__empty {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  text-align: center;
+}
+.movie-grid__empty span { font-size: 2rem; }

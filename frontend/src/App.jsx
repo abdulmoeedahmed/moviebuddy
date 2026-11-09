@@ -1,0 +1,95 @@
+import { useEffect } from 'react';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import Navbar from './components/Navbar.jsx';
+import Footer from './components/Footer.jsx';
+import RequireAuth from './components/RequireAuth.jsx';
+import { AuthProvider } from './context/AuthContext.jsx';
+import Home from './pages/Home.jsx';
+import MovieDetails from './pages/MovieDetails.jsx';
+import Cinemas from './pages/Cinemas.jsx';
+import CinemaDetails from './pages/CinemaDetails.jsx';
+import SeatSelection from './pages/SeatSelection.jsx';
+import BookingDetails from './pages/BookingDetails.jsx';
+import MyBookings from './pages/MyBookings.jsx';
+import Login from './pages/Login.jsx';
+import NotFound from './pages/NotFound.jsx';
+import RequireAdmin from './components/RequireAdmin.jsx';
+import AdminLayout from './pages/admin/AdminLayout.jsx';
+import AdminOverview from './pages/admin/AdminOverview.jsx';
+import AdminMovies from './pages/admin/AdminMovies.jsx';
+import AdminCinemas from './pages/admin/AdminCinemas.jsx';
+import AdminShows from './pages/admin/AdminShows.jsx';
+import AdminBookings from './pages/admin/AdminBookings.jsx';
+
+/**
+ * App shell: router + auth provider + the layout every page shares.
+ *
+ *   /                    Home (movies from the API, search, genres)
+ *   /movies/:slug        Movie details + showtimes (filter by city)
+ *   /cinemas             Cinema selection (by city)
+ *   /cinemas/:cinemaId   One cinema's showtimes
+ *   /shows/:showId       Seat selection
+ *   /bookings            My bookings            (sign-in required)
+ *   /bookings/:ref       Payment / e-ticket     (sign-in required)
+ *   /login               Sign in / create account
+ *   /admin/*             Admin dashboard        (admin role required)
+ */
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <ScrollManager />
+        <div className="app">
+          <Navbar />
+          <main id="main">
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/movies/:slug" element={<MovieDetails />} />
+              <Route path="/cinemas" element={<Cinemas />} />
+              <Route path="/cinemas/:cinemaId" element={<CinemaDetails />} />
+              <Route path="/shows/:showId" element={<SeatSelection />} />
+              <Route path="/bookings" element={<RequireAuth><MyBookings /></RequireAuth>} />
+              <Route path="/bookings/:ref" element={<RequireAuth><BookingDetails /></RequireAuth>} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/admin" element={<RequireAdmin><AdminLayout /></RequireAdmin>}>
+                <Route index element={<AdminOverview />} />
+                <Route path="movies" element={<AdminMovies />} />
+                <Route path="cinemas" element={<AdminCinemas />} />
+                <Route path="shows" element={<AdminShows />} />
+                <Route path="bookings" element={<AdminBookings />} />
+              </Route>
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </main>
+          <Footer />
+        </div>
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}
+
+/**
+ * Scrolls to the top on page changes, or to #section links
+ * (retrying briefly while the page's data is still loading).
+ */
+function ScrollManager() {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo(0, 0);
+      return undefined;
+    }
+    let tries = 0;
+    const timer = setInterval(() => {
+      const el = document.getElementById(hash.slice(1));
+      if (el || ++tries > 30) {
+        clearInterval(timer);
+        el?.scrollIntoView({ behavior: 'smooth' });
+      }
+    }, 100);
+    return () => clearInterval(timer);
+  }, [pathname, hash]);
+
+  return null;
+}

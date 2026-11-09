@@ -1,0 +1,96 @@
+.seat-map {
+  padding: 22px 0 8px;
+}
+
+/* curved "screen" glow */
+.seat-map__screen {
+  margin: 0 auto 26px;
+  width: min(80%, 560px);
+  padding-top: 10px;
+  text-align: center;
+  font-size: 0.72rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-top: 4px solid var(--accent);
+  border-radius: 50% 50% 0 0 / 18px 18px 0 0;
+  box-shadow: 0 -12px 30px -10px rgba(255, 77, 90, 0.55);
+}
+
+.seat-map__scroller {
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.seat-map__grid {
+  display: grid;
+  gap: 7px;
+  width: max-content;
+  margin: 0 auto;
+}
+
+.seat-map__row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.seat-map__label {
+  width: 18px;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.seat {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 26px;
+  padding: 0;
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: var(--text);
+  background: #2f3044;
+  border: 1px solid transparent;
+  border-radius: 7px 7px 4px 4px;
+  transition: transform 0.12s, background 0.15s;
+}
+
+@media (min-width: 700px) {
+  .seat { width: 32px; height: 30px; font-size: 0.68rem; }
+  .seat-map__row { gap: 6px; }
+}
+
+button.seat:hover:not(:disabled) { transform: translateY(-2px); background: #45465f; }
+
+.seat--premium { background: #4a3a1a; border-color: rgba(245, 197, 24, 0.5); }
+button.seat--premium:hover:not(:disabled) { background: #5e4a20; }
+.seat--recliner { background: #3b2457; border-color: #8f63c7; }
+.seat--wheelchair { background: #1b3d4f; border-color: #4aa3cf; }
+
+.seat.is-selected,
+.seat.is-selected:hover {
+  background: var(--accent) !important;
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.seat--taken { background: #1a1a22 !important; border-color: #26262f; color: transparent; }
+.seat--unavailable { background: transparent !important; border: 1px dashed #33333f; color: transparent; }
+.seat:disabled { cursor: not-allowed; }
+
+.seat-map__legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 18px;
+  margin: 20px 0 0;
+  padding: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.seat-map__legend li { display: flex; align-items: center; gap: 6px; }
+.seat-map__legend .seat { width: 16px; height: 14px; }

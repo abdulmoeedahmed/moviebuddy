@@ -1,0 +1,7 @@
+# Store text files with LF line endings (what the Linux build servers expect);
+# Windows batch files need CRLF to run correctly.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary

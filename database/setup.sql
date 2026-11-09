@@ -1,0 +1,35 @@
+-- =============================================================================
+-- MovieBuddy - one-step setup (psql script)
+-- Creates the database if needed, then runs schema, seed and constraint tests.
+--
+-- Run from anywhere:
+--   psql -U postgres -f path\to\database\setup.sql
+-- =============================================================================
+
+\encoding UTF8
+\set ON_ERROR_STOP on
+
+-- Create the database only if it does not exist yet.
+SELECT 'CREATE DATABASE moviebuddy ENCODING ''UTF8'''
+WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'moviebuddy') \gexec
+
+\c moviebuddy
+
+\echo '>> Creating schema...'
+\ir schema.sql
+\echo '>> Loading sample data...'
+\ir seed.sql
+\echo '>> Running constraint tests...'
+\ir constraint_tests.sql
+
+\echo '>> Row counts:'
+SELECT 'users' AS table_name, COUNT(*) FROM users
+UNION ALL SELECT 'movies',        COUNT(*) FROM movies
+UNION ALL SELECT 'cinemas',       COUNT(*) FROM cinemas
+UNION ALL SELECT 'halls',         COUNT(*) FROM halls
+UNION ALL SELECT 'seats',         COUNT(*) FROM seats
+UNION ALL SELECT 'shows',         COUNT(*) FROM shows
+UNION ALL SELECT 'bookings',      COUNT(*) FROM bookings
+UNION ALL SELECT 'booking_seats', COUNT(*) FROM booking_seats;
+
+\echo '>> MovieBuddy database is ready.'

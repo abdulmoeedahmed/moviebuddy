@@ -1,0 +1,144 @@
+.movie-page {
+  position: relative;
+  isolation: isolate;
+}
+
+.movie-page__backdrop {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 520px;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 85% 0%, var(--from), transparent 60%),
+    radial-gradient(ellipse at 0% 40%, var(--to), transparent 60%);
+  opacity: 0.55;
+  mask-image: linear-gradient(to bottom, #000 40%, transparent);
+}
+
+.movie-page__header {
+  display: grid;
+  gap: 24px;
+  margin-top: 18px;
+}
+
+@media (min-width: 760px) {
+  .movie-page__header { grid-template-columns: 240px 1fr; gap: 36px; align-items: start; }
+}
+
+.movie-page__poster {
+  width: min(200px, 55%);
+}
+@media (min-width: 760px) {
+  .movie-page__poster { width: 100%; }
+}
+.movie-page__poster .poster { box-shadow: var(--shadow); }
+
+.movie-page__title {
+  font-size: clamp(1.9rem, 5vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.movie-page__tagline { margin-top: 8px; font-style: italic; color: rgba(255, 255, 255, 0.8); }
+
+.movie-page__meta {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+.movie-page__meta li {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.movie-page__rating { color: var(--gold); font-weight: 700; }
+
+.movie-page__genres { margin-top: 12px; color: var(--muted); font-size: 0.9rem; }
+.movie-page__synopsis { margin-top: 14px; max-width: 65ch; color: rgba(255, 255, 255, 0.85); }
+
+.movie-page__credits {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 18px 0 0;
+  font-size: 0.9rem;
+}
+.movie-page__credits dt { color: var(--muted); }
+.movie-page__credits dd { margin: 0; }
+
+/* ---------- Showtimes ---------- */
+.showtimes { margin-top: 44px; }
+.showtimes__title { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; }
+
+.showtimes__cities { margin-top: 12px; }
+
+.showtimes__empty {
+  margin-top: 14px;
+  padding: 24px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+}
+
+.showtimes__days {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin-top: 16px;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.day-chip {
+  flex: 0 0 auto;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+.day-chip.is-active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.showtimes__cinemas { display: grid; gap: 14px; margin-top: 18px; }
+
+.cinema-times {
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.cinema-times__name { font-size: 1.05rem; font-weight: 700; }
+.cinema-times__name span { margin-left: 8px; font-size: 0.82rem; font-weight: 500; color: var(--muted); }
+
+.cinema-times__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.time-chip {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  text-align: left;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.2s, transform 0.15s;
+}
+.time-chip:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-2px); }
+.time-chip:disabled { opacity: 0.45; cursor: not-allowed; }
+.time-chip strong { font-size: 1.05rem; }
+.time-chip span { font-size: 0.75rem; color: var(--muted); }
+.time-chip span.is-low { color: var(--gold); }

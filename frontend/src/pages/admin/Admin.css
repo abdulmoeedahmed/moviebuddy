@@ -1,0 +1,197 @@
+/* ---------- Layout ---------- */
+.admin {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+
+/* Grid items default to min-width:auto, which would let the scrolling nav
+   widen the page on phones. */
+.admin > * { min-width: 0; }
+
+@media (min-width: 960px) {
+  .admin { grid-template-columns: 210px minmax(0, 1fr); gap: 28px; }
+}
+
+.admin__nav-title {
+  margin-bottom: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.admin__nav nav {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+@media (min-width: 960px) {
+  .admin__nav { position: sticky; top: calc(var(--nav-height) + 20px); }
+  .admin__nav nav { flex-direction: column; }
+}
+
+.admin__nav-link {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--muted);
+  border: 1px solid transparent;
+}
+.admin__nav-link:hover { color: var(--text); background: var(--surface); }
+.admin__nav-link.active { color: var(--text); background: var(--surface); border-color: var(--border); }
+
+.admin__main { min-width: 0; }
+
+/* ---------- Page header & toolbar ---------- */
+.admin-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.admin-head h1 { font-size: clamp(1.4rem, 3vw, 1.8rem); font-weight: 800; letter-spacing: -0.02em; }
+.admin-head p { margin-top: 4px; font-size: 0.88rem; color: var(--muted); }
+
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.admin-toolbar .search-bar { max-width: 320px; }
+.admin-toolbar select {
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.88rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+/* ---------- Tables ---------- */
+.table-wrap {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+.admin-table th,
+.admin-table td {
+  padding: 11px 14px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.admin-table th {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--surface-2);
+}
+.admin-table tbody tr:last-child td { border-bottom: 0; }
+.admin-table tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+.admin-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.admin-table .muted { color: var(--muted); font-size: 0.8rem; }
+.admin-table .wrap { white-space: normal; min-width: 120px; }
+.admin-table .actions { display: flex; gap: 4px; justify-content: flex-end; }
+
+.pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid currentColor;
+}
+.pill--now_showing, .pill--scheduled, .pill--active { color: var(--success); }
+.pill--coming_soon { color: var(--gold); }
+.pill--archived, .pill--inactive, .pill--completed { color: var(--muted); }
+.pill--cancelled { color: var(--accent-hover); }
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ---------- Forms in modals ---------- */
+.form-grid {
+  display: grid;
+  gap: 14px;
+}
+@media (min-width: 640px) {
+  .form-grid { grid-template-columns: 1fr 1fr; }
+  .form-grid .span-2 { grid-column: span 2; }
+}
+
+.form-error {
+  margin-top: 14px;
+  padding: 10px 12px;
+  font-size: 0.88rem;
+  color: #ffd6d9;
+  background: rgba(255, 77, 90, 0.12);
+  border: 1px solid rgba(255, 77, 90, 0.35);
+  border-radius: var(--radius-sm);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+.check input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+/* ---------- Cards (cinemas) ---------- */
+.card-list { display: grid; gap: 14px; }
+
+.admin-card {
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.admin-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.admin-card__head h2 { font-size: 1.1rem; font-weight: 700; }
+.admin-card__head p { margin-top: 2px; font-size: 0.85rem; color: var(--muted); }
+.admin-card .table-wrap { margin-top: 14px; background: var(--bg); }
+
+.empty-note {
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}

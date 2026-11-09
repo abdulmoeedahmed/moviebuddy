@@ -1,0 +1,187 @@
+import { useCallback, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import HeroBanner from '../components/HeroBanner.jsx';
+import SearchBar from '../components/SearchBar.jsx';
+import GenreFilter from '../components/GenreFilter.jsx';
+import SectionHeader from '../components/SectionHeader.jsx';
+import MovieGrid from '../components/MovieGrid.jsx';
+import FeatureCard from '../components/FeatureCard.jsx';
+import Toast from '../components/Toast.jsx';
+import TitleSuggestions from '../components/TitleSuggestions.jsx';
+import LoadingState, { ErrorState } from '../components/LoadingState.jsx';
+import useApi from '../hooks/useApi.js';
+import useMovieSearch from '../hooks/useMovieSearch.js';
+import useDebounce from '../hooks/useDebounce.js';
+import { moviesApi } from '../api/moviebuddy.js';
+import './Home.css';
+
+/**
+ * Home page.
+ *   - Listings:  GET /movies (now showing + coming soon) and GET /movies/genres
+ *   - Search:    GET /movies?q=…&genre=… on the server (title, director, cast, genres),
+ *                sent 300 ms after typing stops; stale responses are ignored
+ *   - Genre chips on the listings filter the already-loaded list instantly
+ *   Hero (with search) -> Search results OR (Now Showing + Coming Soon) -> Features
+ */
+export default function Home() {
+  const [query, setQuery] = useState('');
+  const [genre, setGenre] = useState('All');
+  const [toast, setToast] = useState('');
+  const navigate = useNavigate();
+
+  const { data, error, loading, reload } = useApi(async () => {
+    const [page, genres] = await Promise.all([
+      moviesApi.list({ page_size: 100, sort: '-rating' }),
+      moviesApi.genres(),
+    ]);
+    return { movies: page.items, genres };
+  }, []);
+
+  const movies = data?.movies ?? [];
+  const nowShowing = useMemo(() => movies.filter((m) => m.status === 'now_showing'), [movies]);
+  const comingSoon = useMemo(
+    () =>
+      movies
+        .filter((m) => m.status === 'coming_soon')
+        .sort((a, b) => a.releaseDate.localeCompare(b.releaseDate)),
+    [movies]
+  );
+  const featured = nowShowing[0];
+
+  const debouncedQuery = useDebounce(query.trim(), 300);
+  const isSearching = query.trim().length > 0;
+  const search = useApi(
+    () =>
+      debouncedQuery
+        ? moviesApi.list({ q: debouncedQuery, genre: genre === 'All' ? '' : genre, page_size: 50, sort: '-rating' })
+        : Promise.resolve(null),
+    [debouncedQuery, genre]
+  );
+  const searchPending = isSearching && (search.loading || debouncedQuery !== query.trim());
+  const searchResults = search.data?.items ?? [];
+  const filteredNowShowing = useMovieSearch(nowShowing, '', genre);
+
+  const handleBook = useCallback((movie) => navigate(`/movies/${movie.slug}`), [navigate]);
+  const handleNotify = useCallback(
+    (movie) => setToast(`🔔  We'll let you know when “${movie.title}” opens for booking.`),
+    []
+  );
+  const closeToast = useCallback(() => setToast(''), []);
+
+  if (loading && !data) {
+    return (
+      <div className="container page-top">
+        <LoadingState label="Loading movies…" />
+      </div>
+    );
+  }
+  if (error && !data) {
+    return (
+      <div className="container page-top">
+        <ErrorState title="Couldn't load movies" error={error} onRetry={reload} />
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {featured ? (
+        <HeroBanner movie={featured} onBook={handleBook}>
+          <SearchBar value={query} onChange={setQuery} />
+          <TitleSuggestions query={query} />
+        </HeroBanner>
+      ) : (
+        <div className="container page-top">
+          <SearchBar value={query} onChange={setQuery} />
+        </div>
+      )}
+
+      <div className="home container">
+        <div className="home__filters">
+          <GenreFilter genres={data.genres} selected={genre} onSelect={setGenre} />
+        </div>
+
+        {isSearching ? (
+          <section className="home__section" aria-labelledby="results-title">
+            <SectionHeader
+              id="results-title"
+              title="Search Results"
+              subtitle={
+                searchPending
+                  ? 'Searching…'
+                  : `${search.data?.total ?? 0} ${search.data?.total === 1 ? 'movie' : 'movies'} matching “${query.trim()}”${
+                      genre !== 'All' ? ` in ${genre}` : ''
+                    }`
+              }
+            />
+            {search.error ? (
+              <ErrorState title="Search failed" error={search.error} onRetry={search.reload} />
+            ) : searchPending && !search.data ? (
+              <LoadingState label="Searching…" />
+            ) : (
+              <MovieGrid
+                movies={searchResults}
+                onBook={handleBook}
+                onNotify={handleNotify}
+                emptyMessage="No movies match your search. Try a different title, actor, director or genre."
+              />
+            )}
+          </section>
+        ) : (
+          <>
+            <section className="home__section" id="now-showing" aria-labelledby="now-title">
+              <SectionHeader
+                id="now-title"
+                title="Now Showing"
+                subtitle={
+                  genre === 'All'
+                    ? 'Book tickets for movies playing in cinemas now'
+                    : `${genre} movies playing now`
+                }
+              />
+              <MovieGrid
+                movies={filteredNowShowing}
+                onBook={handleBook}
+                emptyMessage={`No ${genre === 'All' ? '' : genre + ' '}movies are showing right now.`}
+              />
+            </section>
+
+            <section className="home__section" id="coming-soon" aria-labelledby="soon-title">
+              <SectionHeader
+                id="soon-title"
+                title="Coming Soon"
+                subtitle="Get notified when bookings open"
+              />
+              <MovieGrid
+                movies={comingSoon}
+                layout="row"
+                onNotify={handleNotify}
+                emptyMessage="No upcoming releases announced yet."
+              />
+            </section>
+          </>
+        )}
+
+        <section className="home__section" id="features" aria-labelledby="features-title">
+          <SectionHeader id="features-title" title="Why MovieBuddy" />
+          <div className="home__features">
+            <FeatureCard icon="💺" title="Pick your seats">
+              See the live seat map and choose exactly where you want to sit.
+            </FeatureCard>
+            <FeatureCard icon="⚡" title="Book in seconds">
+              From movie to e-ticket in a few taps — no queues at the counter.
+            </FeatureCard>
+            <FeatureCard icon="🔒" title="Secure payments">
+              Pay safely with your preferred method and get instant confirmation.
+            </FeatureCard>
+            <FeatureCard icon="📱" title="Mobile tickets">
+              Your tickets live on your phone. Just scan at the cinema entrance.
+            </FeatureCard>
+          </div>
+        </section>
+      </div>
+
+      <Toast message={toast} onClose={closeToast} />
+    </>
+  );
+}

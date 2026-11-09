@@ -1,0 +1,88 @@
+.cinemas__head h1,
+.cinema-page__head h1 {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.cinemas__head p,
+.cinema-page__head p { margin-top: 6px; color: var(--muted); }
+
+.cinemas .genre-filter { margin: 20px 0; }
+
+.cinemas__empty {
+  padding: 40px 16px;
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+.cinema-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.cinema-card {
+  display: grid;
+  gap: 6px;
+  height: 100%;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.2s, transform 0.2s;
+}
+.cinema-card:hover { border-color: #3a3a4d; transform: translateY(-2px); }
+
+.cinema-card__city {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-hover);
+}
+.cinema-card h2 { font-size: 1.15rem; font-weight: 700; }
+.cinema-card p { font-size: 0.88rem; color: var(--muted); }
+
+.cinema-card__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.cinema-card__tags span {
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.cinema-card__cta { margin-top: 6px; font-size: 0.85rem; font-weight: 600; color: var(--text); }
+
+/* ---------- One cinema ---------- */
+.cinema-page__head { margin-top: 14px; }
+
+.cinema-movies { display: grid; gap: 14px; margin-top: 18px; }
+
+.cinema-movie {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 16px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+@media (min-width: 600px) {
+  .cinema-movie { grid-template-columns: 90px 1fr; }
+}
+
+.cinema-movie .poster { padding: 6px; border-radius: 8px; }
+.cinema-movie .poster__title { font-size: 0.6rem; }
+.cinema-movie .poster__director { display: none; }
+
+.cinema-movie h2 { font-size: 1.05rem; font-weight: 700; }
+.cinema-movie h2 a:hover { color: var(--accent-hover); }
+.cinema-movie__meta { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+.cinema-movie .cinema-times__list { margin-top: 10px; }

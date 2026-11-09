@@ -1,0 +1,27 @@
+# Allowlist: this folder also contains unrelated files (PostgreSQL add-on
+# installers, apache/, the proposal PDF...). Only MovieBuddy's own files are
+# tracked; everything else at the top level is ignored.
+/*
+!/.gitignore
+!/.gitattributes
+!/.dockerignore
+!/Dockerfile
+!/render.yaml
+!/README.md
+!/DEPLOY.md
+!/start-moviebuddy.cmd
+!/backend/
+!/frontend/
+!/database/
+
+# Never commit secrets, dependencies or build output
+.env
+.env.*
+!.env.example
+node_modules/
+.venv/
+dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.log

@@ -1,0 +1,28 @@
+.feature-card {
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.feature-card__icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  font-size: 1.4rem;
+  background: rgba(255, 77, 90, 0.14);
+}
+
+.feature-card__title {
+  margin-top: 14px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.feature-card__text {
+  margin-top: 6px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}

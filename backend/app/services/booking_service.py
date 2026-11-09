@@ -1,0 +1,267 @@
+"""Business logic for booking seats.
+
+Lifecycle:
+    create  -> 'pending'  (seats held for SEAT_HOLD_MINUTES)
+    confirm -> 'confirmed' (payment step; simulated until a payment gateway is added)
+    cancel  -> 'cancelled' (from pending) or 'refunded' (from confirmed)
+    expiry  -> 'cancelled' (pending hold ran out; see booking_holds.py)
+
+Double-selling is impossible: the database's partial unique index on
+booking_seats(show_id, seat_id) rejects a second live hold on the same seat,
+even if two requests arrive at the same moment.
+"""
+
+import math
+import secrets
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session, selectinload
+
+from app.core.config import get_settings
+from app.core.exceptions import BusinessRuleError, ConflictError, NotFoundError, PermissionDeniedError
+from app.db.errors import constraint_name
+from app.models.booking import Booking, BookingSeat
+from app.domain.schedule import CustomerTimeline, Interval
+from app.models.movie import Movie
+from app.models.show import Show
+from app.models.user import User
+from app.schemas.booking import BookedSeat, BookingCreate, BookingOut, Customer
+from app.services import show_service
+from app.services.booking_holds import expire_stale_holds
+
+_REF_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no 0/O or 1/I, easy to read out
+LIVE_SEAT_INDEX = "uq_booking_seats_show_seat_live"
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _new_ref() -> str:
+    return "MB" + "".join(secrets.choice(_REF_ALPHABET) for _ in range(8))
+
+
+# ---------------------------------------------------------------- read model --
+def can_cancel(booking: Booking, now: datetime | None = None) -> bool:
+    now = now or _now()
+    if booking.status == "pending":
+        return True
+    if booking.status == "confirmed" and booking.show.status == "scheduled":
+        cutoff = timedelta(minutes=get_settings().cancellation_cutoff_minutes)
+        return booking.show.starts_at - now > cutoff
+    return False
+
+
+def to_booking_out(booking: Booking, show_counts: tuple[int, int]) -> BookingOut:
+    return BookingOut(
+        booking_ref=booking.booking_ref,
+        customer=Customer(id=booking.user.id, full_name=booking.user.full_name, email=booking.user.email),
+        status=booking.status,
+        total_amount=booking.total_amount,
+        payment_method=booking.payment_method,
+        seats=[
+            BookedSeat(seat_id=bs.seat_id, label=bs.seat.label, seat_type=bs.seat.seat_type, price=bs.price)
+            for bs in booking.seats
+        ],
+        show=show_service.to_show_out(booking.show, show_counts),
+        expires_at=booking.expires_at if booking.status == "pending" else None,
+        confirmed_at=booking.confirmed_at,
+        cancelled_at=booking.cancelled_at,
+        created_at=booking.created_at,
+        can_cancel=can_cancel(booking),
+    )
+
+
+def booking_out(db: Session, booking: Booking) -> BookingOut:
+    return to_booking_out(booking, show_service.seat_counts(db, [booking.show])[booking.show_id])
+
+
+# --------------------------------------------------------------------- reads --
+def _load(db: Session, ref: str, *, lock: bool = False) -> Booking | None:
+    stmt = select(Booking).options(selectinload(Booking.seats)).where(Booking.booking_ref == ref)
+    if lock:
+        stmt = stmt.with_for_update(of=Booking)
+    return db.scalar(stmt)
+
+
+def get_booking(db: Session, ref: str, user: User, *, lock: bool = False) -> Booking:
+    """Owner or admin only. Others get 404, so booking refs can't be probed."""
+    booking = _load(db, ref, lock=lock)
+    if booking is None or (booking.user_id != user.id and not user.is_admin):
+        raise NotFoundError(f"Booking {ref} was not found.")
+    return booking
+
+
+def list_bookings(
+    db: Session,
+    user: User,
+    *,
+    status: str | None = None,
+    all_users: bool = False,
+    page: int = 1,
+    page_size: int = 20,
+) -> tuple[list[BookingOut], int, int]:
+    if all_users and not user.is_admin:
+        raise PermissionDeniedError("Only administrators can list everyone's bookings.")
+
+    stmt = select(Booking).options(selectinload(Booking.seats))
+    if not all_users:
+        stmt = stmt.where(Booking.user_id == user.id)
+    if status:
+        stmt = stmt.where(Booking.status == status)
+
+    total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
+    bookings = list(
+        db.scalars(
+            stmt.order_by(Booking.created_at.desc(), Booking.id.desc())
+            .offset((page - 1) * page_size)
+            .limit(page_size)
+        ).all()
+    )
+    counts = show_service.seat_counts(db, list({b.show_id: b.show for b in bookings}.values()))
+    items = [to_booking_out(b, counts[b.show_id]) for b in bookings]
+    return items, total, math.ceil(total / page_size) if total else 0
+
+
+# -------------------------------------------------------------------- create --
+def _customer_timeline(db: Session, user: User) -> CustomerTimeline:
+    """Upcoming shows the customer holds live tickets for, as a sorted interval schedule."""
+    rows = db.execute(
+        select(Show.id, Show.starts_at, Show.ends_at, Movie.title)
+        .join(Booking, Booking.show_id == Show.id)
+        .join(Movie, Movie.id == Show.movie_id)
+        .where(
+            Booking.user_id == user.id,
+            Booking.status.in_(("pending", "confirmed")),
+            Show.status == "scheduled",
+            Show.ends_at > _now(),
+        )
+        .distinct()
+    ).all()
+    return CustomerTimeline(
+        (Interval(start, end, show_id, title) for show_id, start, end, title in rows),
+        tz=ZoneInfo(get_settings().timezone),
+    )
+
+
+def create_booking(db: Session, user: User, data: BookingCreate) -> Booking:
+    show = db.get(Show, data.show_id)
+    if show is None:
+        raise BusinessRuleError(f"Show {data.show_id} does not exist.")
+    if show.status != "scheduled":
+        raise ConflictError(f"This show is {show.status} and cannot be booked.")
+    if show.starts_at <= _now():
+        raise ConflictError("This show has already started.")
+    if not show.hall.is_active or not show.hall.cinema.is_active:
+        raise ConflictError("This show's hall is currently closed.")
+
+    expire_stale_holds(db, show_id=show.id)
+
+    # --- Seat conflicts, checked against the show's 2D seat matrix -------------
+    matrix = show_service.build_seat_matrix(db, show)
+    wrong_hall = matrix.unknown(data.seat_ids)
+    if wrong_hall:
+        raise BusinessRuleError(
+            "Some seats are not in this show's hall.", details={"seat_ids": wrong_hall}
+        )
+    inactive = [s.label for s in matrix.out_of_service(data.seat_ids)]
+    if inactive:
+        raise BusinessRuleError(
+            f"Seats out of service: {', '.join(inactive)}.", details={"seats": inactive}
+        )
+    taken = [s.label for s in matrix.conflicts(data.seat_ids)]
+    if taken:
+        raise ConflictError(f"Already taken: {', '.join(taken)}.", details={"seats": taken})
+
+    # --- Time conflicts: the customer can't be at two shows at once -------------
+    timeline = _customer_timeline(db, user)
+    clash = timeline.find_conflict(show.starts_at, show.ends_at, ignore=show.id)
+    if clash is not None:
+        raise ConflictError(timeline.conflict_message(clash))
+
+    def taken_labels() -> list[str]:
+        fresh = show_service.build_seat_matrix(db, show)
+        return [s.label for s in fresh.conflicts(data.seat_ids)]
+
+    hold = timedelta(minutes=get_settings().seat_hold_minutes)
+    for attempt in range(3):
+        booking = Booking(
+            booking_ref=_new_ref(),
+            user_id=user.id,
+            show_id=show.id,
+            status="pending",
+            expires_at=_now() + hold,
+            seats=[
+                BookingSeat(show_id=show.id, seat_id=sid, price=matrix.seat(sid).category.price(show.base_price))
+                for sid in data.seat_ids
+            ],
+        )
+        db.add(booking)
+        try:
+            db.commit()
+            break
+        except IntegrityError as exc:
+            db.rollback()
+            if constraint_name(exc) == LIVE_SEAT_INDEX:
+                # Someone else grabbed a seat between our check and our insert.
+                taken = taken_labels()
+                raise ConflictError(
+                    f"Just taken by someone else: {', '.join(taken) or 'one of these seats'}.",
+                    details={"seats": taken},
+                )
+            if constraint_name(exc) == "bookings_booking_ref_key" and attempt < 2:
+                continue  # astronomically rare reference collision: try a new one
+            raise
+
+    db.refresh(booking)  # picks up total_amount computed by the DB trigger
+    return booking
+
+
+# --------------------------------------------------------- confirm / cancel --
+def confirm_booking(db: Session, ref: str, user: User, payment_method: str) -> Booking:
+    booking = get_booking(db, ref, user, lock=True)
+    if booking.user_id != user.id:
+        raise PermissionDeniedError("Only the customer who made this booking can pay for it.")
+    if booking.status != "pending":
+        raise ConflictError(f"This booking is already {booking.status}.")
+
+    now = _now()
+    if booking.expires_at <= now:
+        booking.status, booking.cancelled_at = "cancelled", now
+        db.commit()
+        raise ConflictError("Your seat hold has expired and the seats were released. Please book again.")
+    if booking.show.status != "scheduled" or booking.show.starts_at <= now:
+        raise ConflictError("This show can no longer be booked.")
+
+    # Payment would be taken here. Until a gateway is integrated, confirmation always succeeds.
+    booking.status = "confirmed"
+    booking.payment_method = payment_method
+    booking.confirmed_at = now
+    db.commit()
+    db.refresh(booking)
+    return booking
+
+
+def cancel_booking(db: Session, ref: str, user: User) -> Booking:
+    booking = get_booking(db, ref, user, lock=True)
+    now = _now()
+
+    if booking.status == "pending":
+        booking.status = "cancelled"
+    elif booking.status == "confirmed":
+        if booking.show.starts_at <= now:
+            raise ConflictError("This show has already started; the booking can't be cancelled.")
+        if not user.is_admin and not can_cancel(booking, now):
+            minutes = get_settings().cancellation_cutoff_minutes
+            raise ConflictError(f"Bookings can only be cancelled up to {minutes} minutes before the show.")
+        booking.status = "refunded"
+    else:
+        raise ConflictError(f"This booking is already {booking.status}.")
+
+    booking.cancelled_at = now
+    db.commit()       # DB trigger releases the seats
+    db.refresh(booking)
+    return booking

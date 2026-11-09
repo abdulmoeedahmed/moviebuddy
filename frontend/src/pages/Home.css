@@ -1,0 +1,29 @@
+.home__filters {
+  position: sticky;
+  top: var(--nav-height);
+  z-index: 10;
+  padding: 12px 0;
+  margin-bottom: 8px;
+  background: linear-gradient(to bottom, var(--bg) 75%, transparent);
+}
+
+.home__section {
+  margin-top: 36px;
+}
+
+@media (min-width: 900px) {
+  .home__section { margin-top: 52px; }
+}
+
+.home__features {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 600px) {
+  .home__features { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1000px) {
+  .home__features { grid-template-columns: repeat(4, 1fr); gap: 18px; }
+}

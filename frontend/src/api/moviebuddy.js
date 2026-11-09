@@ -1,0 +1,96 @@
+// One function per backend endpoint, plus mappers that turn API objects into
+// the shape the UI components use (camelCase, poster colours, etc.).
+import { api } from './client.js';
+
+/** Stable two-colour gradient for a movie without a poster image. */
+export function posterColors(seed = '') {
+  let hash = 0;
+  for (const ch of seed) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  const hue = hash % 360;
+  return [`hsl(${hue} 62% 46%)`, `hsl(${(hue + 40) % 360} 65% 12%)`];
+}
+
+/** API movie (or the short movie object inside a show) -> UI movie */
+export function toMovie(m) {
+  return {
+    id: m.slug,
+    slug: m.slug,
+    title: m.title,
+    tagline: m.tagline ?? null,
+    synopsis: m.synopsis ?? null,
+    genres: m.genres ?? [],
+    duration: m.duration_minutes,
+    rating: m.rating ?? null,
+    certificate: m.certificate,
+    language: m.language ?? 'English',
+    releaseDate: m.release_date ?? null,
+    status: m.status ?? 'now_showing',
+    director: m.director ?? null,
+    cast: m.cast_members ?? [],
+    poster: m.poster_url ?? null,
+    trailer: m.trailer_url ?? null,
+    colors: posterColors(m.slug),
+  };
+}
+
+function toShow(s) {
+  return { ...s, movie: toMovie(s.movie) };
+}
+
+function toBooking(b) {
+  return { ...b, show: toShow(b.show) };
+}
+
+// ---------------------------------------------------------------- auth --
+export const authApi = {
+  login: (email, password) => api('/auth/login', { method: 'POST', body: { email, password } }),
+  register: (data) => api('/auth/register', { method: 'POST', body: data }),
+  me: () => api('/auth/me'),
+};
+
+// -------------------------------------------------------------- movies --
+export const moviesApi = {
+  list: async (query) => {
+    const page = await api('/movies', { query });
+    return { ...page, items: page.items.map(toMovie) };
+  },
+  get: async (slug) => toMovie(await api(`/movies/${encodeURIComponent(slug)}`)),
+  genres: () => api('/movies/genres'),
+  suggest: (q, limit = 6, signal) => api('/movies/suggest', { query: { q, limit }, signal }),
+};
+
+// ------------------------------------------------------------- cinemas --
+export const cinemasApi = {
+  list: (area) => api('/cinemas', { query: { area } }),
+  get: (id) => api(`/cinemas/${id}`),
+  areas: () => api('/cinemas/areas'),
+};
+
+// --------------------------------------------------------------- shows --
+export const showsApi = {
+  list: async (query) => {
+    const page = await api('/shows', { query });
+    return { ...page, items: page.items.map(toShow) };
+  },
+  get: async (id) => toShow(await api(`/shows/${id}`)),
+  seatMap: async (id) => {
+    const map = await api(`/shows/${id}/seats`);
+    return { ...map, show: toShow(map.show) };
+  },
+  bestSeats: (id, count, accessible = false) =>
+    api(`/shows/${id}/seats/best`, { query: { count, accessible } }),
+};
+
+// ------------------------------------------------------------ bookings --
+export const bookingsApi = {
+  create: async (showId, seatIds) =>
+    toBooking(await api('/bookings', { method: 'POST', body: { show_id: showId, seat_ids: seatIds } })),
+  list: async (query) => {
+    const page = await api('/bookings', { query });
+    return { ...page, items: page.items.map(toBooking) };
+  },
+  get: async (ref) => toBooking(await api(`/bookings/${ref}`)),
+  confirm: async (ref, paymentMethod) =>
+    toBooking(await api(`/bookings/${ref}/confirm`, { method: 'POST', body: { payment_method: paymentMethod } })),
+  cancel: async (ref) => toBooking(await api(`/bookings/${ref}/cancel`, { method: 'POST' })),
+};

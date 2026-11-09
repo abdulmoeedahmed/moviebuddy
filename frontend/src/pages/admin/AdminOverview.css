@@ -1,0 +1,146 @@
+/* Chart colour: one hue for a single series, distinct from the brand red
+   (which the UI uses for actions) and from status colours. */
+:root {
+  --chart-bar: #6f8cff;
+  --chart-bar-active: #9cb0ff;
+  --chart-grid: #26263a;
+}
+
+/* ---------- KPI tiles ---------- */
+.kpi-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 760px) {
+  .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.kpi {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.kpi--link:hover { border-color: #3a3a4d; }
+.kpi__label { font-size: 0.78rem; color: var(--muted); }
+.kpi__value {
+  font-size: clamp(1.3rem, 3vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.kpi__sub { font-size: 0.76rem; color: var(--muted); }
+
+/* ---------- Panels ---------- */
+.overview-grid {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+@media (min-width: 1100px) {
+  .overview-grid { grid-template-columns: 1.4fr 1fr; }
+}
+
+.panel {
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+.panel__title { font-size: 0.95rem; font-weight: 700; margin-bottom: 14px; }
+.panel__empty { color: var(--muted); font-size: 0.9rem; padding: 20px 0; }
+
+.top-table th { background: transparent; }
+.top-table td, .top-table th { padding-left: 0; }
+
+/* ---------- Bar chart ---------- */
+.chart { margin: 0; }
+
+.chart__plot {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: 200px auto;
+  column-gap: 10px;
+  row-gap: 6px;
+}
+
+.chart__axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart__bars {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  align-items: end;
+  border-bottom: 1px solid var(--muted);
+  background-image: linear-gradient(var(--chart-grid) 1px, transparent 1px);
+  background-size: 100% 50%;
+}
+
+/* Full-height hit target, bigger than the bar itself */
+.chart__col {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.chart__col:focus-visible { outline-offset: -2px; }
+
+.chart__bar {
+  width: min(60%, 36px);
+  min-height: 2px;
+  background: var(--chart-bar);
+  border-radius: 4px 4px 0 0;
+  transition: background 0.15s;
+}
+.chart__col.is-active .chart__bar { background: var(--chart-bar-active); }
+
+.chart__tip {
+  position: absolute;
+  bottom: calc(100% - 8px);
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  padding: 7px 10px;
+  white-space: nowrap;
+  font-size: 0.76rem;
+  text-align: left;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.chart__tip span { color: var(--muted); }
+.chart__col:first-child .chart__tip { left: 0; transform: none; }
+.chart__col:last-child .chart__tip { left: auto; right: 0; transform: none; }
+
+.chart__labels {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-align: center;
+}

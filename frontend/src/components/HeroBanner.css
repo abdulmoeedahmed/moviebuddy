@@ -1,0 +1,112 @@
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: calc(var(--nav-height) + 36px) 0 56px;
+  isolation: isolate;
+}
+
+.hero__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 80% 10%, var(--hero-from) 0%, transparent 55%),
+    radial-gradient(ellipse at 10% 90%, var(--hero-to) 0%, transparent 60%),
+    var(--bg);
+  opacity: 0.9;
+}
+.hero__backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 55%, var(--bg));
+}
+
+.hero__inner {
+  display: grid;
+  gap: 40px;
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .hero { padding: calc(var(--nav-height) + 64px) 0 80px; }
+  .hero__inner { grid-template-columns: 1.4fr 1fr; }
+}
+
+.hero__eyebrow {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.hero__title {
+  margin-top: 16px;
+  font-size: clamp(2.2rem, 7vw, 4.2rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.hero__tagline {
+  margin-top: 10px;
+  font-size: clamp(1rem, 2.2vw, 1.2rem);
+  color: rgba(255, 255, 255, 0.82);
+  font-style: italic;
+}
+
+.hero__meta {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+.hero__meta li {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.hero__meta .hero__rating { color: var(--gold); font-weight: 700; }
+
+.hero__synopsis {
+  margin-top: 16px;
+  max-width: 56ch;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.hero__extra {
+  margin-top: 32px;
+  max-width: 560px;
+}
+
+.hero__poster {
+  display: none;
+  justify-self: center;
+  width: min(340px, 100%);
+  transform: rotate(2deg);
+  filter: drop-shadow(0 30px 50px rgba(0, 0, 0, 0.6));
+}
+
+@media (min-width: 900px) {
+  .hero__poster { display: block; }
+}
+
+@media (max-width: 480px) {
+  .hero__actions .btn { flex: 1 1 100%; }
+}

@@ -1,0 +1,59 @@
+.my-bookings__title { font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 800; letter-spacing: -0.02em; }
+
+.my-bookings__filters {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 18px 0 22px;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.my-bookings__empty {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 48px 16px;
+  color: var(--muted);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+.booking-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+@media (min-width: 900px) {
+  .booking-list { grid-template-columns: 1fr 1fr; }
+}
+
+.booking-item {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 14px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.2s;
+}
+.booking-item:hover { border-color: #3a3a4d; }
+
+.booking-item__poster .poster { padding: 6px; border-radius: 8px; }
+.booking-item__poster .poster__title { font-size: 0.55rem; }
+.booking-item__poster .poster__director { display: none; }
+
+.booking-item__info { min-width: 0; display: grid; gap: 3px; align-content: start; }
+.booking-item__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.booking-item__top h2 { font-size: 1rem; font-weight: 700; }
+.booking-item__info p { font-size: 0.83rem; color: var(--muted); }
+.booking-item__seats strong { color: var(--text); }
+.booking-item__ref {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.75rem !important;
+  letter-spacing: 0.06em;
+}

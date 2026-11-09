@@ -1,0 +1,19 @@
+.title-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 0.85rem;
+}
+
+.title-suggest > span { color: var(--muted); }
+
+.title-suggest__chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  transition: border-color 0.2s, background 0.2s;
+}
+.title-suggest__chip:hover { border-color: var(--accent); background: rgba(255, 77, 90, 0.15); }

@@ -1,0 +1,116 @@
+.ticket {
+  max-width: 620px;
+  margin: 18px auto 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.ticket__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 22px;
+  background: linear-gradient(135deg, rgba(255, 77, 90, 0.22), transparent 70%);
+  border-bottom: 2px dashed var(--border);
+}
+
+.ticket--cancelled .ticket__header,
+.ticket--refunded .ticket__header { background: var(--surface-2); }
+
+.ticket__eyebrow { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.ticket__ref {
+  margin-top: 2px;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.ticket__body { padding: 22px; }
+.ticket__movie { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+
+.ticket__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin: 16px 0 0;
+}
+@media (min-width: 520px) {
+  .ticket__grid { grid-template-columns: 1fr 1fr; }
+}
+.ticket__grid dt { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.ticket__grid dd { margin: 2px 0 0; font-weight: 600; }
+
+.ticket__prices {
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.ticket__prices td { padding: 7px 0; border-bottom: 1px solid var(--border); }
+.ticket__prices td:last-child { text-align: right; }
+.ticket__prices td span { margin-left: 6px; font-size: 0.75rem; color: var(--muted); text-transform: capitalize; }
+.ticket__prices tfoot td { border-bottom: 0; padding-top: 12px; font-weight: 800; font-size: 1.05rem; }
+
+.ticket__pay {
+  display: grid;
+  gap: 12px;
+  padding: 20px 22px 24px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.ticket__pay .btn { width: 100%; }
+
+.ticket__timer {
+  justify-self: start;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: var(--gold);
+  background: rgba(245, 197, 24, 0.1);
+  border: 1px solid rgba(245, 197, 24, 0.35);
+}
+.ticket__timer strong { font-variant-numeric: tabular-nums; }
+
+.ticket__pay-title { font-size: 1rem; font-weight: 700; }
+
+.pay-options { display: grid; gap: 8px; }
+@media (min-width: 520px) {
+  .pay-options { grid-template-columns: repeat(3, 1fr); }
+}
+
+.pay-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 12px;
+  font-size: 0.88rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  cursor: pointer;
+}
+.pay-option.is-active { border-color: var(--accent); }
+.pay-option input { accent-color: var(--accent); }
+
+.ticket__demo-note { font-size: 0.78rem; color: var(--muted); }
+
+.ticket__notice {
+  margin: 0 22px 20px;
+  padding: 12px 14px;
+  font-size: 0.88rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.ticket__notice--ok { color: #c5f5df; background: rgba(60, 207, 145, 0.1); border: 1px solid rgba(60, 207, 145, 0.3); }
+
+.ticket__footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 14px 14px;
+}

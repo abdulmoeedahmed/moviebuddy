@@ -1,0 +1,207 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import SeatMap from '../components/SeatMap.jsx';
+import Button from '../components/Button.jsx';
+import Toast from '../components/Toast.jsx';
+import LoadingState, { ErrorState } from '../components/LoadingState.jsx';
+import useApi from '../hooks/useApi.js';
+import { bookingsApi, showsApi } from '../api/moviebuddy.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import { formatDateTime, formatMoney, hallLabel, seatList } from '../utils/format.js';
+import './SeatSelection.css';
+
+const MAX_SEATS = 10; // same limit as the API
+
+/**
+ * Seat selection for one show. Picking seats is free; "Continue" calls
+ * POST /bookings, which holds the seats and opens the booking (payment) page.
+ */
+export default function SeatSelection() {
+  const { showId } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { isAuthenticated } = useAuth();
+  // Seats picked before signing in are restored when the customer comes back.
+  const pendingKey = `moviebuddy.pendingSeats.${showId}`;
+  const [selected, setSelected] = useState(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(pendingKey) ?? '[]');
+      return new Set(Array.isArray(saved) ? saved.filter(Number.isInteger) : []);
+    } catch {
+      return new Set();
+    }
+  });
+  // Clear the saved copy once restored (in an effect: initialisers may run twice in dev).
+  useEffect(() => {
+    try {
+      sessionStorage.removeItem(pendingKey);
+    } catch {
+      /* ignore */
+    }
+  }, [pendingKey]);
+  const [submitting, setSubmitting] = useState(false);
+  const [toast, setToast] = useState('');
+
+  const { data, error, loading, reload } = useApi(() => showsApi.seatMap(showId), [showId]);
+  const closeToast = useCallback(() => setToast(''), []);
+
+  const seatsById = useMemo(() => {
+    const map = new Map();
+    data?.rows.forEach((r) => r.seats.forEach((s) => map.set(s.id, s)));
+    return map;
+  }, [data]);
+
+  // Keep only seats that are still free (matters for a selection restored after sign-in).
+  useEffect(() => {
+    if (!seatsById.size) return;
+    setSelected((prev) => {
+      const still = [...prev].filter((id) => seatsById.get(id)?.status === 'available');
+      return still.length === prev.size ? prev : new Set(still);
+    });
+  }, [seatsById]);
+
+  const chosen = [...selected].map((id) => seatsById.get(id)).filter(Boolean);
+  const total = chosen.reduce((sum, s) => sum + s.price, 0);
+
+  const toggle = useCallback((seat) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(seat.id)) next.delete(seat.id);
+      else if (next.size < MAX_SEATS) next.add(seat.id);
+      return next;
+    });
+  }, []);
+
+  // "Pick best seats": the API scans the 2D seat matrix and returns up to 3
+  // options, best first. Clicking again cycles to the next option.
+  const [bestCount, setBestCount] = useState(2);
+  const [accessible, setAccessible] = useState(false);
+  const [bestState, setBestState] = useState({ key: '', options: [], index: -1 });
+  const [finding, setFinding] = useState(false);
+
+  const pickBest = async () => {
+    const key = `${bestCount}|${accessible}`;
+    let { options, index } = bestState.key === key ? bestState : { options: [], index: -1 };
+    if (!options.length || index + 1 >= options.length) {
+      setFinding(true);
+      try {
+        options = (await showsApi.bestSeats(showId, bestCount, accessible)).options;
+        index = -1;
+      } catch (err) {
+        setToast(err.message);
+        return;
+      } finally {
+        setFinding(false);
+      }
+    }
+    if (!options.length) {
+      setToast(`No ${bestCount} seats together are free. Try fewer seats.`);
+      setBestState({ key, options: [], index: -1 });
+      return;
+    }
+    const next = index + 1;
+    setSelected(new Set(options[next].seats.map((s) => s.id)));
+    setBestState({ key, options, index: next });
+    setToast(`Option ${next + 1} of ${options.length}: ${options[next].seats.map((s) => s.label).join(', ')}`);
+  };
+
+  const proceed = async () => {
+    if (!isAuthenticated) {
+      try {
+        sessionStorage.setItem(pendingKey, JSON.stringify([...selected]));
+      } catch {
+        /* storage unavailable: the customer just re-selects */
+      }
+      navigate(`/login?next=${encodeURIComponent(location.pathname)}`);
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const booking = await bookingsApi.create(Number(showId), [...selected]);
+      navigate(`/bookings/${booking.booking_ref}`);
+    } catch (err) {
+      setToast(err.message);
+      if (err.status === 409) {
+        // Someone else got some of these seats: refresh the map and drop the taken ones.
+        const taken = new Set(err.details?.seats ?? []);
+        setSelected((prev) => new Set([...prev].filter((id) => !taken.has(seatsById.get(id)?.label))));
+        reload();
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (loading && !data) return <div className="container page-top"><LoadingState label="Loading seats…" /></div>;
+  if (error && !data) {
+    return (
+      <div className="container page-top">
+        <ErrorState title={error.status === 404 ? 'Show not found' : "Couldn't load seats"} error={error} onRetry={reload} />
+      </div>
+    );
+  }
+
+  const { show, rows } = data;
+  const closed = show.status !== 'scheduled' || new Date(show.starts_at) <= new Date();
+
+  return (
+    <div className="seat-page container page-top">
+      <Link className="back-link" to={`/movies/${show.movie.slug}`}>← {show.movie.title}</Link>
+
+      <header className="seat-page__header">
+        <h1>{show.movie.title}</h1>
+        <p>
+          {show.cinema.name}, {show.cinema.area} · {hallLabel(show.hall)} ·{' '}
+          <strong>{formatDateTime(show.starts_at)}</strong>
+        </p>
+        <p className="seat-page__left">{show.seats_left} of {show.capacity} seats left</p>
+      </header>
+
+      {closed ? (
+        <ErrorState title="Booking closed" error={{ message: 'This show is no longer open for booking.' }} />
+      ) : (
+        <>
+          <div className="best-picker">
+            <label>
+              Seats together
+              <select value={bestCount} onChange={(e) => setBestCount(Number(e.target.value))}>
+                {Array.from({ length: MAX_SEATS }, (_, i) => i + 1).map((n) => <option key={n}>{n}</option>)}
+              </select>
+            </label>
+            <label className="check">
+              <input type="checkbox" checked={accessible} onChange={(e) => setAccessible(e.target.checked)} />
+              Include wheelchair spaces
+            </label>
+            <Button size="sm" variant="secondary" icon="✨" onClick={pickBest} disabled={finding}>
+              {bestState.options.length && bestState.key === `${bestCount}|${accessible}` ? 'Next best' : 'Pick best seats'}
+            </Button>
+          </div>
+
+          <SeatMap rows={rows} selected={selected} onToggle={toggle} maxReached={selected.size >= MAX_SEATS} />
+
+          <div className="seat-summary" aria-live="polite">
+            <div className="seat-summary__info">
+              {chosen.length ? (
+                <>
+                  <span className="seat-summary__seats">
+                    {seatList(chosen)}
+                  </span>
+                  <span className="seat-summary__total">
+                    {chosen.length} {chosen.length === 1 ? 'seat' : 'seats'} · {formatMoney(total)}
+                  </span>
+                </>
+              ) : (
+                <span className="seat-summary__hint">Select up to {MAX_SEATS} seats</span>
+              )}
+            </div>
+            <Button size="lg" disabled={!chosen.length || submitting} onClick={proceed}>
+              {submitting ? 'Holding seats…' : isAuthenticated ? 'Continue' : 'Sign in to continue'}
+            </Button>
+          </div>
+        </>
+      )}
+
+      <Toast message={toast} onClose={closeToast} duration={4500} />
+    </div>
+  );
+}

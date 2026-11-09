@@ -1,0 +1,14 @@
+.status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.status-badge--pending { color: var(--gold); background: rgba(245, 197, 24, 0.1); }
+.status-badge--confirmed { color: var(--success); background: rgba(60, 207, 145, 0.1); }
+.status-badge--cancelled { color: var(--muted); background: rgba(154, 154, 171, 0.08); }
+.status-badge--refunded { color: #7fb4ff; background: rgba(127, 180, 255, 0.1); }
