@@ -1,7 +1,7 @@
 // Official posters for films that have one published (images hosted on
 // Wikipedia). Used when the database has no poster_url for a film; a poster
 // set in the admin panel always takes priority.
-// Same links as database/migrations/004_posters.sql.
+// Same links as database/migrations/004_posters.sql and 005_lineup_nov_2026.sql.
 const WIKI = 'https://upload.wikimedia.org/wikipedia/en/';
 
 export const BUILT_IN_POSTERS = {
@@ -17,4 +17,20 @@ export const BUILT_IN_POSTERS = {
     WIKI + 'e/ee/Avengers_Doomsday_poster.jpg',
   'the-hunger-games-sunrise-on-the-reaping':
     WIKI + 'd/da/The_Hunger_Games_-_Sunrise_on_the_Reaping_poster.jpg',
+  'hope':
+    WIKI + '0/03/Hope_%282026_film%29_poster.png',
+  'drummer-boy':
+    WIKI + '0/08/DrummerBoy.jpeg',
+  'ebenezer':
+    WIKI + 'c/ca/Ebenezer_poster.jpg',
+  'how-to-rob-a-bank':
+    WIKI + '9/92/How_to_Rob_a_Bank_poster.jpg',
+  'i-play-rocky':
+    WIKI + '5/5e/I_Play_Rocky_poster.png',
+  'wildwood':
+    WIKI + 'a/aa/Wildwood_2026_poster.jpg',
+  'hershey':
+    WIKI + '8/88/Hershey_poster.jpg',
+  'focker-in-law':
+    WIKI + '3/33/Focker_In-Law_poster.jpg',
 };

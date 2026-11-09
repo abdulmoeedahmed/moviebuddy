@@ -21,6 +21,9 @@ WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'moviebuddy') \gexec
 \ir seed.sql
 \echo '>> Running constraint tests...'
 \ir constraint_tests.sql
+\echo '>> Applying the current line-up...'
+\ir migrations/004_posters.sql
+\ir migrations/005_lineup_nov_2026.sql
 
 \echo '>> Row counts:'
 SELECT 'users' AS table_name, COUNT(*) FROM users
