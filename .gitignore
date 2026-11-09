@@ -10,6 +10,11 @@
 !/README.md
 !/DEPLOY.md
 !/start-moviebuddy.cmd
+# Neon project link and config (no secrets; connection strings live in .env.local)
+!/neon.ts
+!/.neon
+!/package.json
+!/package-lock.json
 !/backend/
 !/frontend/
 !/database/

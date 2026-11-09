@@ -7,6 +7,7 @@ views). The ORM models map onto those tables; we never call create_all().
 from collections.abc import Iterator
 
 from sqlalchemy import create_engine
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.core.config import get_settings
@@ -16,11 +17,29 @@ class Base(DeclarativeBase):
     pass
 
 
-# Every connection works in UTC, so API timestamps don't depend on the server's time zone.
+def _connect_args(database_url: str) -> dict:
+    """Driver options, depending on how we reach Postgres.
+
+    Neon's pooled endpoint (host contains '-pooler') runs PgBouncer in
+    transaction mode, which rejects session-level startup options and can't
+    keep server-side prepared statements between transactions. Neon computes
+    already run in UTC, so nothing is lost by skipping the time-zone option.
+
+    Direct connections (local PostgreSQL, Neon's unpooled endpoint) force UTC so
+    API timestamps never depend on the server's own time zone.
+    """
+    host = make_url(database_url).host or ""
+    if "-pooler" in host:
+        return {"prepare_threshold": None}
+    return {"options": "-c timezone=UTC"}
+
+
+_url = get_settings().database_url
 engine = create_engine(
-    get_settings().database_url,
-    pool_pre_ping=True,
-    connect_args={"options": "-c timezone=UTC"},
+    _url,
+    pool_pre_ping=True,   # Neon computes scale to zero; re-check idle connections before use
+    pool_recycle=300,
+    connect_args=_connect_args(_url),
 )
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 

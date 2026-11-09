@@ -3,6 +3,10 @@
 Usage (from the backend folder):
     python -m app.scripts.create_admin --email admin@example.com --name "MovieBuddy Admin"
     python -m app.scripts.create_admin --email admin@example.com --show   # visible typing
+    python -m app.scripts.create_admin --email admin@example.com --neon   # the Neon cloud database
+
+--neon reads DATABASE_URL_UNPOOLED from the project's .env.local (written by
+`neon deploy`), so the connection string never has to be typed or displayed.
 
 The password is asked for BEFORE any database connection is opened, so a prompt
 left waiting never holds a transaction (and never blocks schema changes).
@@ -10,13 +14,22 @@ left waiting never holds a transaction (and never blocks schema changes).
 
 import argparse
 import getpass
+import os
 import sys
+from pathlib import Path
 
-from pydantic import ValidationError
+ENV_LOCAL = Path(__file__).resolve().parents[3] / ".env.local"
 
-from app.db.session import SessionLocal
-from app.schemas.user import UserRegister
-from app.services import auth_service
+
+def _neon_url() -> str:
+    """DATABASE_URL_UNPOOLED from .env.local (direct connection: right for admin writes)."""
+    if not ENV_LOCAL.is_file():
+        sys.exit(f"{ENV_LOCAL} not found - run `neon deploy` in the project folder first.")
+    for line in ENV_LOCAL.read_text(encoding="utf-8").splitlines():
+        key, sep, value = line.partition("=")
+        if sep and key.strip() == "DATABASE_URL_UNPOOLED":
+            return value.strip().strip('"').strip("'")
+    sys.exit("DATABASE_URL_UNPOOLED is missing from .env.local - run `neon deploy` again.")
 
 
 def _ask(prompt: str, show: bool) -> str:
@@ -34,7 +47,19 @@ def main() -> int:
         action="store_true",
         help="Show the password while typing (for terminals where hidden input doesn't work)",
     )
+    parser.add_argument("--neon", action="store_true", help="Use the Neon database from .env.local")
     args = parser.parse_args()
+
+    if args.neon:
+        os.environ["DATABASE_URL"] = _neon_url()
+        print("Using the Neon cloud database.")
+
+    # Imported here so DATABASE_URL is set before the engine is created.
+    from pydantic import ValidationError
+
+    from app.db.session import SessionLocal
+    from app.schemas.user import UserRegister
+    from app.services import auth_service
 
     # 1. Collect and validate input with no database connection open.
     password = _ask("Password for this admin: ", args.show)
