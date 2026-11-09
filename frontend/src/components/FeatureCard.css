@@ -17,7 +17,7 @@
 
 .feature-card__title {
   font-size: clamp(1.25rem, 2.2vw, 1.6rem);
-  font-weight: 400;
+  font-weight: 600;
   letter-spacing: -0.03em;
   text-transform: uppercase;
   line-height: 1;

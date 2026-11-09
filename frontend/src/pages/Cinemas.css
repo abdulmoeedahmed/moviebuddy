@@ -1,7 +1,7 @@
 .cinemas__head h1,
 .cinema-page__head h1 {
   font-size: clamp(1.6rem, 4vw, 2.2rem);
-  font-weight: 400;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 .cinemas__head p,

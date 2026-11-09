@@ -178,7 +178,7 @@
   .navbar__link {
     padding: 16px 0;
     font-size: clamp(1.6rem, 7vw, 2.4rem);
-    font-weight: 300;
+    font-weight: 500;
     letter-spacing: -0.02em;
     border-bottom: 1px solid var(--border);
   }

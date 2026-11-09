@@ -35,7 +35,7 @@
 
 .movie-page__title {
   font-size: clamp(1.9rem, 5vw, 3rem);
-  font-weight: 400;
+  font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.05;
 }
@@ -74,7 +74,7 @@
 
 /* ---------- Showtimes ---------- */
 .showtimes { margin-top: 44px; }
-.showtimes__title { font-size: 1.4rem; font-weight: 400; letter-spacing: -0.02em; }
+.showtimes__title { font-size: 1.4rem; font-weight: 600; letter-spacing: -0.02em; }
 
 .showtimes__cities { margin-top: 12px; }
 

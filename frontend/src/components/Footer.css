@@ -15,7 +15,7 @@
   grid-column: 1 / -1;
   max-width: 34ch;
   font-size: 1.05rem;
-  font-weight: 300;
+  font-weight: 500;
   color: var(--muted);
 }
 
@@ -49,9 +49,9 @@
 .footer__wordmark {
   margin-top: 56px;
   font-size: clamp(3.4rem, 15.5vw, 15rem);
-  font-weight: 300;
+  font-weight: 700;
   line-height: 0.8;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.05em;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--surface-2);

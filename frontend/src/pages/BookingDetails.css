@@ -31,7 +31,7 @@
 }
 
 .ticket__body { padding: 22px; }
-.ticket__movie { font-size: 1.5rem; font-weight: 400; letter-spacing: -0.02em; }
+.ticket__movie { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
 
 .ticket__grid {
   display: grid;
@@ -54,7 +54,7 @@
 .ticket__prices td { padding: 7px 0; border-bottom: 1px solid var(--border); }
 .ticket__prices td:last-child { text-align: right; }
 .ticket__prices td span { margin-left: 6px; font-size: 0.75rem; color: var(--muted); text-transform: capitalize; }
-.ticket__prices tfoot td { border-bottom: 0; padding-top: 12px; font-weight: 400; font-size: 1.05rem; }
+.ticket__prices tfoot td { border-bottom: 0; padding-top: 12px; font-weight: 600; font-size: 1.05rem; }
 
 .ticket__pay {
   display: grid;

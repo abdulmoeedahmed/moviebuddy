@@ -20,7 +20,7 @@
   .auth__card { padding: 36px 34px; }
 }
 
-.auth__title { font-size: 1.6rem; font-weight: 400; letter-spacing: -0.02em; }
+.auth__title { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; }
 .auth__subtitle { margin-top: 6px; color: var(--muted); font-size: 0.92rem; }
 
 .auth__tabs {

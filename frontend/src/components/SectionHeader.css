@@ -10,7 +10,7 @@
 
 .section-header__index {
   font-size: clamp(2.6rem, 7vw, 5.5rem);
-  font-weight: 300;
+  font-weight: 500;
   line-height: 0.9;
   letter-spacing: -0.04em;
   color: var(--accent);
@@ -26,7 +26,7 @@
 
 .section-header__title {
   font-size: clamp(2rem, 6.5vw, 5rem);
-  font-weight: 300;
+  font-weight: 600;
   line-height: 0.9;
   letter-spacing: -0.045em;
   text-transform: uppercase;

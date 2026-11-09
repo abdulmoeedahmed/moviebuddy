@@ -74,7 +74,7 @@
 
 .poster__title {
   font-size: clamp(1rem, 2.1vw, 1.45rem);
-  font-weight: 400;
+  font-weight: 700;
   line-height: 0.95;
   letter-spacing: -0.03em;
   text-transform: uppercase;

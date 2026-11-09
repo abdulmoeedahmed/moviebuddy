@@ -27,7 +27,7 @@
 .kpi__label { font-size: 0.78rem; color: var(--muted); }
 .kpi__value {
   font-size: clamp(1.3rem, 3vw, 1.75rem);
-  font-weight: 400;
+  font-weight: 600;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
