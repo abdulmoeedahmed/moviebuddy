@@ -27,6 +27,20 @@ export default function Poster({ movie, className = '' }) {
     );
   }
 
+  // Title logo only (no poster released yet): dark poster, logo centred
+  if (movie.logo) {
+    return (
+      <div className={`poster poster--logo ${className}`} role="img" aria-label={`${movie.title} poster`}>
+        <span className="poster__grain" aria-hidden="true" />
+        <span className="poster__year" aria-hidden="true">
+          {movie.releaseDate ? movie.releaseDate.slice(0, 4) : ''}
+        </span>
+        <img className="poster__logo" src={movie.logo} alt="" loading="lazy" decoding="async" />
+        <span className="poster__soon" aria-hidden="true">Coming soon</span>
+      </div>
+    );
+  }
+
   let hash = 0;
   for (const ch of movie.slug ?? movie.title) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
   const variant = hash % 3; // 0: orange field, 1: grey with orange disc, 2: split

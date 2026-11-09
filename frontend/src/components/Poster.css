@@ -89,3 +89,30 @@
   text-transform: uppercase;
   opacity: 0.7;
 }
+
+/* ---------- Logo-only poster (title logo, no artwork yet) ---------- */
+.poster--logo {
+  justify-content: center;
+  align-items: center;
+  background:
+    radial-gradient(70% 45% at 50% 42%, rgba(160, 190, 230, 0.16), transparent 70%),
+    linear-gradient(180deg, #1c1d22 0%, #0f1013 100%);
+}
+.poster__logo {
+  width: 78%;
+  height: auto;
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.6));
+  transition: transform 0.9s var(--ease-out);
+}
+.poster__soon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  text-align: center;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}

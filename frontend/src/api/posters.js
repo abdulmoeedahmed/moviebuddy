@@ -1,5 +1,5 @@
 // Official posters for films that have one published (images hosted on
-// Wikipedia). Used when the database has no poster_url for a film; a poster
+// Wikipedia, or on Cinepax / The Numbers where Wikipedia has none). Used when the database has no poster_url for a film; a poster
 // set in the admin panel always takes priority.
 // Same links as database/migrations/004_posters.sql and 005_lineup_nov_2026.sql.
 const WIKI = 'https://upload.wikimedia.org/wikipedia/en/';
@@ -33,4 +33,16 @@ export const BUILT_IN_POSTERS = {
     WIKI + '8/88/Hershey_poster.jpg',
   'focker-in-law':
     WIKI + '3/33/Focker_In-Law_poster.jpg',
+  'ghost-school':
+    'https://cinepax.com/CDN/media/entity/get/FilmPosterGraphic/HO00002505',
+  'the-colour-of-my-heart':
+    'https://cinepax.com/CDN/media/entity/get/FilmPosterGraphic/HO00002321',
+  'the-canvas':
+    'https://media.the-numbers.com/images/movie-posters/Canvas-The-(2026).jpg',
+};
+
+// Films with no poster released yet but an official title logo: drawn as a
+// dark poster with the logo in the middle.
+export const BUILT_IN_LOGOS = {
+  'frozen-iii': WIKI + 'a/a5/Frozen_3_logo.png',
 };
