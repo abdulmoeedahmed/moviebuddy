@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Button from '../components/Button.jsx';
 import Field from '../components/FormField.jsx';
+import PasswordInput from '../components/PasswordInput.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import './Login.css';
 
@@ -91,8 +92,7 @@ export default function Login() {
             error={errors.password}
             hint={isRegister ? 'At least 8 characters, with a letter and a number.' : null}
           >
-            <input
-              type="password"
+            <PasswordInput
               value={form.password}
               onChange={update('password')}
               autoComplete={isRegister ? 'new-password' : 'current-password'}
