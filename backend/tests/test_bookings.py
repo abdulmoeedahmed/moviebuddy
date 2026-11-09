@@ -79,12 +79,12 @@ class TestCreate:
 class TestConfirmAndCancel:
     def test_confirm(self, client, world, customer_headers):
         ref = book(client, world, customer_headers, "B1").json()["booking_ref"]
-        res = client.post(f"{API}/bookings/{ref}/confirm", json={"payment_method": "wallet"}, headers=customer_headers)
+        res = client.post(f"{API}/bookings/{ref}/confirm", json={"payment_method": "easypaisa"}, headers=customer_headers)
         assert res.status_code == 200
         b = res.json()
-        assert b["status"] == "confirmed" and b["payment_method"] == "wallet"
+        assert b["status"] == "confirmed" and b["payment_method"] == "easypaisa"
         assert b["confirmed_at"] and b["expires_at"] is None
-        again = client.post(f"{API}/bookings/{ref}/confirm", json={"payment_method": "card"}, headers=customer_headers)
+        again = client.post(f"{API}/bookings/{ref}/confirm", json={"payment_method": "jazzcash"}, headers=customer_headers)
         assert again.status_code == 409
 
     def test_confirm_bad_payment_method(self, client, world, customer_headers):
@@ -92,10 +92,23 @@ class TestConfirmAndCancel:
         res = client.post(f"{API}/bookings/{ref}/confirm", json={"payment_method": "bitcoin"}, headers=customer_headers)
         assert res.status_code == 422
 
+    @pytest.mark.parametrize("method", ["card", "wallet", "cash"])
+    def test_retired_payment_methods_rejected(self, client, world, customer_headers, method):
+        """Checkout is wallets only; older methods are readable but not accepted."""
+        ref = book(client, world, customer_headers, "B1").json()["booking_ref"]
+        res = client.post(f"{API}/bookings/{ref}/confirm", json={"payment_method": method}, headers=customer_headers)
+        assert res.status_code == 422
+
+    @pytest.mark.parametrize("method", ["easypaisa", "jazzcash", "nayapay", "sadapay"])
+    def test_each_wallet_accepted(self, client, world, customer_headers, method):
+        ref = book(client, world, customer_headers, "B1").json()["booking_ref"]
+        res = client.post(f"{API}/bookings/{ref}/confirm", json={"payment_method": method}, headers=customer_headers)
+        assert res.status_code == 200 and res.json()["payment_method"] == method
+
     def test_expired_hold_cannot_be_confirmed_and_seat_is_freed(self, client, world, customer_headers, db_conn):
         ref = book(client, world, customer_headers, "B1").json()["booking_ref"]
         db_conn.execute("UPDATE bookings SET expires_at = now() - interval '1 minute'")
-        res = client.post(f"{API}/bookings/{ref}/confirm", json={"payment_method": "card"}, headers=customer_headers)
+        res = client.post(f"{API}/bookings/{ref}/confirm", json={"payment_method": "jazzcash"}, headers=customer_headers)
         assert res.status_code == 409 and "expired" in res.json()["error"]["message"]
         assert client.get(f"{API}/bookings/{ref}", headers=customer_headers).json()["status"] == "cancelled"
         assert seat_status(client, world)["B1"] == "available"
@@ -120,14 +133,14 @@ class TestConfirmAndCancel:
 
     def test_cancel_confirmed_is_refund_and_seat_resellable(self, client, world, customer_headers, customer2_headers):
         ref = book(client, world, customer_headers, "B1").json()["booking_ref"]
-        client.post(f"{API}/bookings/{ref}/confirm", json={"payment_method": "card"}, headers=customer_headers)
+        client.post(f"{API}/bookings/{ref}/confirm", json={"payment_method": "jazzcash"}, headers=customer_headers)
         res = client.post(f"{API}/bookings/{ref}/cancel", headers=customer_headers)
         assert res.status_code == 200 and res.json()["status"] == "refunded"
         assert book(client, world, customer2_headers, "B1").status_code == 201
 
     def test_cancel_too_close_to_showtime(self, client, world, customer_headers, db_conn):
         ref = book(client, world, customer_headers, "B1").json()["booking_ref"]
-        client.post(f"{API}/bookings/{ref}/confirm", json={"payment_method": "card"}, headers=customer_headers)
+        client.post(f"{API}/bookings/{ref}/confirm", json={"payment_method": "jazzcash"}, headers=customer_headers)
         db_conn.execute("UPDATE shows SET starts_at = now() + interval '30 minutes', ends_at = now() + interval '4 hours'")
         res = client.post(f"{API}/bookings/{ref}/cancel", headers=customer_headers)
         assert res.status_code == 409 and "120 minutes" in res.json()["error"]["message"]
@@ -140,12 +153,12 @@ class TestAccess:
         ref = book(client, world, customer_headers, "B1").json()["booking_ref"]
         assert client.get(f"{API}/bookings/{ref}", headers=customer2_headers).status_code == 404
         assert client.post(f"{API}/bookings/{ref}/cancel", headers=customer2_headers).status_code == 404
-        assert client.post(f"{API}/bookings/{ref}/confirm", json={"payment_method": "card"}, headers=customer2_headers).status_code == 404
+        assert client.post(f"{API}/bookings/{ref}/confirm", json={"payment_method": "jazzcash"}, headers=customer2_headers).status_code == 404
 
     def test_admin_can_view_but_not_pay(self, client, world, customer_headers):
         ref = book(client, world, customer_headers, "B1").json()["booking_ref"]
         assert client.get(f"{API}/bookings/{ref}", headers=world["admin"]).status_code == 200
-        res = client.post(f"{API}/bookings/{ref}/confirm", json={"payment_method": "card"}, headers=world["admin"])
+        res = client.post(f"{API}/bookings/{ref}/confirm", json={"payment_method": "jazzcash"}, headers=world["admin"])
         assert res.status_code == 403
 
     def test_bad_ref_format_422(self, client, customer_headers):
@@ -155,7 +168,7 @@ class TestAccess:
         ref1 = book(client, world, customer_headers, "B1").json()["booking_ref"]
         book(client, world, customer_headers, "B2")
         book(client, world, customer2_headers, "B3")
-        client.post(f"{API}/bookings/{ref1}/confirm", json={"payment_method": "card"}, headers=customer_headers)
+        client.post(f"{API}/bookings/{ref1}/confirm", json={"payment_method": "jazzcash"}, headers=customer_headers)
 
         mine = client.get(f"{API}/bookings", headers=customer_headers).json()
         assert mine["total"] == 2

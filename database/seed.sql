@@ -250,11 +250,11 @@ SELECT b.ref, u.id, k.show_id, b.status, b.payment_method,
        CASE WHEN b.status = 'pending'   THEN now() + interval '10 minutes' END,
        CASE WHEN b.status = 'confirmed' THEN now() - interval '1 hour'     END
 FROM (VALUES
-  ('MB7K2Q9X', 'ayesha.khan@example.com', 'ND-S3-CLAY',      'confirmed', 'card'),
-  ('MB4H8N2P', 'bilal.ahmed@example.com', 'NA-S5-CAT',       'confirmed', 'wallet'),
-  ('MB9T3W6R', 'sara.malik@example.com',  'CO-PLAT-AASHIQ',  'confirmed', 'card'),
+  ('MB7K2Q9X', 'ayesha.khan@example.com', 'ND-S3-CLAY',      'confirmed', 'jazzcash'),
+  ('MB4H8N2P', 'bilal.ahmed@example.com', 'NA-S5-CAT',       'confirmed', 'easypaisa'),
+  ('MB9T3W6R', 'sara.malik@example.com',  'CO-PLAT-AASHIQ',  'confirmed', 'jazzcash'),
   ('MB2D5F8L', 'hamza.raza@example.com',  'NA-S4-SF',        'pending',   NULL),
-  ('MB6C1V4M', 'ayesha.khan@example.com', 'NA-S1-AASHIQ-D2', 'confirmed', 'card')
+  ('MB6C1V4M', 'ayesha.khan@example.com', 'NA-S1-AASHIQ-D2', 'confirmed', 'jazzcash')
 ) AS b(ref, email, show_key, status, payment_method)
 JOIN users u         ON u.email = b.email
 JOIN seed_show_ids k ON k.key = b.show_key;
@@ -283,7 +283,7 @@ UPDATE bookings SET status = 'cancelled', cancelled_at = now() WHERE booking_ref
 
 -- Bilal then books one of the released seats (D6) for the same show.
 INSERT INTO bookings (booking_ref, user_id, show_id, status, payment_method, confirmed_at)
-SELECT 'MB8P5Q2Z', u.id, k.show_id, 'confirmed', 'wallet', now()
+SELECT 'MB8P5Q2Z', u.id, k.show_id, 'confirmed', 'easypaisa', now()
 FROM users u, seed_show_ids k
 WHERE u.email = 'bilal.ahmed@example.com' AND k.key = 'NA-S1-AASHIQ-D2';
 

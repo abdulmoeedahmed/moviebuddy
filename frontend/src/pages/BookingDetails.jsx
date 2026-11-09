@@ -11,11 +11,18 @@ import { formatDateTime, formatMoney, hallLabel, seatList } from '../utils/forma
 import './BookingDetails.css';
 
 const PAYMENT_METHODS = [
-  { value: 'card', label: 'Debit / credit card' },
-  { value: 'wallet', label: 'JazzCash / Easypaisa' },
-  { value: 'cash', label: 'Pay at cinema counter' },
+  { value: 'easypaisa', label: 'Easypaisa' },
+  { value: 'jazzcash', label: 'JazzCash' },
+  { value: 'nayapay', label: 'NayaPay' },
+  { value: 'sadapay', label: 'SadaPay' },
 ];
-const PAYMENT_LABELS = Object.fromEntries(PAYMENT_METHODS.map((m) => [m.value, m.label]));
+// Older bookings may have been paid by a method no longer offered.
+const PAYMENT_LABELS = {
+  ...Object.fromEntries(PAYMENT_METHODS.map((m) => [m.value, m.label])),
+  card: 'Debit / credit card',
+  wallet: 'JazzCash / Easypaisa',
+  cash: 'Cash at the cinema',
+};
 
 /**
  * One booking.
@@ -27,7 +34,7 @@ const PAYMENT_LABELS = Object.fromEntries(PAYMENT_METHODS.map((m) => [m.value, m
 export default function BookingDetails() {
   const { ref } = useParams();
   const { data: booking, error, loading, reload, setData } = useApi(() => bookingsApi.get(ref), [ref]);
-  const [method, setMethod] = useState('card');
+  const [method, setMethod] = useState('easypaisa');
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState('');
   const closeToast = useCallback(() => setToast(''), []);

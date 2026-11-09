@@ -179,7 +179,7 @@ export default function Home() {
               From movie to e-ticket in a few taps. No queues at the counter.
             </FeatureCard>
             <FeatureCard number={3} title="Secure payments">
-              Card, JazzCash or Easypaisa, with instant confirmation.
+              Easypaisa, JazzCash, NayaPay or SadaPay, with instant confirmation.
             </FeatureCard>
             <FeatureCard number={4} title="Mobile tickets">
               Your tickets live on your phone. Just scan at the cinema entrance.

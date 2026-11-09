@@ -188,7 +188,8 @@ CREATE TABLE bookings (
                 CHECK (status IN ('pending', 'confirmed', 'cancelled', 'refunded')),
   total_amount  NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (total_amount >= 0),  -- kept in sync by trigger
   payment_method VARCHAR(20)
-                CHECK (payment_method IN ('card', 'wallet', 'cash')),
+                -- mobile wallets; card/wallet/cash only for bookings made before Nov 2026
+                CHECK (payment_method IN ('easypaisa', 'jazzcash', 'nayapay', 'sadapay', 'card', 'wallet', 'cash')),
   expires_at    TIMESTAMPTZ,              -- seat hold deadline while 'pending'
   confirmed_at  TIMESTAMPTZ,
   cancelled_at  TIMESTAMPTZ,

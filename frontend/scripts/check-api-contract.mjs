@@ -126,7 +126,7 @@ async function checkRequests() {
     for (const n of names) ok(known.includes(n), `${key} has no query parameter '${n}'`);
   }
   const enums = {
-    PaymentMethod: ['card', 'wallet', 'cash'],
+    PaymentMethod: ['easypaisa', 'jazzcash', 'nayapay', 'sadapay'],
   };
   const confirmEnum = schemas.BookingConfirm.properties.payment_method.enum ?? [];
   for (const v of enums.PaymentMethod) ok(confirmEnum.includes(v), `payment_method does not accept '${v}'`);
@@ -234,8 +234,8 @@ async function checkBookingFlow(show) {
   const taken = after.data.rows.flatMap((r) => r.seats).filter((s) => seatIds.includes(s.id));
   ok(taken.every((s) => s.status === 'taken'), 'held seats show as taken on the seat map');
 
-  const paid = await call(`/bookings/${ref}/confirm`, { method: 'POST', token, body: { payment_method: 'card' } });
-  ok(paid.status === 200 && paid.data.status === 'confirmed' && paid.data.payment_method === 'card', 'POST /confirm -> confirmed');
+  const paid = await call(`/bookings/${ref}/confirm`, { method: 'POST', token, body: { payment_method: 'jazzcash' } });
+  ok(paid.status === 200 && paid.data.status === 'confirmed' && paid.data.payment_method === 'jazzcash', 'POST /confirm -> confirmed');
 
   const history = await call('/bookings', { token, query: { page_size: 50 } });
   shape('page', history.data, 'GET /bookings');

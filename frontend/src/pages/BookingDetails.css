@@ -78,9 +78,10 @@
 
 .ticket__pay-title { font-size: 1rem; font-weight: 700; }
 
-.pay-options { display: grid; gap: 8px; }
-@media (min-width: 520px) {
-  .pay-options { grid-template-columns: repeat(3, 1fr); }
+/* Four wallets: 2 x 2 on phones, one row on wider screens */
+.pay-options { display: grid; gap: 8px; grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 640px) {
+  .pay-options { grid-template-columns: repeat(4, 1fr); }
 }
 
 .pay-option {

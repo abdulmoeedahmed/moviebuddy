@@ -11,7 +11,10 @@ from app.schemas.cinema import SeatType
 from app.schemas.show import ShowOut
 
 BookingStatus = Literal["pending", "confirmed", "cancelled", "refunded"]
-PaymentMethod = Literal["card", "wallet", "cash"]
+# Mobile wallets offered at checkout.
+PaymentMethod = Literal["easypaisa", "jazzcash", "nayapay", "sadapay"]
+# Methods no longer offered; kept so older bookings still read back.
+LegacyPaymentMethod = Literal["card", "wallet", "cash"]
 BOOKING_REF_PATTERN = r"^MB[A-Z0-9]{6,10}$"
 
 
@@ -33,7 +36,7 @@ class BookingCreate(BaseModel):
 
 
 class BookingConfirm(BaseModel):
-    payment_method: PaymentMethod = Field(examples=["card"])
+    payment_method: PaymentMethod = Field(examples=["easypaisa"])
 
 
 class BookedSeat(BaseModel):
@@ -58,7 +61,7 @@ class BookingOut(BaseModel):
     customer: Customer
     status: BookingStatus
     total_amount: Decimal
-    payment_method: PaymentMethod | None
+    payment_method: PaymentMethod | LegacyPaymentMethod | None
     seats: list[BookedSeat]
     show: ShowOut
     expires_at: datetime | None = Field(description="Seat hold deadline while pending")

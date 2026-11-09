@@ -131,7 +131,7 @@ class TestChange:
     def test_cancel_refunds_and_releases(self, client, world, customer_headers, customer2_headers):
         sid = world["show"]["id"]
         paid = client.post(f"{API}/bookings", json={"show_id": sid, "seat_ids": [world["seats"]["A2"]]}, headers=customer_headers).json()
-        client.post(f"{API}/bookings/{paid['booking_ref']}/confirm", json={"payment_method": "card"}, headers=customer_headers)
+        client.post(f"{API}/bookings/{paid['booking_ref']}/confirm", json={"payment_method": "jazzcash"}, headers=customer_headers)
         held = client.post(f"{API}/bookings", json={"show_id": sid, "seat_ids": [world["seats"]["A3"]]}, headers=customer2_headers).json()
 
         res = client.post(f"{API}/shows/{sid}/cancel", headers=world["admin"])

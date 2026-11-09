@@ -8,7 +8,7 @@ def book_and_pay(client, world, headers, *labels):
         f"{API}/bookings", headers=headers,
         json={"show_id": world["show"]["id"], "seat_ids": [world["seats"][l] for l in labels]},
     ).json()["booking_ref"]
-    client.post(f"{API}/bookings/{ref}/confirm", json={"payment_method": "card"}, headers=headers)
+    client.post(f"{API}/bookings/{ref}/confirm", json={"payment_method": "jazzcash"}, headers=headers)
     return ref
 
 
