@@ -1,25 +1,40 @@
-/* Global design tokens and base styles shared by every component. */
+/* =============================================================================
+   MovieBuddy design tokens - orange & grey, minimal.
+   Every component reads these variables, so the whole app follows one palette.
+   ============================================================================= */
 :root {
-  --bg: #0b0b10;
-  --surface: #15151d;
-  --surface-2: #1e1e2a;
-  --border: #2a2a38;
-  --text: #f4f4f6;
-  --muted: #9a9aab;
-  --accent: #ff4d5a;
-  --accent-hover: #ff6873;
+  /* Greys (cool, slightly blue-tinted) */
+  --bg: #0c0c0d;
+  --surface: #141416;
+  --surface-2: #1c1c1f;
+  --border: #2a2a2e;
+  --line: #3a3a3f;            /* hairlines between sections */
+  --text: #f2f1ee;
+  --muted: #8d8d93;
+  --faint: #5c5c62;
+
+  /* Orange accent */
+  --accent: #ff5b1f;
+  --accent-hover: #ff7a45;
+  --accent-soft: rgba(255, 91, 31, 0.14);
+  --on-accent: #0c0c0d;       /* text on orange: dark for contrast */
+
+  /* Status colours (kept separate from the accent) */
   --gold: #f5c518;
   --success: #3ccf91;
 
-  --radius-sm: 8px;
-  --radius: 14px;
-  --radius-lg: 22px;
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-  --container: 1240px;
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  --container: 1320px;
   --gutter: 16px;
-  --nav-height: 68px;
+  --nav-height: 64px;
 
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font: 'Inter Tight', 'Helvetica Neue', Arial, system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  font-family: var(--font);
   color: var(--text);
   background: var(--bg);
   color-scheme: dark;
@@ -41,6 +56,12 @@ body {
   background: var(--bg);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 img {
@@ -74,8 +95,17 @@ p {
 
 @media (min-width: 768px) {
   :root {
-    --gutter: 28px;
+    --gutter: 32px;
   }
+}
+
+/* Small uppercase label used across the UI (nav, meta rows, captions) */
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 /* Pages without a hero banner start below the fixed navbar */
@@ -87,10 +117,13 @@ p {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.88rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--muted);
+  transition: color 0.2s;
 }
-.back-link:hover { color: var(--text); }
+.back-link:hover { color: var(--accent); }
 
 .sr-only {
   position: absolute;
@@ -108,12 +141,44 @@ p {
   outline-offset: 2px;
 }
 
+/* -----------------------------------------------------------------------------
+   Scroll reveal (see components/Reveal.jsx): elements fade and rise into place
+   the first time they enter the viewport.
+   ----------------------------------------------------------------------------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.9s var(--ease-out),
+    transform 0.9s var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Page enter: each route fades in */
+main#main > * {
+  animation: page-in 0.6s var(--ease-out) both;
+}
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  * {
+  *,
+  *::before,
+  *::after {
     transition: none !important;
     animation: none !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
   }
 }

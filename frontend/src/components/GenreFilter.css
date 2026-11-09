@@ -19,10 +19,10 @@
   transition: all 0.2s;
 }
 
-.genre-chip:hover { color: var(--text); border-color: #45455a; }
+.genre-chip:hover { color: var(--text); border-color: var(--line); }
 
 .genre-chip.is-active {
-  color: #fff;
+  color: var(--on-accent);
   background: var(--accent);
   border-color: var(--accent);
 }

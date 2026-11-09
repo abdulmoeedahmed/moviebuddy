@@ -1,51 +1,41 @@
 import { Link } from 'react-router-dom';
 import Poster from './Poster.jsx';
-import Button from './Button.jsx';
 import { formatDuration, formatDate } from '../utils/format.js';
 import './MovieCard.css';
 
 /**
- * Card for one movie. Poster and title link to the movie's page.
- * The call-to-action depends on status:
- *   now_showing -> "Book Tickets"   (calls onBook)
- *   coming_soon -> "Notify Me"      (calls onNotify) + release date ribbon
+ * Gallery card: poster, then a centred uppercase title and a small meta line,
+ * like the inspiration's "NOTES ON VISION · 12 IMAGES".
+ * Hover: the poster zooms slightly and an orange "Book tickets" bar slides up.
+ * Coming-soon films show their release date and a "Notify me" link instead.
  */
-export default function MovieCard({ movie, onBook, onNotify }) {
+export default function MovieCard({ movie, onNotify }) {
   const isComingSoon = movie.status === 'coming_soon';
   const href = `/movies/${movie.slug}`;
 
   return (
     <article className="movie-card">
-      <Link to={href} className="movie-card__media" tabIndex={-1} aria-hidden="true">
+      <Link to={href} className="movie-card__media" aria-label={`${movie.title} - details and showtimes`}>
         <Poster movie={movie} />
-
-        {movie.rating != null && (
-          <span className="movie-card__rating">★ {Number(movie.rating).toFixed(1)}</span>
-        )}
         <span className="movie-card__cert">{movie.certificate}</span>
-
-        {isComingSoon && movie.releaseDate && (
-          <span className="movie-card__ribbon">{formatDate(movie.releaseDate)}</span>
-        )}
+        <span className="movie-card__hover" aria-hidden="true">
+          {isComingSoon ? 'View details' : 'Book tickets'} <span>→</span>
+        </span>
       </Link>
 
       <div className="movie-card__body">
-        <h3 className="movie-card__title" title={movie.title}>
+        <h3 className="movie-card__title">
           <Link to={href}>{movie.title}</Link>
         </h3>
         <p className="movie-card__meta">
-          {movie.genres.slice(0, 2).join(' • ')} · {formatDuration(movie.duration)}
-          {movie.rating != null && <span className="sr-only">, rated {movie.rating} out of 10</span>}
+          {isComingSoon && movie.releaseDate
+            ? `In cinemas ${formatDate(movie.releaseDate)}`
+            : `${movie.genres.slice(0, 2).join(' / ')} · ${formatDuration(movie.duration)}`}
         </p>
-
-        {isComingSoon ? (
-          <Button variant="secondary" size="sm" onClick={() => onNotify?.(movie)}>
-            Notify Me
-          </Button>
-        ) : (
-          <Button size="sm" onClick={() => onBook?.(movie)}>
-            Book Tickets
-          </Button>
+        {isComingSoon && onNotify && (
+          <button type="button" className="movie-card__notify" onClick={() => onNotify(movie)}>
+            Notify me
+          </button>
         )}
       </div>
     </article>

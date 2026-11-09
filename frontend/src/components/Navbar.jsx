@@ -52,11 +52,9 @@ export default function Navbar() {
   return (
     <header className={`navbar ${scrolled || menuOpen ? 'is-solid' : ''}`}>
       <nav className="navbar__inner container" aria-label="Main">
-        <Link to="/" className="navbar__logo">
-          <span className="navbar__logo-mark" aria-hidden="true">▶</span>
-          <span>
-            Movie<strong>Buddy</strong>
-          </span>
+        <Link to="/" className="navbar__logo" aria-label="MovieBuddy home">
+          <span className="navbar__logo-dot" aria-hidden="true" />
+          MovieBuddy
         </Link>
 
         <ul id="nav-menu" className={`navbar__links ${menuOpen ? 'is-open' : ''}`}>

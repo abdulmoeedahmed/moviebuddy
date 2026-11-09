@@ -1,4 +1,4 @@
-.my-bookings__title { font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 800; letter-spacing: -0.02em; }
+.my-bookings__title { font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 400; letter-spacing: -0.02em; }
 
 .my-bookings__filters {
   display: flex;
@@ -41,7 +41,7 @@
   border-radius: var(--radius);
   transition: border-color 0.2s;
 }
-.booking-item:hover { border-color: #3a3a4d; }
+.booking-item:hover { border-color: var(--line); }
 
 .booking-item__poster .poster { padding: 6px; border-radius: 8px; }
 .booking-item__poster .poster__title { font-size: 0.55rem; }

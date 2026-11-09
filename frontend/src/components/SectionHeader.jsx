@@ -1,19 +1,26 @@
+import Reveal from './Reveal.jsx';
 import './SectionHeader.css';
 
 /**
- * Title row used at the top of each home-page section.
- * `action` is an optional element (link/button) shown on the right.
+ * Editorial section heading: a hairline, a large index number on the left and a
+ * large uppercase title on the right (e.g. "05 ... NOW SHOWING").
+ * `action` is an optional element shown under the subtitle.
  */
-export default function SectionHeader({ title, subtitle, action, id }) {
+export default function SectionHeader({ index, title, subtitle, action, id }) {
   return (
-    <header className="section-header">
-      <div>
+    <Reveal as="header" className="section-header">
+      {index != null && (
+        <span className="section-header__index" aria-hidden="true">
+          {String(index).padStart(2, '0')}
+        </span>
+      )}
+      <div className="section-header__main">
         <h2 className="section-header__title" id={id}>
           {title}
         </h2>
         {subtitle && <p className="section-header__subtitle">{subtitle}</p>}
+        {action && <div className="section-header__action">{action}</div>}
       </div>
-      {action && <div className="section-header__action">{action}</div>}
-    </header>
+    </Reveal>
   );
 }

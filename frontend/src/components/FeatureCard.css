@@ -1,28 +1,30 @@
 .feature-card {
-  padding: 22px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.feature-card__icon {
   display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  font-size: 1.4rem;
-  background: rgba(255, 77, 90, 0.14);
+  gap: 10px;
+  align-content: start;
+  padding: 18px 0 8px;
+  border-top: 1px solid var(--border);
+  transition: border-color 0.4s;
+}
+.feature-card:hover { border-top-color: var(--accent); }
+
+.feature-card__number {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--accent);
 }
 
 .feature-card__title {
-  margin-top: 14px;
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  line-height: 1;
 }
 
 .feature-card__text {
-  margin-top: 6px;
-  font-size: 0.9rem;
+  max-width: 32ch;
+  font-size: 0.88rem;
   color: var(--muted);
 }

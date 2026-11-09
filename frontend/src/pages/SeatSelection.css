@@ -1,5 +1,5 @@
 .seat-page__header { margin-top: 14px; }
-.seat-page__header h1 { font-size: clamp(1.5rem, 4vw, 2.1rem); font-weight: 800; letter-spacing: -0.02em; }
+.seat-page__header h1 { font-size: clamp(1.5rem, 4vw, 2.1rem); font-weight: 400; letter-spacing: -0.02em; }
 .seat-page__header p { margin-top: 6px; color: var(--muted); font-size: 0.92rem; }
 .seat-page__header strong { color: var(--text); }
 .seat-page__left { font-size: 0.82rem !important; }

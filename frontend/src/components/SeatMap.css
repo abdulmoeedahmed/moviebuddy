@@ -14,7 +14,7 @@
   color: var(--muted);
   border-top: 4px solid var(--accent);
   border-radius: 50% 50% 0 0 / 18px 18px 0 0;
-  box-shadow: 0 -12px 30px -10px rgba(255, 77, 90, 0.55);
+  box-shadow: 0 -12px 30px -10px rgba(255, 91, 31, 0.55);
 }
 
 .seat-map__scroller {
@@ -74,7 +74,7 @@ button.seat--premium:hover:not(:disabled) { background: #5e4a20; }
 .seat.is-selected:hover {
   background: var(--accent) !important;
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .seat--taken { background: #1a1a22 !important; border-color: #26262f; color: transparent; }

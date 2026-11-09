@@ -1,53 +1,89 @@
 .footer {
-  margin-top: 72px;
-  padding-top: 44px;
-  background: #08080c;
-  border-top: 1px solid var(--border);
+  margin-top: 120px;
+  border-top: 1px solid var(--line);
+  overflow: hidden;
 }
 
 .footer__inner {
   display: grid;
   gap: 32px;
-  grid-template-columns: 1fr;
+  padding-top: 40px;
+  grid-template-columns: 1fr 1fr;
 }
-
-@media (min-width: 700px) {
-  .footer__inner { grid-template-columns: 2fr 1fr 1fr; }
-}
-
-.footer__logo { font-size: 1.2rem; }
-.footer__logo strong { color: var(--accent); }
 
 .footer__blurb {
-  margin-top: 8px;
-  max-width: 36ch;
-  font-size: 0.9rem;
+  grid-column: 1 / -1;
+  max-width: 34ch;
+  font-size: 1.05rem;
+  font-weight: 300;
   color: var(--muted);
+}
+
+@media (min-width: 800px) {
+  .footer__inner { grid-template-columns: 2fr 1fr 1fr; }
+  .footer__blurb { grid-column: auto; }
 }
 
 .footer__heading {
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--faint);
 }
 
 .footer__list {
   list-style: none;
   padding: 0;
-  margin: 12px 0 0;
+  margin: 14px 0 0;
   display: grid;
   gap: 8px;
-  font-size: 0.92rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
+.footer__list a { transition: color 0.25s; }
 .footer__list a:hover { color: var(--accent); }
 
-.footer__copy {
-  margin-top: 40px;
-  padding-top: 20px;
+/* Giant wordmark, cropped by the page edge */
+.footer__wordmark {
+  margin-top: 56px;
+  font-size: clamp(3.4rem, 15.5vw, 15rem);
+  font-weight: 300;
+  line-height: 0.8;
+  letter-spacing: -0.065em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--surface-2);
+  user-select: none;
+}
+.footer__wordmark span { color: var(--accent); }
+
+.footer__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 18px;
   padding-bottom: 24px;
   border-top: 1px solid var(--border);
-  font-size: 0.8rem;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--muted);
+}
+.footer__top {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  transition: color 0.25s;
+}
+.footer__top:hover { color: var(--accent); }
+
+@media (max-width: 520px) {
+  .footer__meta span:nth-child(2) { display: none; }
 }

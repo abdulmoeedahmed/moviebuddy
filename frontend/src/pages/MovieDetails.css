@@ -35,7 +35,7 @@
 
 .movie-page__title {
   font-size: clamp(1.9rem, 5vw, 3rem);
-  font-weight: 800;
+  font-weight: 400;
   letter-spacing: -0.03em;
   line-height: 1.05;
 }
@@ -74,7 +74,7 @@
 
 /* ---------- Showtimes ---------- */
 .showtimes { margin-top: 44px; }
-.showtimes__title { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; }
+.showtimes__title { font-size: 1.4rem; font-weight: 400; letter-spacing: -0.02em; }
 
 .showtimes__cities { margin-top: 12px; }
 
@@ -105,7 +105,7 @@
   font-weight: 600;
   font-size: 0.88rem;
 }
-.day-chip.is-active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.day-chip.is-active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
 .showtimes__cinemas { display: grid; gap: 14px; margin-top: 18px; }
 

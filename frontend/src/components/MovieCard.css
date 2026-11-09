@@ -1,88 +1,113 @@
 .movie-card {
   display: flex;
   flex-direction: column;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s;
-}
-
-.movie-card:hover {
-  transform: translateY(-4px);
-  border-color: #3a3a4d;
-  box-shadow: var(--shadow);
 }
 
 .movie-card__media {
   position: relative;
   display: block;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--surface);
 }
-
-.movie-card__title a:hover { color: var(--accent-hover); }
 
 .movie-card__media .poster {
-  border-radius: 0;
+  transition: transform 0.9s var(--ease-out), filter 0.6s;
+}
+.movie-card__media:hover .poster {
+  transform: scale(1.045);
+}
+.movie-card__media:hover .poster__shape {
+  transform: scale(1.08) rotate(-2deg);
 }
 
-.movie-card__rating,
 .movie-card__cert {
   position: absolute;
   top: 10px;
-  padding: 3px 8px;
-  border-radius: 6px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(4px);
-}
-
-.movie-card__rating {
-  left: 10px;
-  color: var(--gold);
-}
-
-.movie-card__cert {
   right: 10px;
-  color: var(--text);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 2px 7px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  color: #f2f1ee;
 }
 
-.movie-card__ribbon {
+/* Orange bar that slides up from the bottom of the poster on hover/focus */
+.movie-card__hover {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 6px 10px;
-  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  font-size: 0.72rem;
   font-weight: 600;
-  text-align: center;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   background: var(--accent);
+  color: var(--on-accent);
+  transform: translateY(101%);
+  transition: transform 0.5s var(--ease-out);
+}
+.movie-card__hover span {
+  transition: transform 0.5s var(--ease-out);
+}
+.movie-card__media:hover .movie-card__hover,
+.movie-card__media:focus-visible .movie-card__hover {
+  transform: none;
+}
+.movie-card__media:hover .movie-card__hover span { transform: translateX(4px); }
+
+/* Touch screens have no hover: hide the bar (tapping the poster opens the movie) */
+@media (hover: none) {
+  .movie-card__hover { display: none; }
 }
 
 .movie-card__body {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px 12px 14px;
-  flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding-top: 14px;
+  text-align: center;
 }
 
 .movie-card__title {
-  font-size: 0.98rem;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 0.86rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.25;
 }
+.movie-card__title a { transition: color 0.25s; }
+.movie-card__title a:hover { color: var(--accent); }
 
 .movie-card__meta {
-  font-size: 0.78rem;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--muted);
-  margin-bottom: 6px;
-  flex: 1;
 }
 
-.movie-card__body .btn {
-  width: 100%;
+.movie-card__notify {
+  margin-top: 8px;
+  padding: 6px 14px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+.movie-card__notify:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
 }

@@ -14,7 +14,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 20px 22px;
-  background: linear-gradient(135deg, rgba(255, 77, 90, 0.22), transparent 70%);
+  background: linear-gradient(135deg, rgba(255, 91, 31, 0.22), transparent 70%);
   border-bottom: 2px dashed var(--border);
 }
 
@@ -31,7 +31,7 @@
 }
 
 .ticket__body { padding: 22px; }
-.ticket__movie { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+.ticket__movie { font-size: 1.5rem; font-weight: 400; letter-spacing: -0.02em; }
 
 .ticket__grid {
   display: grid;
@@ -54,7 +54,7 @@
 .ticket__prices td { padding: 7px 0; border-bottom: 1px solid var(--border); }
 .ticket__prices td:last-child { text-align: right; }
 .ticket__prices td span { margin-left: 6px; font-size: 0.75rem; color: var(--muted); text-transform: capitalize; }
-.ticket__prices tfoot td { border-bottom: 0; padding-top: 12px; font-weight: 800; font-size: 1.05rem; }
+.ticket__prices tfoot td { border-bottom: 0; padding-top: 12px; font-weight: 400; font-size: 1.05rem; }
 
 .ticket__pay {
   display: grid;

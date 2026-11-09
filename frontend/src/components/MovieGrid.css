@@ -1,47 +1,87 @@
-.movie-grid--grid {
+/* ---------- Grid (search results) ---------- */
+.movie-grid {
   display: grid;
-  gap: 14px;
+  gap: 28px 16px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-
-@media (min-width: 600px) {
-  .movie-grid--grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+@media (min-width: 640px) {
+  .movie-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 20px; }
 }
-@media (min-width: 900px) {
-  .movie-grid--grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-@media (min-width: 1150px) {
-  .movie-grid--grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px; }
+@media (min-width: 1000px) {
+  .movie-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
-/* Horizontal scrolling strip (used for "Coming Soon") */
-.movie-grid--row {
+/* ---------- Gallery carousel ---------- */
+.carousel__track {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(150px, 46%);
-  gap: 14px;
+  grid-auto-columns: clamp(150px, 42vw, 250px);
+  gap: 18px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  padding-bottom: 8px;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+  /* let the strip run to the screen edge on the right */
+  margin-right: calc(var(--gutter) * -1);
+  padding-right: var(--gutter);
 }
-.movie-grid--row > * { scroll-snap-align: start; }
+.carousel__track::-webkit-scrollbar { display: none; }
 
-@media (min-width: 600px) {
-  .movie-grid--row { grid-auto-columns: minmax(170px, 30%); }
-}
 @media (min-width: 900px) {
-  .movie-grid--row { grid-auto-columns: minmax(190px, 22%); gap: 18px; }
+  .carousel__track { grid-auto-columns: clamp(200px, 19vw, 260px); gap: 22px; }
+}
+
+.carousel__item { scroll-snap-align: start; }
+
+.carousel__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24px;
+}
+
+.carousel__count {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.carousel__buttons {
+  display: flex;
+  gap: 10px;
+}
+
+/* Round arrow button (as in the inspiration's gallery) */
+.round-btn {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font-size: 1rem;
+  transition: background 0.3s, border-color 0.3s, color 0.3s, transform 0.3s var(--ease-out);
+}
+.round-btn:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  transform: scale(1.06);
+}
+.round-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
 }
 
 .movie-grid__empty {
-  display: grid;
-  place-items: center;
-  gap: 8px;
-  padding: 48px 16px;
-  border: 1px dashed var(--border);
-  border-radius: var(--radius);
-  color: var(--muted);
+  padding: 56px 16px;
   text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
 }
-.movie-grid__empty span { font-size: 2rem; }

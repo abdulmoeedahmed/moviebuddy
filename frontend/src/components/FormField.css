@@ -23,7 +23,7 @@
 .field select:focus,
 .field textarea:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 4px rgba(255, 77, 90, 0.18);
+  box-shadow: 0 0 0 4px rgba(255, 91, 31, 0.18);
 }
 
 .field.has-error input,

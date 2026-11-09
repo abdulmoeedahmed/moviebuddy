@@ -1,47 +1,73 @@
 .btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
   border: 1px solid transparent;
   border-radius: 999px;
-  font-weight: 600;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   white-space: nowrap;
-  transition: background 0.2s, border-color 0.2s, transform 0.15s, color 0.2s;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 0.35s var(--ease-out), border-color 0.35s, background 0.35s, transform 0.2s;
 }
 
-.btn:active {
-  transform: scale(0.97);
-}
+.btn:active { transform: scale(0.97); }
 
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
-.btn--sm { padding: 7px 14px; font-size: 0.82rem; }
-.btn--md { padding: 10px 20px; font-size: 0.92rem; }
-.btn--lg { padding: 14px 26px; font-size: 1rem; }
+.btn--sm { padding: 8px 16px; font-size: 0.72rem; }
+.btn--md { padding: 11px 22px; font-size: 0.78rem; }
+.btn--lg { padding: 15px 28px; font-size: 0.82rem; }
 
+/* Primary: solid orange; a lighter orange sweeps in from the left on hover */
 .btn--primary {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
-.btn--primary:hover { background: var(--accent-hover); }
+.btn--primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--text);
+  transform: translateX(-101%);
+  transition: transform 0.45s var(--ease-out);
+}
+.btn--primary:hover:not(:disabled)::before { transform: none; }
 
+/* Secondary: grey outline that fills with orange on hover */
 .btn--secondary {
-  background: rgba(255, 255, 255, 0.1);
+  background: transparent;
   color: var(--text);
-  border-color: rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(6px);
+  border-color: var(--line);
 }
-.btn--secondary:hover { background: rgba(255, 255, 255, 0.18); }
+.btn--secondary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent);
+  transform: translateY(101%);
+  transition: transform 0.45s var(--ease-out);
+}
+.btn--secondary:hover:not(:disabled) {
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+.btn--secondary:hover:not(:disabled)::before { transform: none; }
 
 .btn--ghost {
   background: transparent;
   color: var(--muted);
 }
-.btn--ghost:hover { color: var(--text); background: var(--surface-2); }
+.btn--ghost:hover { color: var(--accent); }
 
 .btn__icon {
   display: inline-flex;

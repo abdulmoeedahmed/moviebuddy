@@ -2,33 +2,42 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 18px;
+  gap: 20px;
+  padding-top: 18px;
+  margin-bottom: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.section-header__index {
+  font-size: clamp(2.6rem, 7vw, 5.5rem);
+  font-weight: 300;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.section-header__main {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  text-align: right;
 }
 
 .section-header__title {
-  font-size: clamp(1.25rem, 3vw, 1.6rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.section-header__title::before {
-  content: '';
-  width: 4px;
-  height: 1.1em;
-  border-radius: 4px;
-  background: var(--accent);
+  font-size: clamp(2rem, 6.5vw, 5rem);
+  font-weight: 300;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
 }
 
 .section-header__subtitle {
-  margin-top: 4px;
-  font-size: 0.88rem;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 
-.section-header__action {
-  flex-shrink: 0;
-}
+.section-header__action { margin-top: 6px; }

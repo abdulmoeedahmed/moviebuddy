@@ -2,13 +2,14 @@
   position: relative;
   aspect-ratio: 2 / 3;
   width: 100%;
-  border-radius: var(--radius);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 16px;
+  padding: 14px;
   isolation: isolate;
+  background: var(--p-grey, #18181a);
+  color: #f2f1ee;
 }
 
 .poster--image {
@@ -16,29 +17,69 @@
   padding: 0;
 }
 
-/* soft spotlight + grain-like vignette for a "printed poster" feel */
-.poster__glow {
+.poster__shape {
+  position: absolute;
+  z-index: -2;
+  transition: transform 1.2s var(--ease-out);
+}
+
+/* v0: orange field fading into grey */
+.poster--v0 .poster__shape {
+  inset: 0;
+  background: linear-gradient(165deg, var(--p-orange) 0%, var(--p-orange) 35%, var(--p-grey) 100%);
+}
+
+/* v1: grey with a large orange disc rising from below */
+.poster--v1 .poster__shape {
+  width: 130%;
+  aspect-ratio: 1;
+  left: -15%;
+  top: 18%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, var(--p-orange), transparent 68%);
+}
+
+/* v2: hard diagonal split, orange top-right */
+.poster--v2 .poster__shape {
+  inset: -20%;
+  background: linear-gradient(118deg, var(--p-grey) 0 52%, var(--p-orange) 52% 100%);
+}
+
+/* Fine film grain + bottom shade for legible titles */
+.poster__grain {
   position: absolute;
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(circle at 70% 20%, rgba(255, 255, 255, 0.28), transparent 45%),
-    linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent 60%);
+    linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent 55%),
+    repeating-radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px);
+  mix-blend-mode: normal;
+}
+
+.poster__year {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  opacity: 0.8;
 }
 
 .poster__title {
-  font-size: clamp(1.05rem, 2.4vw, 1.35rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  font-size: clamp(1rem, 2.1vw, 1.45rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
   text-transform: uppercase;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+  text-wrap: balance;
 }
 
 .poster__director {
   margin-top: 6px;
-  font-size: 0.7rem;
+  font-size: 0.6rem;
+  font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.75);
+  opacity: 0.7;
 }

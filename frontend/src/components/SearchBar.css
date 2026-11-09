@@ -34,7 +34,7 @@
 
 .search-bar__input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 4px rgba(255, 77, 90, 0.18);
+  box-shadow: 0 0 0 4px rgba(255, 91, 31, 0.18);
 }
 
 /* hide the browser's own clear "x" so we only show ours */

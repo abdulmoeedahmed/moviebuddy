@@ -1,9 +1,8 @@
-/* Chart colour: one hue for a single series, distinct from the brand red
-   (which the UI uses for actions) and from status colours. */
+/* Chart colour: one series in the brand orange. */
 :root {
-  --chart-bar: #6f8cff;
-  --chart-bar-active: #9cb0ff;
-  --chart-grid: #26263a;
+  --chart-bar: #ff5b1f;
+  --chart-bar-active: #ff8a5c;
+  --chart-grid: #26262a;
 }
 
 /* ---------- KPI tiles ---------- */
@@ -24,11 +23,11 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
-.kpi--link:hover { border-color: #3a3a4d; }
+.kpi--link:hover { border-color: var(--line); }
 .kpi__label { font-size: 0.78rem; color: var(--muted); }
 .kpi__value {
   font-size: clamp(1.3rem, 3vw, 1.75rem);
-  font-weight: 800;
+  font-weight: 400;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }

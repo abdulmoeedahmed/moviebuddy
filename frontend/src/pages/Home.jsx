@@ -8,6 +8,7 @@ import MovieGrid from '../components/MovieGrid.jsx';
 import FeatureCard from '../components/FeatureCard.jsx';
 import Toast from '../components/Toast.jsx';
 import TitleSuggestions from '../components/TitleSuggestions.jsx';
+import Marquee from '../components/Marquee.jsx';
 import LoadingState, { ErrorState } from '../components/LoadingState.jsx';
 import useApi from '../hooks/useApi.js';
 import useMovieSearch from '../hooks/useMovieSearch.js';
@@ -86,7 +87,7 @@ export default function Home() {
   return (
     <>
       {featured ? (
-        <HeroBanner movie={featured} onBook={handleBook}>
+        <HeroBanner movies={nowShowing} onBook={handleBook}>
           <SearchBar value={query} onChange={setQuery} />
           <TitleSuggestions query={query} />
         </HeroBanner>
@@ -95,6 +96,8 @@ export default function Home() {
           <SearchBar value={query} onChange={setQuery} />
         </div>
       )}
+
+      <Marquee items={nowShowing.map((m) => m.title)} />
 
       <div className="home container">
         <div className="home__filters">
@@ -105,7 +108,8 @@ export default function Home() {
           <section className="home__section" aria-labelledby="results-title">
             <SectionHeader
               id="results-title"
-              title="Search Results"
+              index={1}
+              title="Search"
               subtitle={
                 searchPending
                   ? 'Searching…'
@@ -132,15 +136,17 @@ export default function Home() {
             <section className="home__section" id="now-showing" aria-labelledby="now-title">
               <SectionHeader
                 id="now-title"
+                index={1}
                 title="Now Showing"
                 subtitle={
                   genre === 'All'
-                    ? 'Book tickets for movies playing in cinemas now'
+                    ? 'In Karachi cinemas this week'
                     : `${genre} movies playing now`
                 }
               />
               <MovieGrid
                 movies={filteredNowShowing}
+                layout="row"
                 onBook={handleBook}
                 emptyMessage={`No ${genre === 'All' ? '' : genre + ' '}movies are showing right now.`}
               />
@@ -149,6 +155,7 @@ export default function Home() {
             <section className="home__section" id="coming-soon" aria-labelledby="soon-title">
               <SectionHeader
                 id="soon-title"
+                index={2}
                 title="Coming Soon"
                 subtitle="Get notified when bookings open"
               />
@@ -163,18 +170,18 @@ export default function Home() {
         )}
 
         <section className="home__section" id="features" aria-labelledby="features-title">
-          <SectionHeader id="features-title" title="Why MovieBuddy" />
+          <SectionHeader id="features-title" index={3} title="Why MovieBuddy" />
           <div className="home__features">
-            <FeatureCard icon="💺" title="Pick your seats">
+            <FeatureCard number={1} title="Pick your seats">
               See the live seat map and choose exactly where you want to sit.
             </FeatureCard>
-            <FeatureCard icon="⚡" title="Book in seconds">
-              From movie to e-ticket in a few taps — no queues at the counter.
+            <FeatureCard number={2} title="Book in seconds">
+              From movie to e-ticket in a few taps. No queues at the counter.
             </FeatureCard>
-            <FeatureCard icon="🔒" title="Secure payments">
-              Pay safely with your preferred method and get instant confirmation.
+            <FeatureCard number={3} title="Secure payments">
+              Card, JazzCash or Easypaisa, with instant confirmation.
             </FeatureCard>
-            <FeatureCard icon="📱" title="Mobile tickets">
+            <FeatureCard number={4} title="Mobile tickets">
               Your tickets live on your phone. Just scan at the cinema entrance.
             </FeatureCard>
           </div>

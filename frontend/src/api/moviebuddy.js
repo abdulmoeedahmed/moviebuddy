@@ -2,12 +2,18 @@
 // the shape the UI components use (camelCase, poster colours, etc.).
 import { api } from './client.js';
 
-/** Stable two-colour gradient for a movie without a poster image. */
+/**
+ * Stable colours for a movie without a poster image, kept inside the site's
+ * orange-and-grey palette: an orange tone (hue 12-30) and a near-black grey,
+ * varied per movie so neighbouring posters don't look identical.
+ */
 export function posterColors(seed = '') {
   let hash = 0;
   for (const ch of seed) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-  const hue = hash % 360;
-  return [`hsl(${hue} 62% 46%)`, `hsl(${(hue + 40) % 360} 65% 12%)`];
+  const hue = 12 + (hash % 19);                 // 12-30: red-orange to amber
+  const light = 44 + ((hash >> 5) % 14);        // 44-57%
+  const grey = 9 + ((hash >> 9) % 8);           // 9-16%
+  return [`hsl(${hue} 92% ${light}%)`, `hsl(225 6% ${grey}%)`];
 }
 
 /** API movie (or the short movie object inside a show) -> UI movie */

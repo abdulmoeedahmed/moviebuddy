@@ -1,12 +1,12 @@
 import './Poster.css';
 
 /**
- * Movie poster. Uses movie.poster (an image URL) when available,
- * otherwise draws a stylised gradient poster from movie.colors so the UI
- * looks complete without any image assets. The backend can later supply URLs.
+ * Movie poster. Uses movie.poster (an image URL) when available; otherwise
+ * draws a typographic poster in the site's orange/grey palette. Each movie gets
+ * one of three layouts (picked from its slug) so the gallery has variety.
  */
 export default function Poster({ movie, className = '' }) {
-  const [from, to] = movie.colors ?? ['#333', '#111'];
+  const [orange, grey] = movie.colors ?? ['#ff5b1f', '#18181a'];
 
   if (movie.poster) {
     return (
@@ -19,16 +19,24 @@ export default function Poster({ movie, className = '' }) {
     );
   }
 
+  let hash = 0;
+  for (const ch of movie.slug ?? movie.title) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  const variant = hash % 3; // 0: orange field, 1: grey with orange disc, 2: split
+
   return (
     <div
-      className={`poster ${className}`}
-      style={{ background: `linear-gradient(160deg, ${from} 0%, ${to} 100%)` }}
+      className={`poster poster--v${variant} ${className}`}
+      style={{ '--p-orange': orange, '--p-grey': grey }}
       role="img"
       aria-label={`${movie.title} poster`}
     >
-      <span className="poster__glow" />
+      <span className="poster__shape" aria-hidden="true" />
+      <span className="poster__grain" aria-hidden="true" />
+      <span className="poster__year" aria-hidden="true">
+        {movie.releaseDate ? movie.releaseDate.slice(0, 4) : ''}
+      </span>
       <span className="poster__title">{movie.title}</span>
-      <span className="poster__director">{movie.director}</span>
+      {movie.director && <span className="poster__director">{movie.director}</span>}
     </div>
   );
 }
