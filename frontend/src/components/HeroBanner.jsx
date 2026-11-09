@@ -14,8 +14,10 @@ import './HeroBanner.css';
  */
 export default function HeroBanner({ movies, onBook, children }) {
   const ref = useRef(null);
-  const featured = movies[0];
-  const stack = movies.slice(0, 3).reverse(); // the featured poster ends up on top
+  // Films with a real poster go first (stable sort keeps the release order otherwise)
+  const ranked = [...movies].sort((a, b) => Boolean(b.poster) - Boolean(a.poster));
+  const featured = ranked[0];
+  const stack = ranked.slice(0, 3).reverse(); // the featured poster ends up on top
 
   // Subtle parallax: the poster stack drifts a few pixels toward the pointer.
   const onPointerMove = (e) => {

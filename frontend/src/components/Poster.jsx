@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import './Poster.css';
 
 /**
@@ -7,14 +8,21 @@ import './Poster.css';
  */
 export default function Poster({ movie, className = '' }) {
   const [orange, grey] = movie.colors ?? ['#ff5b1f', '#18181a'];
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
 
-  if (movie.poster) {
+  // Real poster: fades in once loaded; falls back to the drawn poster if the
+  // image can't be fetched.
+  if (movie.poster && !failed) {
     return (
       <img
-        className={`poster poster--image ${className}`}
+        className={`poster poster--image ${loaded ? 'is-loaded' : ''} ${className}`}
         src={movie.poster}
         alt={`${movie.title} poster`}
         loading="lazy"
+        decoding="async"
+        onLoad={() => setLoaded(true)}
+        onError={() => setFailed(true)}
       />
     );
   }
