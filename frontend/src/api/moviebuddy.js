@@ -1,6 +1,7 @@
 // One function per backend endpoint, plus mappers that turn API objects into
 // the shape the UI components use (camelCase, poster colours, etc.).
 import { api } from './client.js';
+import { BUILT_IN_POSTERS } from './posters.js';
 
 /**
  * Stable colours for a movie without a poster image, kept inside the site's
@@ -33,7 +34,7 @@ export function toMovie(m) {
     status: m.status ?? 'now_showing',
     director: m.director ?? null,
     cast: m.cast_members ?? [],
-    poster: m.poster_url ?? null,
+    poster: m.poster_url || BUILT_IN_POSTERS[m.slug] || null,
     trailer: m.trailer_url ?? null,
     colors: posterColors(m.slug),
   };
