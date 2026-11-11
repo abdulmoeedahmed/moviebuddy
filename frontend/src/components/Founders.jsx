@@ -24,7 +24,7 @@ const MOEED = {
 export default function Founders() {
   return (
     <div className="founders">
-      <Founder person={AYAN} side="left" />
+      <Founder person={MOEED} side="left" />
 
       <Reveal className="founders__story" delay={120}>
         <p className="founders__eyebrow">The story</p>
@@ -38,7 +38,7 @@ export default function Founders() {
         </p>
       </Reveal>
 
-      <Founder person={MOEED} side="right" />
+      <Founder person={AYAN} side="right" />
     </div>
   );
 }
