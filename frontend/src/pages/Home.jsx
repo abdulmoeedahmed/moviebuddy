@@ -6,6 +6,7 @@ import GenreFilter from '../components/GenreFilter.jsx';
 import SectionHeader from '../components/SectionHeader.jsx';
 import MovieGrid from '../components/MovieGrid.jsx';
 import FeatureCard from '../components/FeatureCard.jsx';
+import Founders from '../components/Founders.jsx';
 import Toast from '../components/Toast.jsx';
 import TitleSuggestions from '../components/TitleSuggestions.jsx';
 import Marquee from '../components/Marquee.jsx';
@@ -185,6 +186,16 @@ export default function Home() {
               Your tickets live on your phone. Just scan at the cinema entrance.
             </FeatureCard>
           </div>
+        </section>
+
+        <section className="home__section" id="founders" aria-labelledby="founders-title">
+          <SectionHeader
+            id="founders-title"
+            index={4}
+            title="Meet the Founders"
+            subtitle="Two engineering students from Karachi who wanted booking a movie to be as easy as watching one."
+          />
+          <Founders />
         </section>
       </div>
 
