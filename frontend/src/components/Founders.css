@@ -1,128 +1,97 @@
-/* Meet the founders: two editorial cards, poster-like frame + hairline body */
+/* Meet the founders: low-key portrait columns divided by hairlines,
+   then a small orange role, the name and a muted bio. */
 .founders {
   display: grid;
-  gap: 40px;
-  margin-top: 8px;
+  grid-template-columns: 1fr;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
 }
-@media (min-width: 720px) {
-  .founders { grid-template-columns: repeat(2, 1fr); gap: 28px; }
+@media (min-width: 640px) {
+  .founders { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 1024px) {
-  .founder__frame { aspect-ratio: 16 / 9; }
+  /* keep portraits a sensible size; sit under the right-aligned title */
+  .founders { grid-template-columns: repeat(2, minmax(0, 400px)); justify-content: end; }
 }
 
-.founder { display: grid; gap: 18px; align-content: start; }
+.founder {
+  display: grid;
+  align-content: start;
+  padding-bottom: 28px;
+}
+.founder + .founder { border-top: 1px solid var(--border); }
+@media (min-width: 640px) {
+  .founder + .founder { border-top: 0; border-left: 1px solid var(--border); }
+}
+@media (min-width: 1024px) {
+  .founder:first-child { border-left: 1px solid var(--border); }
+  .founder:last-child { border-right: 1px solid var(--border); }
+}
 
-/* Frame: dark grey with an orange glow, like the drawn movie posters */
 .founder__frame {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 4 / 3;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background:
-    radial-gradient(120% 90% at 85% 110%, rgba(255, 91, 31, 0.55), transparent 60%),
-    radial-gradient(80% 60% at 0% 0%, rgba(255, 255, 255, 0.05), transparent 70%),
-    linear-gradient(160deg, #18181b, #0e0e10);
-  isolation: isolate;
+  aspect-ratio: 3 / 4;
+  background: #0c0c0d;
 }
-/* fine film-grain lines */
+/* sink the portrait into the page at the bottom */
 .founder__frame::after {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: 1;
   pointer-events: none;
-  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
-  mix-blend-mode: overlay;
+  background: linear-gradient(180deg, transparent 62%, rgba(12, 12, 13, 0.85) 100%);
 }
-.founder__frame.has-photo { background: var(--surface); }
-/* keep the corner labels readable and tint the photo towards the theme */
-.founder__frame.has-photo::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background:
-    linear-gradient(180deg, rgba(12, 12, 13, 0.6), transparent 28%),
-    radial-gradient(110% 70% at 90% 115%, rgba(255, 91, 31, 0.35), transparent 60%);
-  transition: opacity 0.6s var(--ease-out);
-}
-.founder:hover .founder__frame.has-photo::before { opacity: 0.6; }
 
 .founder__photo {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 22%;
-  filter: grayscale(1) contrast(1.05);
-  transition: filter 0.6s var(--ease-out), transform 0.8s var(--ease-out);
+  filter: brightness(0.92);
+  transform: scale(1.001);
+  transition: filter 0.8s var(--ease-out), transform 1.2s var(--ease-out);
 }
-.founder:hover .founder__photo { filter: grayscale(0.15); transform: scale(1.03); }
+.founder:hover .founder__photo { filter: brightness(1.05); transform: scale(1.03); }
 
 .founder__monogram {
   position: absolute;
-  left: 22px;
-  bottom: 6px;
-  font-size: clamp(5.5rem, 14vw, 9.5rem);
-  font-weight: 700;
-  line-height: 0.85;
-  letter-spacing: -0.06em;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(4rem, 10vw, 7rem);
+  font-weight: 600;
+  letter-spacing: -0.05em;
   color: transparent;
-  -webkit-text-stroke: 1.5px rgba(242, 241, 238, 0.75);
-  transition: color 0.5s var(--ease-out), transform 0.8s var(--ease-out);
-}
-.founder:hover .founder__monogram {
-  color: rgba(242, 241, 238, 0.92);
-  transform: translateY(-4px);
+  -webkit-text-stroke: 1.2px rgba(242, 241, 238, 0.35);
 }
 
-.founder__tag,
-.founder__strip {
-  position: absolute;
-  z-index: 2;
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-}
-.founder__tag { top: 16px; left: 18px; color: var(--accent); }
-.founder__strip {
-  top: 16px;
-  right: 18px;
-  color: var(--muted);
-  text-transform: uppercase;
-}
-
-/* Body: hairline that turns orange on hover, like the feature cards */
 .founder__body {
   display: grid;
-  gap: 8px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border);
-  transition: border-color 0.4s;
+  gap: 12px;
+  padding: 26px 22px 0;
 }
-.founder:hover .founder__body { border-top-color: var(--accent); }
-
 .founder__role {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--accent);
 }
 .founder__name {
-  font-size: clamp(1.6rem, 3.4vw, 2.4rem);
+  font-size: 1.25rem;
   font-weight: 600;
-  letter-spacing: -0.035em;
-  text-transform: uppercase;
-  line-height: 0.95;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
 }
-.founder__bio { max-width: 42ch; font-size: 0.92rem; color: var(--muted); }
-.founder__meta { font-size: 0.78rem; color: var(--faint); letter-spacing: 0.02em; }
+.founder__bio {
+  max-width: 36ch;
+  font-size: 0.9rem;
+  line-height: 1.75;
+  color: var(--muted);
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .founder__photo,
-  .founder__monogram { transition: none; }
+  .founder__photo { transition: none; }
+  .founder:hover .founder__photo { transform: none; }
 }
