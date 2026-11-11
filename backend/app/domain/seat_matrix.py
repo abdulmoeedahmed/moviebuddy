@@ -1,8 +1,10 @@
 """The seat map of one show as a 2D matrix (encapsulation + 2D arrays + search).
 
     grid[r][c]  ->  SeatCell | None        r = row index (A=0, B=1, ...)
-                                           c = seat_number - 1
-    None marks a gap (no seat at that position).
+                                           c = grid column - 1 (seat.col)
+    None marks a gap: an aisle, or the empty space beside a shorter row.
+    Seat numbers stay continuous (A1, A2, ...) while columns can skip, so a
+    run of side-by-side seats never crosses an aisle.
 
 Everything else (who is sitting where, which seats are broken) is private
 state that can only be read or changed through methods, so the matrix can
@@ -42,6 +44,11 @@ class SeatCell:
     seat_number: int
     seat_type: str
     active: bool = True
+    col: int | None = None   # grid column; defaults to the seat number
+
+    @property
+    def column(self) -> int:
+        return self.col if self.col is not None else self.seat_number
 
     @property
     def label(self) -> str:
@@ -79,12 +86,12 @@ class SeatMatrix:
         row_labels = merge_sort({s.row_label for s in seats}, key=row_order_key)
         self._row_labels: tuple[str, ...] = tuple(row_labels)
         self._row_index: dict[str, int] = {label: i for i, label in enumerate(row_labels)}
-        self._cols: int = max((s.seat_number for s in seats), default=0)
+        self._cols: int = max((s.column for s in seats), default=0)
 
         self._grid: list[list[SeatCell | None]] = [[None] * self._cols for _ in row_labels]
         self._position: dict[int, tuple[int, int]] = {}
         for s in seats:
-            r, c = self._row_index[s.row_label], s.seat_number - 1
+            r, c = self._row_index[s.row_label], s.column - 1
             self._grid[r][c] = s
             self._position[s.id] = (r, c)
 

@@ -177,7 +177,7 @@ export default function SeatSelection() {
             </Button>
           </div>
 
-          <SeatMap rows={rows} selected={selected} onToggle={toggle} maxReached={selected.size >= MAX_SEATS} />
+          <SeatMap rows={rows} colCount={data.col_count} selected={selected} onToggle={toggle} maxReached={selected.size >= MAX_SEATS} />
 
           <div className="seat-summary" aria-live="polite">
             <div className="seat-summary__info">

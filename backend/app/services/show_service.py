@@ -139,12 +139,15 @@ def get_show(db: Session, show_id: int) -> Show:
 
 def build_seat_matrix(db: Session, show: Show) -> SeatMatrix:
     """Load the hall's seats and this show's live holds into a 2D SeatMatrix."""
-    seats = db.scalars(select(Seat).where(Seat.hall_id == show.hall_id)).all()
+    # Retired seats (col NULL, kept for old bookings) are not part of the layout.
+    seats = db.scalars(
+        select(Seat).where(Seat.hall_id == show.hall_id, ~(Seat.col.is_(None) & Seat.is_active.is_(False)))
+    ).all()
     taken = db.scalars(
         select(BookingSeat.seat_id).where(BookingSeat.show_id == show.id, BookingSeat.released_at.is_(None))
     ).all()
     return SeatMatrix(
-        (SeatCell(s.id, s.row_label, s.seat_number, s.seat_type, s.is_active) for s in seats),
+        (SeatCell(s.id, s.row_label, s.seat_number, s.seat_type, s.is_active, s.col) for s in seats),
         taken_ids=taken,
     )
 
@@ -154,6 +157,7 @@ def _map_seat(matrix: SeatMatrix, cell: SeatCell, base_price) -> SeatMapSeat:
         id=cell.id,
         label=cell.label,
         seat_number=cell.seat_number,
+        col=cell.column,
         seat_type=cell.seat_type,
         price=cell.category.price(base_price),   # polymorphic: each seat class prices itself
         status=matrix.status(cell.id).value,
@@ -166,6 +170,7 @@ def seat_map(db: Session, show_id: int) -> SeatMapOut:
     matrix = build_seat_matrix(db, show)
     return SeatMapOut(
         show=show_out(db, show),
+        col_count=matrix.col_count,
         rows=[
             SeatMapRow(row_label=label, seats=[_map_seat(matrix, c, show.base_price) for c in cells])
             for label, cells in matrix.rows()

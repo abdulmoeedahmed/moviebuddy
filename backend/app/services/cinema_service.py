@@ -143,6 +143,7 @@ def create_hall(db: Session, cinema_id: int, data: HallCreate) -> Hall:
             hall_id=hall.id,
             row_label=chr(64 + r),
             seat_number=n,
+            col=n,
             seat_type=_seat_type(data.hall_type, chr(64 + r), n, premium, wheelchair),
         )
         for r in range(1, layout.rows + 1)

@@ -141,6 +141,8 @@ CREATE TABLE seats (
   seat_type    VARCHAR(20) NOT NULL DEFAULT 'standard'
                CHECK (seat_type IN ('standard', 'premium', 'recliner', 'wheelchair')),
   is_active    BOOLEAN     NOT NULL DEFAULT TRUE,   -- FALSE = broken/removed, not bookable
+  col          SMALLINT    CHECK (col BETWEEN 1 AND 100),  -- grid column on the seat map (aisles = gaps);
+                                                          -- NULL = retired seat kept for old bookings
   CONSTRAINT uq_seats_position UNIQUE (hall_id, row_label, seat_number)
 );
 

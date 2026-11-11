@@ -58,6 +58,9 @@ class Seat(Base):
     seat_number: Mapped[int] = mapped_column(SmallInteger)
     seat_type: Mapped[str] = mapped_column(String(20), server_default="standard")
     is_active: Mapped[bool] = mapped_column(Boolean, server_default="true")
+    # Grid column on the seat map (aisles are empty columns). NULL = seat retired
+    # from the layout; kept only because old bookings reference it.
+    col: Mapped[int | None] = mapped_column(SmallInteger)
 
     hall: Mapped[Hall] = relationship(back_populates="seats")
 

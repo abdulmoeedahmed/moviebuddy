@@ -1,14 +1,41 @@
 .seat-map {
+  --seat: 26px;
+  --label: 18px;
+  --gap: 4px;
   padding: 22px 0 8px;
+}
+@media (min-width: 700px) {
+  .seat-map { --seat: 30px; --gap: 5px; }
+}
+/* Recliner halls (Royal, Gold, Platinum): fewer, bigger seats */
+.seat-map--lux { --seat: 36px; --gap: 8px; }
+@media (min-width: 700px) {
+  .seat-map--lux { --seat: 44px; }
+}
+
+.seat-map__scroller {
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+/* Screen and seats share one centred block so the screen sits over the seats */
+.seat-map__stage {
+  width: max-content;
+  min-width: 100%;
+  margin: 0 auto;
+  display: grid;
+  justify-items: center;
 }
 
 /* curved "screen" glow */
 .seat-map__screen {
-  margin: 0 auto 26px;
-  width: min(80%, 560px);
+  width: 82%;
+  min-width: 220px;
+  margin: 0 auto 30px;
   padding-top: 10px;
   text-align: center;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
+  font-weight: 600;
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: var(--muted);
@@ -17,58 +44,60 @@
   box-shadow: 0 -12px 30px -10px rgba(255, 91, 31, 0.55);
 }
 
-.seat-map__scroller {
-  overflow-x: auto;
-  padding-bottom: 8px;
-}
-
 .seat-map__grid {
   display: grid;
-  gap: 7px;
+  gap: var(--gap);
   width: max-content;
-  margin: 0 auto;
 }
 
+/* Every row uses the same columns: label | seat columns | label.
+   Empty columns are aisles or the space beside a shorter row. */
 .seat-map__row {
-  display: flex;
+  display: grid;
   align-items: center;
-  gap: 5px;
+  column-gap: var(--gap);
 }
 
 .seat-map__label {
-  width: 18px;
   text-align: center;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  color: var(--muted);
+  color: var(--faint);
 }
 
 .seat {
   display: inline-grid;
   place-items: center;
-  width: 28px;
-  height: 26px;
+  width: var(--seat);
+  height: calc(var(--seat) * 0.9);
   padding: 0;
   font-size: 0.62rem;
   font-weight: 600;
-  color: var(--text);
-  background: #2f3044;
-  border: 1px solid transparent;
-  border-radius: 7px 7px 4px 4px;
-  transition: transform 0.12s, background 0.15s;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 8px 8px 4px 4px;
+  transition: transform 0.15s var(--ease-out), background 0.15s, border-color 0.15s, color 0.15s;
 }
 
 @media (min-width: 700px) {
-  .seat { width: 32px; height: 30px; font-size: 0.68rem; }
-  .seat-map__row { gap: 6px; }
+  .seat { font-size: 0.68rem; }
 }
 
-button.seat:hover:not(:disabled) { transform: translateY(-2px); background: #45465f; }
+button.seat:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  color: var(--text);
+}
 
-.seat--premium { background: #4a3a1a; border-color: rgba(245, 197, 24, 0.5); }
-button.seat--premium:hover:not(:disabled) { background: #5e4a20; }
-.seat--recliner { background: #3b2457; border-color: #8f63c7; }
-.seat--wheelchair { background: #1b3d4f; border-color: #4aa3cf; }
+.seat--premium { background: #2a2219; border-color: rgba(255, 170, 90, 0.55); color: #e9b88a; }
+.seat--recliner {
+  background: #2b1d16;
+  border-color: rgba(255, 91, 31, 0.6);
+  color: #ffb08a;
+  border-radius: 12px 12px 6px 6px;
+}
+.seat--wheelchair { background: #182329; border-color: #4b7d92; color: #9cc6d6; }
 
 .seat.is-selected,
 .seat.is-selected:hover {
@@ -77,8 +106,8 @@ button.seat--premium:hover:not(:disabled) { background: #5e4a20; }
   color: var(--on-accent);
 }
 
-.seat--taken { background: #1a1a22 !important; border-color: #26262f; color: transparent; }
-.seat--unavailable { background: transparent !important; border: 1px dashed #33333f; color: transparent; }
+.seat--taken { background: #121214 !important; border-color: #1f1f22; color: transparent; }
+.seat--unavailable { background: transparent !important; border: 1px dashed #2e2e33; color: transparent; }
 .seat:disabled { cursor: not-allowed; }
 
 .seat-map__legend {

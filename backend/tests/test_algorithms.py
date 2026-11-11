@@ -196,6 +196,45 @@ def at(h, m=0):
     return T0 + timedelta(hours=h, minutes=m)
 
 
+
+class TestSeatMatrixAisles:
+    """Real layouts: seats numbered continuously, aisles and centring as empty columns."""
+
+    @staticmethod
+    def row(label, blocks, width, start_id):
+        """One row of seat blocks separated by one-column aisles, centred in `width`."""
+        seats, sid = [], start_id
+        col = 1 + (width - (sum(blocks) + len(blocks) - 1)) // 2
+        number = 0
+        for size in blocks:
+            for _ in range(size):
+                number += 1
+                seats.append(SeatCell(sid, label, number, "standard", True, col))
+                sid += 1
+                col += 1
+            col += 1
+        return seats
+
+    def test_columns_place_seats_and_leave_aisles_empty(self):
+        m = SeatMatrix(self.row("A", [2, 3, 2], 9, 1))   # cols 1-2, 4-6, 8-9
+        assert m.col_count == 9
+        assert m.cell(0, 2) is None and m.cell(0, 6) is None          # the two aisles
+        assert m.cell(0, 3).label == "A3"                              # numbering skips no number
+
+    def test_shorter_row_is_centred(self):
+        m = SeatMatrix(self.row("A", [3], 7, 1) + self.row("B", [7], 7, 10))
+        assert [s.column for s in m.rows()[0][1]] == [3, 4, 5]
+
+    def test_best_block_never_crosses_an_aisle(self):
+        # A row of [2, 3, 2]: four side-by-side seats only exist across an aisle.
+        m = SeatMatrix(self.row("A", [2, 3, 2], 9, 1))
+        assert m.best_blocks(4) == []
+        assert [b.labels for b in m.best_blocks(3)] == [["A3", "A4", "A5"]]
+
+    def test_seat_without_col_falls_back_to_its_number(self):
+        m = SeatMatrix([SeatCell(1, "A", 1, "standard"), SeatCell(2, "A", 2, "standard")])
+        assert m.position_of(2) == (0, 1)
+
 class TestSchedule:
     def schedule(self, cls=IntervalSchedule):
         return cls([

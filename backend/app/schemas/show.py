@@ -77,6 +77,7 @@ class SeatMapSeat(BaseModel):
     id: int
     label: str
     seat_number: int
+    col: int = Field(description="Grid column on the seat map; aisles are empty columns")
     seat_type: SeatType
     price: Decimal
     status: Literal["available", "taken", "unavailable"]
@@ -93,6 +94,7 @@ class SeatMapRow(BaseModel):
 
 class SeatMapOut(BaseModel):
     show: ShowOut
+    col_count: int = Field(description="Width of the seat map grid, aisles included")
     rows: list[SeatMapRow]
 
 

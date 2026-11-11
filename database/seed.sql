@@ -151,7 +151,7 @@ INSERT INTO halls (cinema_id, name, hall_type)
 SELECT c.id, l.hall_name, l.hall_type
 FROM seed_layout l JOIN cinemas c ON c.name = l.cinema_name;
 
-INSERT INTO seats (hall_id, row_label, seat_number, seat_type)
+INSERT INTO seats (hall_id, row_label, seat_number, seat_type, col)
 SELECT
   h.id,
   chr(64 + r),
@@ -161,7 +161,8 @@ SELECT
     WHEN r >= l.premium_from_row                        THEN 'premium'
     WHEN l.hall_type = 'standard' AND r = 1 AND n <= 2  THEN 'wheelchair'
     ELSE 'standard'
-  END
+  END,
+  n
 FROM seed_layout l
 JOIN cinemas c ON c.name = l.cinema_name
 JOIN halls   h ON h.cinema_id = c.id AND h.name = l.hall_name
