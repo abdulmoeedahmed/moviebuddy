@@ -12,13 +12,13 @@ const FOUNDERS = [
     name: 'Ayan Siddiqui',
     role: 'Co-founder',
     bio: 'Builds across the stack, from the booking engine and database to the screens you tap.',
-    photo: null,
+    photo: '/founders/ayan.jpg',
   },
   {
     name: 'Abdul Moeed',
     role: 'Co-founder',
     bio: 'Shapes how MovieBuddy looks and works, from live seat maps to payments and deployment.',
-    photo: null,
+    photo: '/founders/moeed.jpg',
   },
 ];
 
