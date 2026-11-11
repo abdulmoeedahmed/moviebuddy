@@ -1,6 +1,6 @@
 """Tests for /api/v1/admin/* and the admin-facing additions to other endpoints."""
 
-from tests.conftest import API, future
+from tests.conftest import API, future, pay
 
 
 def book_and_pay(client, world, headers, *labels):
@@ -8,7 +8,7 @@ def book_and_pay(client, world, headers, *labels):
         f"{API}/bookings", headers=headers,
         json={"show_id": world["show"]["id"], "seat_ids": [world["seats"][l] for l in labels]},
     ).json()["booking_ref"]
-    client.post(f"{API}/bookings/{ref}/confirm", json={"payment_method": "jazzcash"}, headers=headers)
+    pay(client, world["admin"], headers, ref)
     return ref
 
 

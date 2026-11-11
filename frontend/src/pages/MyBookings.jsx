@@ -63,7 +63,7 @@ export default function MyBookings() {
                 <div className="booking-item__info">
                   <div className="booking-item__top">
                     <h2>{b.show.movie.title}</h2>
-                    <StatusBadge status={b.status} />
+                    <StatusBadge status={b.status} payment={b.payment_status} />
                   </div>
                   <p>{formatDateTime(b.show.starts_at)}</p>
                   <p>{b.show.cinema.name} · {b.show.hall.name}</p>

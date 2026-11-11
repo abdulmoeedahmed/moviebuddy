@@ -59,7 +59,7 @@ def test_database():
 def clean_tables(test_database):
     with psycopg.connect(PG_TEST_URL, autocommit=True) as conn:
         conn.execute(
-            "TRUNCATE booking_seats, bookings, shows, seats, halls, cinemas, movies, users "
+            "TRUNCATE payment_accounts, booking_seats, bookings, shows, seats, halls, cinemas, movies, users "
             "RESTART IDENTITY CASCADE"
         )
     yield
@@ -155,3 +155,17 @@ def insert_user(db_conn):
     return lambda email, password, role="customer", is_active=True: _insert_user(
         db_conn, email, password, role, is_active
     )
+
+
+_tid_counter = iter(range(100000, 10**9))
+
+
+def pay(client, admin_headers, headers, ref, method="jazzcash"):
+    """Full manual payment: MovieBuddy's wallet exists, the customer reports a
+    transaction, an admin approves it. Returns the approve response."""
+    client.put(f"{API}/admin/payment-accounts/{method}", headers=admin_headers,
+               json={"account_number": "03009998887", "account_title": "MovieBuddy"})
+    client.post(f"{API}/bookings/{ref}/payment", headers=headers,
+                json={"payment_method": method, "payer_account": "03001234567",
+                      "transaction_id": f"TX{next(_tid_counter)}"})
+    return client.post(f"{API}/bookings/{ref}/approve", headers=admin_headers)

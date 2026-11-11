@@ -1,12 +1,19 @@
 """Booking endpoints. Every route needs a logged-in user."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Path, Query, Response, status
 
-from app.api.deps import CurrentUser, DbSession
+from app.api.deps import AdminUser, CurrentUser, DbSession
 from app.core.config import get_settings
-from app.schemas.booking import BOOKING_REF_PATTERN, BookingConfirm, BookingCreate, BookingOut, BookingStatus
+from app.schemas.booking import (
+    BOOKING_REF_PATTERN,
+    BookingCreate,
+    BookingOut,
+    BookingStatus,
+    PaymentReject,
+    PaymentSubmit,
+)
 from app.schemas.common import ErrorResponse, Page
 from app.services import booking_service
 from app.services.booking_holds import expire_stale_holds
@@ -27,7 +34,7 @@ _409 = {409: {"model": ErrorResponse}}
     summary="Hold seats for a show (creates a pending booking)",
 )
 def create_booking(data: BookingCreate, db: DbSession, user: CurrentUser, response: Response):
-    """Seats are held for a few minutes (see `expires_at`). Call `/confirm` before then."""
+    """Seats are held for a few minutes (see `expires_at`). Call `/payment` before then."""
     booking = booking_service.create_booking(db, user, data)
     response.headers["Location"] = f"{get_settings().api_prefix}/bookings/{booking.booking_ref}"
     return booking_service.booking_out(db, booking)
@@ -38,13 +45,16 @@ def list_bookings(
     db: DbSession,
     user: CurrentUser,
     status_: Annotated[BookingStatus | None, Query(alias="status")] = None,
+    payment: Annotated[
+        Literal["submitted"] | None, Query(description="submitted = waiting for an admin to check")
+    ] = None,
     all_users: bool = False,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> Page[BookingOut]:
     expire_stale_holds(db)  # so lists never show a hold that has already run out as 'pending'
     items, total, pages = booking_service.list_bookings(
-        db, user, status=status_, all_users=all_users, page=page, page_size=page_size
+        db, user, status=status_, payment=payment, all_users=all_users, page=page, page_size=page_size
     )
     return Page[BookingOut](items=items, total=total, page=page, page_size=page_size, pages=pages)
 
@@ -56,14 +66,36 @@ def get_booking(ref: Ref, db: DbSession, user: CurrentUser):
 
 
 @router.post(
-    "/{ref}/confirm",
+    "/{ref}/payment",
     response_model=BookingOut,
-    responses={**_AUTH, **_404, **_409, 402: {"model": ErrorResponse}},
-    summary="Pay for a pending booking (demo wallet gateway: no real money moves)",
+    responses={**_AUTH, **_404, **_409, 422: {"model": ErrorResponse}},
+    summary="Report a wallet payment (transaction ID); an admin then checks it",
 )
-def confirm_booking(ref: Ref, data: BookingConfirm, db: DbSession, user: CurrentUser):
-    booking = booking_service.confirm_booking(db, ref, user, data.payment_method, data.wallet_number)
+def submit_payment(ref: Ref, data: PaymentSubmit, db: DbSession, user: CurrentUser):
+    """The customer has sent the total from their wallet app to MovieBuddy's account
+    (see `GET /payment-accounts`). Seats stay held until the show while an admin checks."""
+    booking = booking_service.submit_payment(db, ref, user, data)
     return booking_service.booking_out(db, booking)
+
+
+@router.post(
+    "/{ref}/approve",
+    response_model=BookingOut,
+    responses={**_AUTH, **_404, **_409},
+    summary="Admin: the payment arrived in MovieBuddy's wallet -> confirmed",
+)
+def approve_payment(ref: Ref, db: DbSession, admin: AdminUser):
+    return booking_service.booking_out(db, booking_service.approve_payment(db, ref, admin))
+
+
+@router.post(
+    "/{ref}/reject",
+    response_model=BookingOut,
+    responses={**_AUTH, **_404, **_409},
+    summary="Admin: no matching payment -> cancelled, seats released",
+)
+def reject_payment(ref: Ref, data: PaymentReject, db: DbSession, admin: AdminUser):
+    return booking_service.booking_out(db, booking_service.reject_payment(db, ref, admin, data.reason))
 
 
 @router.post(

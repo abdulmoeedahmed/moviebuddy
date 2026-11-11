@@ -2,29 +2,31 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Button from '../components/Button.jsx';
 import FormField from '../components/FormField.jsx';
-import WalletCheckout, { maskNumber } from '../components/WalletCheckout.jsx';
+import Icon from '../components/Icon.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import Toast from '../components/Toast.jsx';
 import LoadingState, { ErrorState } from '../components/LoadingState.jsx';
 import useApi from '../hooks/useApi.js';
 import useCountdown from '../hooks/useCountdown.js';
-import { bookingsApi } from '../api/moviebuddy.js';
+import { bookingsApi, paymentsApi } from '../api/moviebuddy.js';
 import { formatDateTime, formatMoney, hallLabel, seatList } from '../utils/format.js';
 import './BookingDetails.css';
 
-const PAYMENT_METHODS = [
-  { value: 'easypaisa', label: 'Easypaisa' },
-  { value: 'jazzcash', label: 'JazzCash' },
-  { value: 'nayapay', label: 'NayaPay' },
-  { value: 'sadapay', label: 'SadaPay' },
-];
-// Older bookings may have been paid by a method no longer offered.
-const PAYMENT_LABELS = {
-  ...Object.fromEntries(PAYMENT_METHODS.map((m) => [m.value, m.label])),
+export const PAYMENT_LABELS = {
+  easypaisa: 'Easypaisa',
+  jazzcash: 'JazzCash',
+  nayapay: 'NayaPay',
+  sadapay: 'SadaPay',
+  // older bookings may have been paid by a method no longer offered
   card: 'Debit / credit card',
   wallet: 'JazzCash / Easypaisa',
   cash: 'Cash at the cinema',
 };
+
+/** 03001234567 -> 0300 1234567 */
+export const spacedNumber = (n) => (n ? `${n.slice(0, 4)} ${n.slice(4)}` : '');
+/** 03001234567 -> 0300 •••• 567 */
+export const maskNumber = (n) => (n ? `${n.slice(0, 4)} •••• ${n.slice(-3)}` : '');
 
 /** Keep digits only; accept +92 3XX... and turn it into 03XX... */
 function normaliseNumber(raw) {
@@ -33,28 +35,29 @@ function normaliseNumber(raw) {
   return digits;
 }
 const isWalletNumber = (n) => /^03\d{9}$/.test(n);
+const cleanTid = (raw) => raw.replace(/\s+/g, '').toUpperCase();
+const isTid = (t) => /^[A-Z0-9]{6,30}$/.test(t);
 
 /**
  * One booking.
- *  - pending:   countdown for the seat hold + payment step (POST /confirm)
- *  - confirmed: e-ticket
- *  - cancelled / refunded: summary
- * "Cancel booking" is shown while the API says can_cancel.
+ *  - pending, unpaid:    seat-hold countdown + "send money to MovieBuddy's wallet,
+ *                        then enter the transaction ID"
+ *  - pending, submitted: waiting for an admin to see the money arrive
+ *  - confirmed:          e-ticket
+ *  - cancelled / refunded: summary (with the reason if a payment was rejected)
  */
 export default function BookingDetails() {
   const { ref } = useParams();
   const { data: booking, error, loading, reload, setData } = useApi(() => bookingsApi.get(ref), [ref]);
-  const [method, setMethod] = useState('easypaisa');
-  const [walletNumber, setWalletNumber] = useState('');
-  const [numberError, setNumberError] = useState('');
-  const [paidFrom, setPaidFrom] = useState('');
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState('');
   const closeToast = useCallback(() => setToast(''), []);
 
-  const secondsLeft = useCountdown(booking?.status === 'pending' ? booking.expires_at : null);
-  const holdExpired = booking?.status === 'pending' && secondsLeft === 0;
+  const unpaid = booking?.status === 'pending' && booking.payment_status === 'unpaid';
+  const checking = booking?.status === 'pending' && booking.payment_status === 'submitted';
+
+  const secondsLeft = useCountdown(unpaid ? booking.expires_at : null);
+  const holdExpired = unpaid && secondsLeft === 0;
 
   // When the hold runs out, ask the API: it will report the booking as cancelled.
   useEffect(() => {
@@ -65,50 +68,43 @@ export default function BookingDetails() {
     return undefined;
   }, [holdExpired, reload]);
 
-  const act = async (action, successMessage) => {
+  // While an admin checks the payment, look again every 20 seconds
+  useEffect(() => {
+    if (!checking) return undefined;
+    const t = setInterval(async () => {
+      try {
+        const fresh = await bookingsApi.get(ref);
+        if (fresh.payment_status !== 'submitted') {
+          setData(fresh);
+          setToast(fresh.status === 'confirmed'
+            ? { icon: 'check', text: 'Payment received. Your ticket is confirmed!' }
+            : 'Your payment could not be verified.');
+        }
+      } catch {
+        /* try again next time */
+      }
+    }, 20000);
+    return () => clearInterval(t);
+  }, [checking, ref, setData]);
+
+  const cancel = async () => {
+    const refund = booking.status === 'confirmed';
+    const ok = window.confirm(
+      refund
+        ? 'Cancel this booking? The seats are released and MovieBuddy sends your money back to your wallet.'
+        : 'Release these seats?'
+    );
+    if (!ok) return;
     setBusy(true);
     try {
-      setData(await action());
-      setToast(successMessage);
+      setData(await bookingsApi.cancel(ref));
+      setToast(refund ? 'Booking cancelled. Your refund is on its way.' : 'Seats released.');
     } catch (err) {
       setToast(err.message);
       reload();
     } finally {
       setBusy(false);
     }
-  };
-
-  const number = normaliseNumber(walletNumber);
-  const wallet = PAYMENT_METHODS.find((m) => m.value === method);
-
-  // Step 1: check the number, then the wallet "sends a request to the phone"
-  const startPayment = (e) => {
-    e.preventDefault();
-    if (!isWalletNumber(number)) {
-      setNumberError(`Enter your ${wallet.label} number: 11 digits starting with 03`);
-      return;
-    }
-    setNumberError('');
-    setCheckoutOpen(true);
-  };
-  const closeCheckout = (err) => {
-    setCheckoutOpen(false);
-    if (err) {
-      setToast(err.message);
-      reload();
-    }
-  };
-  const paid = (booking) => {
-    setPaidFrom(number);
-    setData(booking);
-    setToast({ icon: 'check', text: 'Payment received. Enjoy the movie!' });
-  };
-  const cancel = () => {
-    const refund = booking.status === 'confirmed';
-    const ok = window.confirm(
-      refund ? 'Cancel this booking? You will be refunded and the seats released.' : 'Release these seats?'
-    );
-    if (ok) act(() => bookingsApi.cancel(ref), refund ? 'Booking cancelled and refunded.' : 'Seats released.');
   };
 
   if (loading && !booking) return <div className="container page-top"><LoadingState label="Loading booking…" /></div>;
@@ -121,7 +117,7 @@ export default function BookingDetails() {
   }
 
   const { show } = booking;
-  const seatLabels = seatList(booking.seats);
+  const method = PAYMENT_LABELS[booking.payment_method] ?? booking.payment_method;
 
   return (
     <div className="booking-page container page-top">
@@ -133,7 +129,7 @@ export default function BookingDetails() {
             <p className="ticket__eyebrow">Booking reference</p>
             <p className="ticket__ref">{booking.booking_ref}</p>
           </div>
-          <StatusBadge status={booking.status} />
+          <StatusBadge status={booking.status} payment={booking.payment_status} />
         </header>
 
         <div className="ticket__body">
@@ -142,7 +138,7 @@ export default function BookingDetails() {
             <div><dt>When</dt><dd>{formatDateTime(show.starts_at)}</dd></div>
             <div><dt>Where</dt><dd>{show.cinema.name}, {show.cinema.area}, {show.cinema.city}</dd></div>
             <div><dt>Hall</dt><dd>{hallLabel(show.hall)}</dd></div>
-            <div><dt>Seats</dt><dd>{seatLabels}</dd></div>
+            <div><dt>Seats</dt><dd>{seatList(booking.seats)}</dd></div>
           </dl>
 
           <table className="ticket__prices">
@@ -163,89 +159,66 @@ export default function BookingDetails() {
           </table>
         </div>
 
-        {booking.status === 'pending' && (
+        {unpaid && (
           <section className="ticket__pay" aria-labelledby="pay-title">
             {holdExpired ? (
               <p className="ticket__notice">Your seat hold has expired. Checking…</p>
             ) : (
-              <>
-                <div className="ticket__timer" role="timer">
-                  Seats held for <strong>{Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}</strong>
-                </div>
-                <h2 id="pay-title" className="ticket__pay-title">Payment method</h2>
-                <div className="pay-options" role="radiogroup">
-                  {PAYMENT_METHODS.map((m) => (
-                    <label key={m.value} className={`pay-option ${method === m.value ? 'is-active' : ''}`}>
-                      <input
-                        type="radio"
-                        name="payment"
-                        value={m.value}
-                        checked={method === m.value}
-                        onChange={() => setMethod(m.value)}
-                      />
-                      {m.label}
-                    </label>
-                  ))}
-                </div>
-                <form className="ticket__pay-form" onSubmit={startPayment} noValidate>
-                  <FormField
-                    label={`${wallet.label} account number`}
-                    error={numberError}
-                    hint="The mobile number linked to your wallet"
-                  >
-                    <input
-                      type="tel"
-                      inputMode="numeric"
-                      autoComplete="tel-national"
-                      placeholder="03XX XXXXXXX"
-                      maxLength={16}
-                      value={walletNumber}
-                      onChange={(e) => {
-                        setWalletNumber(e.target.value);
-                        if (numberError) setNumberError('');
-                      }}
-                    />
-                  </FormField>
-                  <p className="ticket__demo-note">
-                    Demo checkout: no real money moves. Any 03XX number is approved; one ending in 0000 is
-                    declined for low balance, 1111 is declined on the phone.
-                  </p>
-                  <Button size="lg" type="submit" disabled={busy}>
-                    {`Pay ${formatMoney(booking.total_amount)}`}
-                  </Button>
-                </form>
-                <WalletCheckout
-                  open={checkoutOpen}
-                  wallet={wallet}
-                  number={number}
-                  amount={booking.total_amount}
-                  bookingRef={booking.booking_ref}
-                  onPay={() => bookingsApi.confirm(ref, method, number)}
-                  onPaid={paid}
-                  onClose={closeCheckout}
-                />
-              </>
+              <WalletTransfer
+                booking={booking}
+                secondsLeft={secondsLeft}
+                onSubmitted={(b) => {
+                  setData(b);
+                  setToast({ icon: 'check', text: "Thanks! We're checking your payment." });
+                }}
+                onError={(err) => {
+                  setToast(err.message);
+                  if (err.status === 409) reload();
+                }}
+              />
             )}
           </section>
+        )}
+
+        {checking && (
+          <div className="ticket__notice ticket__notice--checking">
+            <p><strong>We're checking your payment.</strong> Your ticket is confirmed as soon as the money shows up
+              in MovieBuddy's {method} account. Your seats are held until the show starts.</p>
+            <p className="ticket__paid">
+              {method} · from {maskNumber(booking.payer_account)} · Transaction ID{' '}
+              <span className="ticket__txn">{booking.transaction_id}</span>
+            </p>
+          </div>
         )}
 
         {booking.status === 'confirmed' && (
           <div className="ticket__notice ticket__notice--ok">
             <p>Show this reference at the cinema entrance.</p>
             <p className="ticket__paid">
-              Paid by {PAYMENT_LABELS[booking.payment_method] ?? booking.payment_method}
-              {paidFrom && ` · ${maskNumber(paidFrom)}`}
+              Paid by {method}
+              {booking.payer_account && ` · ${maskNumber(booking.payer_account)}`}
               {booking.transaction_id && <> · Transaction ID <span className="ticket__txn">{booking.transaction_id}</span></>}
             </p>
           </div>
         )}
-        {booking.status === 'cancelled' && (
+        {booking.status === 'cancelled' && booking.payment_status === 'rejected' && (
+          <div className="ticket__notice">
+            <p><strong>Payment not verified.</strong> {booking.payment_note}</p>
+            <p className="ticket__paid">
+              {method} · Transaction ID <span className="ticket__txn">{booking.transaction_id}</span>.
+              The seats were released. If you did send the money, contact MovieBuddy with this transaction ID.
+            </p>
+          </div>
+        )}
+        {booking.status === 'cancelled' && booking.payment_status !== 'rejected' && (
           <p className="ticket__notice">These seats were released{booking.cancelled_at ? ` on ${formatDateTime(booking.cancelled_at)}` : ''}.</p>
         )}
         {booking.status === 'refunded' && (
           <p className="ticket__notice">
-            This booking was refunded{booking.cancelled_at ? ` on ${formatDateTime(booking.cancelled_at)}` : ''}
-            {booking.transaction_id ? ` (original transaction ${booking.transaction_id})` : ''}.
+            This booking was cancelled{booking.cancelled_at ? ` on ${formatDateTime(booking.cancelled_at)}` : ''}.
+            {booking.payer_account
+              ? ` MovieBuddy sends the ${formatMoney(booking.total_amount)} back to ${maskNumber(booking.payer_account)}.`
+              : ' It was refunded.'}
           </p>
         )}
 
@@ -260,5 +233,159 @@ export default function BookingDetails() {
 
       <Toast message={toast} onClose={closeToast} duration={4000} />
     </div>
+  );
+}
+
+/**
+ * Pay by sending money to MovieBuddy's own wallet:
+ *   1. pick a wallet MovieBuddy accepts, see its number and account title
+ *   2. send the exact total from your wallet app
+ *   3. enter your wallet number and the transaction ID from the SMS
+ */
+function WalletTransfer({ booking, secondsLeft, onSubmitted, onError }) {
+  const { data: accounts, error, loading, reload } = useApi(() => paymentsApi.accounts(), []);
+  const [method, setMethod] = useState('');
+  const [payer, setPayer] = useState('');
+  const [tid, setTid] = useState('');
+  const [errors, setErrors] = useState({});
+  const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState('');
+
+  useEffect(() => {
+    if (accounts?.length && !accounts.some((a) => a.method === method)) setMethod(accounts[0].method);
+  }, [accounts, method]);
+
+  const timer = (
+    <div className="ticket__timer" role="timer">
+      Seats held for <strong>{Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}</strong>
+    </div>
+  );
+
+  if (loading && !accounts) return <>{timer}<LoadingState label="Loading payment options…" /></>;
+  if (error) return <>{timer}<ErrorState title="Couldn't load payment options" error={error} onRetry={reload} /></>;
+  if (!accounts.length) {
+    return (
+      <>
+        {timer}
+        <p className="ticket__notice ticket__notice--flush">
+          Online payment isn't set up yet. Please try again later or release the seats.
+        </p>
+      </>
+    );
+  }
+
+  const account = accounts.find((a) => a.method === method) ?? accounts[0];
+  const label = PAYMENT_LABELS[account.method];
+  const amount = Number(booking.total_amount);
+
+  const copy = async (text, what) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(what);
+      setTimeout(() => setCopied(''), 1500);
+    } catch {
+      /* clipboard blocked: the number is on screen */
+    }
+  };
+
+  const submit = async (e) => {
+    e.preventDefault();
+    const payerAccount = normaliseNumber(payer);
+    const transactionId = cleanTid(tid);
+    const next = {};
+    if (!isWalletNumber(payerAccount)) next.payer = 'Enter the 11-digit number you paid from (starts with 03)';
+    if (!isTid(transactionId)) next.tid = 'Enter the transaction ID (TID) from your payment SMS';
+    setErrors(next);
+    if (Object.keys(next).length) return;
+
+    setBusy(true);
+    try {
+      onSubmitted(await bookingsApi.submitPayment(booking.booking_ref, {
+        method: account.method,
+        payerAccount,
+        transactionId,
+      }));
+    } catch (err) {
+      onError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      {timer}
+      <h2 id="pay-title" className="ticket__pay-title">Pay with your mobile wallet</h2>
+
+      {accounts.length > 1 && (
+        <div className="pay-options" role="radiogroup" aria-label="Wallet">
+          {accounts.map((a) => (
+            <label key={a.method} className={`pay-option ${account.method === a.method ? 'is-active' : ''}`}>
+              <input
+                type="radio"
+                name="payment"
+                value={a.method}
+                checked={account.method === a.method}
+                onChange={() => setMethod(a.method)}
+              />
+              {PAYMENT_LABELS[a.method]}
+            </label>
+          ))}
+        </div>
+      )}
+
+      <ol className="pay-steps">
+        <li>
+          <p className="pay-steps__title">Send <strong>{formatMoney(amount)}</strong> from your {label} app to:</p>
+          <div className="pay-account">
+            <div>
+              <span className="pay-account__label">{label} account</span>
+              <span className="pay-account__number">{spacedNumber(account.account_number)}</span>
+              <span className="pay-account__title">{account.account_title}</span>
+            </div>
+            <Button variant="secondary" size="sm" onClick={() => copy(account.account_number, 'number')}>
+              <Icon name={copied === 'number' ? 'check' : 'copy'} /> {copied === 'number' ? 'Copied' : 'Copy'}
+            </Button>
+          </div>
+          <p className="pay-steps__hint">
+            Send the exact amount. Add <strong>{booking.booking_ref}</strong> in the note if your app allows it.
+          </p>
+        </li>
+        <li>
+          <p className="pay-steps__title">Enter the details from your payment SMS:</p>
+          <form className="ticket__pay-form" onSubmit={submit} noValidate>
+            <FormField label={`Your ${label} number`} error={errors.payer} hint="The number you sent the money from">
+              <input
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel-national"
+                placeholder="03XX XXXXXXX"
+                maxLength={16}
+                value={payer}
+                onChange={(e) => setPayer(e.target.value)}
+              />
+            </FormField>
+            <FormField label="Transaction ID (TID)" error={errors.tid} hint="Shown in the SMS / app receipt after sending">
+              <input
+                type="text"
+                autoCapitalize="characters"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="e.g. 012345678901"
+                maxLength={40}
+                value={tid}
+                onChange={(e) => setTid(e.target.value)}
+              />
+            </FormField>
+            <Button size="lg" type="submit" disabled={busy}>
+              {busy ? 'Sending…' : "I've sent the money"}
+            </Button>
+          </form>
+        </li>
+      </ol>
+      <p className="ticket__demo-note">
+        Never share your wallet PIN or OTP. MovieBuddy confirms your ticket once the payment reaches our account.
+      </p>
+    </>
   );
 }

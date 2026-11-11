@@ -33,6 +33,7 @@ class StatsOut(Money):
     upcoming_shows: int
     bookings_confirmed: int
     bookings_pending: int
+    payments_to_check: int = 0          # customers sent money; an admin must verify it
     bookings_cancelled: int
     bookings_refunded: int
     tickets_sold: int

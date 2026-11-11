@@ -15,6 +15,7 @@ CREATE EXTENSION IF NOT EXISTS btree_gist;
 
 DROP VIEW  IF EXISTS v_show_seat_availability;
 DROP TABLE IF EXISTS booking_seats CASCADE;
+DROP TABLE IF EXISTS payment_accounts CASCADE;
 DROP TABLE IF EXISTS bookings      CASCADE;
 DROP TABLE IF EXISTS shows         CASCADE;
 DROP TABLE IF EXISTS seats         CASCADE;
@@ -193,6 +194,14 @@ CREATE TABLE bookings (
                 -- mobile wallets; card/wallet/cash only for bookings made before Nov 2026
                 CHECK (payment_method IN ('easypaisa', 'jazzcash', 'nayapay', 'sadapay', 'card', 'wallet', 'cash')),
   expires_at    TIMESTAMPTZ,              -- seat hold deadline while 'pending'
+  -- Manual wallet payment: the customer sends money to MovieBuddy's wallet and
+  -- reports the transaction ID; an admin checks it arrived, then confirms.
+  payment_reference    VARCHAR(30)
+                       CHECK (payment_reference IS NULL OR payment_reference ~ '^[A-Za-z0-9]{6,30}$'),
+  payer_account        VARCHAR(11)
+                       CHECK (payer_account IS NULL OR payer_account ~ '^03[0-9]{9}$'),
+  payment_submitted_at TIMESTAMPTZ,       -- set while the payment waits for an admin
+  payment_note         VARCHAR(200),      -- e.g. why a payment was rejected
   confirmed_at  TIMESTAMPTZ,
   cancelled_at  TIMESTAMPTZ,
   created_at    TIMESTAMPTZ   NOT NULL DEFAULT now(),
@@ -205,10 +214,29 @@ CREATE TABLE bookings (
 );
 
 CREATE INDEX idx_bookings_user ON bookings (user_id, created_at DESC);
+-- One wallet transaction can pay for one live booking only
+CREATE UNIQUE INDEX uq_bookings_payment_reference ON bookings (payment_method, upper(payment_reference))
+  WHERE payment_reference IS NOT NULL AND status IN ('pending', 'confirmed');
 CREATE INDEX idx_bookings_show ON bookings (show_id);
 
 CREATE TRIGGER trg_bookings_updated_at
   BEFORE UPDATE ON bookings FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+-- =============================================================================
+-- PAYMENT_ACCOUNTS - MovieBuddy's own wallets that customers pay into
+-- (set by an admin; only active ones are offered at checkout)
+-- =============================================================================
+CREATE TABLE payment_accounts (
+  method          VARCHAR(20)  PRIMARY KEY
+                  CHECK (method IN ('easypaisa', 'jazzcash', 'nayapay', 'sadapay')),
+  account_number  VARCHAR(11)  NOT NULL CHECK (account_number ~ '^03[0-9]{9}$'),
+  account_title   VARCHAR(100) NOT NULL CHECK (length(trim(account_title)) > 0),
+  is_active       BOOLEAN      NOT NULL DEFAULT TRUE,
+  updated_at      TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+
+CREATE TRIGGER trg_payment_accounts_updated_at
+  BEFORE UPDATE ON payment_accounts FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 -- =============================================================================
 -- BOOKING_SEATS - the seats inside a booking (booking 1 -> many seats)

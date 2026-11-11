@@ -98,12 +98,19 @@ export const bookingsApi = {
     return { ...page, items: page.items.map(toBooking) };
   },
   get: async (ref) => toBooking(await api(`/bookings/${ref}`)),
-  confirm: async (ref, paymentMethod, walletNumber) =>
+  /** Customer reports a wallet transfer to MovieBuddy; an admin then checks it. */
+  submitPayment: async (ref, { method, payerAccount, transactionId }) =>
     toBooking(
-      await api(`/bookings/${ref}/confirm`, {
+      await api(`/bookings/${ref}/payment`, {
         method: 'POST',
-        body: { payment_method: paymentMethod, wallet_number: walletNumber },
+        body: { payment_method: method, payer_account: payerAccount, transaction_id: transactionId },
       })
     ),
   cancel: async (ref) => toBooking(await api(`/bookings/${ref}/cancel`, { method: 'POST' })),
+};
+
+// ------------------------------------------------------------ payments --
+/** MovieBuddy's own wallets that customers send money to (active ones only). */
+export const paymentsApi = {
+  accounts: () => api('/payment-accounts'),
 };

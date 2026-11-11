@@ -16,7 +16,8 @@ export default function AdminOverview() {
   const tiles = [
     { label: 'Revenue (all time)', value: formatMoney(s.revenue_total), sub: `${s.tickets_sold} tickets sold` },
     { label: 'Revenue (7 days)', value: formatMoney(s.revenue_last_7_days), sub: 'confirmed bookings' },
-    { label: 'Bookings', value: s.bookings_confirmed, sub: `${s.bookings_pending} awaiting payment · ${s.bookings_refunded} refunded` },
+    { label: 'Payments to check', value: s.payments_to_check, sub: 'customers sent money: approve or reject', to: '/admin/bookings?payment=submitted' },
+    { label: 'Bookings', value: s.bookings_confirmed, sub: `${s.bookings_pending - s.payments_to_check} awaiting payment · ${s.bookings_refunded} refunded` },
     { label: 'Upcoming shows', value: s.upcoming_shows, sub: `${s.cinemas} cinemas · ${s.halls} halls`, to: '/admin/shows' },
     { label: 'Movies', value: s.movies_now_showing, sub: `now showing · ${s.movies_coming_soon} coming soon`, to: '/admin/movies' },
     { label: 'Customers', value: s.customers, sub: 'registered accounts' },

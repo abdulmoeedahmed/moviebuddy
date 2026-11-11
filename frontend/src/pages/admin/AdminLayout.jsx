@@ -10,6 +10,7 @@ const SECTIONS = [
   { to: '/admin/cinemas', label: 'Cinemas & Halls', icon: 'building' },
   { to: '/admin/shows', label: 'Shows', icon: 'clock' },
   { to: '/admin/bookings', label: 'Bookings', icon: 'ticket' },
+  { to: '/admin/payments', label: 'Payments', icon: 'phone' },
 ];
 
 /**

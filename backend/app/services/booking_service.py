@@ -2,7 +2,11 @@
 
 Lifecycle:
     create  -> 'pending'  (seats held for SEAT_HOLD_MINUTES)
-    confirm -> 'confirmed' (payment step; simulated until a payment gateway is added)
+    payment -> customer sends money to MovieBuddy's wallet and reports the
+               transaction ID; the booking stays 'pending' (seats held until
+               the show starts) while an admin checks the wallet
+    approve -> 'confirmed' (admin saw the money arrive)
+    reject  -> 'cancelled' with a note (admin found no such payment)
     cancel  -> 'cancelled' (from pending) or 'refunded' (from confirmed)
     expiry  -> 'cancelled' (pending hold ran out; see booking_holds.py)
 
@@ -25,25 +29,22 @@ from app.core.exceptions import (
     BusinessRuleError,
     ConflictError,
     NotFoundError,
-    PaymentDeclinedError,
     PermissionDeniedError,
 )
 from app.db.errors import constraint_name
 from app.models.booking import Booking, BookingSeat
-from app.domain.demo_wallet import DemoWalletGateway
 from app.domain.schedule import CustomerTimeline, Interval
 from app.models.movie import Movie
+from app.models.payment import PaymentAccount
 from app.models.show import Show
 from app.models.user import User
-from app.schemas.booking import BookedSeat, BookingCreate, BookingOut, Customer
+from app.schemas.booking import BookedSeat, BookingCreate, BookingOut, Customer, PaymentSubmit
 from app.services import show_service
 from app.services.booking_holds import expire_stale_holds
 
 _REF_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no 0/O or 1/I, easy to read out
 LIVE_SEAT_INDEX = "uq_booking_seats_show_seat_live"
 
-
-_gateway = DemoWalletGateway()
 
 
 def _now() -> datetime:
@@ -55,10 +56,23 @@ def _new_ref() -> str:
 
 
 # ---------------------------------------------------------------- read model --
+def payment_status(booking: Booking) -> str:
+    if booking.status == "confirmed":
+        return "paid"
+    if booking.status == "refunded":
+        return "refunded"
+    if booking.status == "cancelled" and booking.payment_reference and booking.payment_note:
+        return "rejected"
+    if booking.status == "pending" and booking.payment_submitted_at:
+        return "submitted"
+    return "unpaid"
+
+
 def can_cancel(booking: Booking, now: datetime | None = None) -> bool:
     now = now or _now()
     if booking.status == "pending":
-        return True
+        # once money has been sent, only an admin can settle it (approve or reject)
+        return booking.payment_submitted_at is None
     if booking.status == "confirmed" and booking.show.status == "scheduled":
         cutoff = timedelta(minutes=get_settings().cancellation_cutoff_minutes)
         return booking.show.starts_at - now > cutoff
@@ -72,11 +86,11 @@ def to_booking_out(booking: Booking, show_counts: tuple[int, int]) -> BookingOut
         status=booking.status,
         total_amount=booking.total_amount,
         payment_method=booking.payment_method,
-        transaction_id=(
-            _gateway.transaction_id(booking.payment_method, booking.booking_ref)
-            if booking.status in ("confirmed", "refunded") and booking.payment_method
-            else None
-        ),
+        payment_status=payment_status(booking),
+        transaction_id=booking.payment_reference,
+        payer_account=booking.payer_account,
+        payment_submitted_at=booking.payment_submitted_at,
+        payment_note=booking.payment_note,
         seats=[
             BookedSeat(seat_id=bs.seat_id, label=bs.seat.label, seat_type=bs.seat.seat_type, price=bs.price)
             for bs in booking.seats
@@ -115,6 +129,7 @@ def list_bookings(
     user: User,
     *,
     status: str | None = None,
+    payment: str | None = None,
     all_users: bool = False,
     page: int = 1,
     page_size: int = 20,
@@ -127,6 +142,8 @@ def list_bookings(
         stmt = stmt.where(Booking.user_id == user.id)
     if status:
         stmt = stmt.where(Booking.status == status)
+    if payment == "submitted":   # admin queue: money sent, waiting to be checked
+        stmt = stmt.where(Booking.status == "pending", Booking.payment_submitted_at.is_not(None))
 
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
     bookings = list(
@@ -236,33 +253,71 @@ def create_booking(db: Session, user: User, data: BookingCreate) -> Booking:
 
 
 # --------------------------------------------------------- confirm / cancel --
-def confirm_booking(
-    db: Session, ref: str, user: User, payment_method: str, wallet_number: str | None = None
-) -> Booking:
-    booking = get_booking(db, ref, user, lock=True)
-    if booking.user_id != user.id:
-        raise PermissionDeniedError("Only the customer who made this booking can pay for it.")
+def _live_pending(db: Session, booking: Booking, now: datetime) -> None:
     if booking.status != "pending":
         raise ConflictError(f"This booking is already {booking.status}.")
-
-    now = _now()
     if booking.expires_at <= now:
         booking.status, booking.cancelled_at = "cancelled", now
         db.commit()
         raise ConflictError("Your seat hold has expired and the seats were released. Please book again.")
+
+
+def submit_payment(db: Session, ref: str, user: User, data: PaymentSubmit) -> Booking:
+    """Customer says: I sent the money from my wallet, here is the transaction ID."""
+    booking = get_booking(db, ref, user, lock=True)
+    if booking.user_id != user.id:
+        raise PermissionDeniedError("Only the customer who made this booking can pay for it.")
+    now = _now()
+    _live_pending(db, booking, now)
+    if booking.payment_submitted_at is not None:
+        raise ConflictError("A payment for this booking is already being checked.")
     if booking.show.status != "scheduled" or booking.show.starts_at <= now:
         raise ConflictError("This show can no longer be booked.")
+    account = db.get(PaymentAccount, data.payment_method)
+    if account is None or not account.is_active:
+        raise BusinessRuleError("MovieBuddy doesn't accept this wallet right now. Please choose another.")
 
-    # Payment: the demo wallet gateway stands in for Easypaisa / JazzCash until a
-    # merchant account exists. A decline leaves the booking pending (seats still held).
-    if wallet_number is not None:
-        result = _gateway.charge(payment_method, wallet_number, booking.total_amount, booking.booking_ref)
-        if not result.approved:
-            raise PaymentDeclinedError(result.reason)
+    booking.payment_method = data.payment_method
+    booking.payment_reference = data.transaction_id
+    booking.payer_account = data.payer_account
+    booking.payment_submitted_at = now
+    booking.payment_note = None
+    booking.expires_at = booking.show.starts_at   # seats stay held while an admin checks
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        if constraint_name(exc) == "uq_bookings_payment_reference":
+            raise ConflictError("This transaction ID has already been used for another booking.") from exc
+        raise
+    db.refresh(booking)
+    return booking
+
+
+def approve_payment(db: Session, ref: str, admin: User) -> Booking:
+    """Admin saw the money arrive in MovieBuddy's wallet."""
+    booking = get_booking(db, ref, admin, lock=True)
+    now = _now()
+    _live_pending(db, booking, now)
+    if booking.payment_submitted_at is None:
+        raise ConflictError("The customer hasn't reported a payment for this booking yet.")
     booking.status = "confirmed"
-    booking.payment_method = payment_method
     booking.confirmed_at = now
+    booking.payment_note = None
     db.commit()
+    db.refresh(booking)
+    return booking
+
+
+def reject_payment(db: Session, ref: str, admin: User, reason: str) -> Booking:
+    """Admin found no matching payment: the booking is cancelled and the seats released."""
+    booking = get_booking(db, ref, admin, lock=True)
+    if booking.status != "pending" or booking.payment_submitted_at is None:
+        raise ConflictError("Only a payment waiting to be checked can be rejected.")
+    booking.status = "cancelled"
+    booking.cancelled_at = _now()
+    booking.payment_note = reason.strip()
+    db.commit()       # DB trigger releases the seats
     db.refresh(booking)
     return booking
 
@@ -272,6 +327,8 @@ def cancel_booking(db: Session, ref: str, user: User) -> Booking:
     now = _now()
 
     if booking.status == "pending":
+        if booking.payment_submitted_at is not None and not user.is_admin:
+            raise ConflictError("Your payment is being checked. Please contact MovieBuddy to cancel.")
         booking.status = "cancelled"
     elif booking.status == "confirmed":
         if booking.show.starts_at <= now:

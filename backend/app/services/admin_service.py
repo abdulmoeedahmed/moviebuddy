@@ -80,6 +80,9 @@ def get_stats(db: Session, days: int = 7) -> StatsOut:
         ),
         bookings_confirmed=booking_counts.get("confirmed", 0),
         bookings_pending=booking_counts.get("pending", 0),
+        payments_to_check=db.scalar(
+            select(func.count()).where(Booking.status == "pending", Booking.payment_submitted_at.is_not(None))
+        ) or 0,
         bookings_cancelled=booking_counts.get("cancelled", 0),
         bookings_refunded=booking_counts.get("refunded", 0),
         tickets_sold=tickets_sold,

@@ -119,3 +119,52 @@
   justify-content: flex-end;
   padding: 0 14px 14px;
 }
+
+/* Manual wallet transfer: numbered steps */
+.pay-steps { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.pay-steps > li { position: relative; padding-left: 36px; counter-increment: step; }
+.pay-steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -1px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+}
+.pay-steps__title { margin-bottom: 10px; font-size: 0.92rem; }
+.pay-steps__hint { margin-top: 8px; font-size: 0.8rem; color: var(--muted); }
+
+.pay-account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+.pay-account > div { display: grid; gap: 2px; min-width: 0; }
+.pay-account__label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.pay-account__number {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.pay-account__title { font-size: 0.85rem; color: var(--muted); }
+.ticket__pay .pay-account .btn { width: auto; flex: none; }
+
+.ticket__notice--checking {
+  color: var(--text);
+  background: rgba(255, 91, 31, 0.08);
+  border: 1px solid rgba(255, 91, 31, 0.3);
+}
+.ticket__notice--flush { margin: 0; }

@@ -33,6 +33,11 @@ class Booking(Base):
     )
     payment_method: Mapped[str | None] = mapped_column(String(20))
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Manual wallet payment, checked by an admin
+    payment_reference: Mapped[str | None] = mapped_column(String(30))
+    payer_account: Mapped[str | None] = mapped_column(String(11))
+    payment_submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    payment_note: Mapped[str | None] = mapped_column(String(200))
     confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

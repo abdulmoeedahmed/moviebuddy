@@ -15,6 +15,8 @@ BookingStatus = Literal["pending", "confirmed", "cancelled", "refunded"]
 PaymentMethod = Literal["easypaisa", "jazzcash", "nayapay", "sadapay"]
 # Methods no longer offered; kept so older bookings still read back.
 LegacyPaymentMethod = Literal["card", "wallet", "cash"]
+# unpaid -> submitted (money sent, waiting for an admin) -> paid / rejected
+PaymentStatus = Literal["unpaid", "submitted", "paid", "rejected", "refunded"]
 BOOKING_REF_PATTERN = r"^MB[A-Z0-9]{6,10}$"
 
 
@@ -35,25 +37,39 @@ class BookingCreate(BaseModel):
         return v
 
 
-class BookingConfirm(BaseModel):
-    payment_method: PaymentMethod = Field(examples=["easypaisa"])
-    wallet_number: str | None = Field(
-        default=None,
-        examples=["03001234567"],
-        description="Customer's wallet (mobile) number. Demo gateway: ending 0000 or 1111 is declined.",
-    )
+def _wallet_number(v: str) -> str:
+    """'0300-1234567', '+92 300 1234567' -> '03001234567'"""
+    digits = "".join(ch for ch in v if ch.isdigit())
+    if digits.startswith("92") and len(digits) == 12:
+        digits = "0" + digits[2:]
+    if len(digits) != 11 or not digits.startswith("03"):
+        raise ValueError("enter an 11-digit mobile number starting with 03")
+    return digits
 
-    @field_validator("wallet_number")
+
+class PaymentSubmit(BaseModel):
+    """The customer has sent the money from their wallet app and reports it."""
+
+    payment_method: PaymentMethod = Field(examples=["jazzcash"])
+    payer_account: str = Field(examples=["03001234567"], description="Wallet number the money was sent from")
+    transaction_id: str = Field(examples=["012345678901"], description="Transaction ID (TID) from the wallet SMS")
+
+    @field_validator("payer_account")
     @classmethod
-    def clean_number(cls, v: str | None) -> str | None:
-        if v is None:
-            return None
-        digits = "".join(ch for ch in v if ch.isdigit())
-        if digits.startswith("92") and len(digits) == 12:
-            digits = "0" + digits[2:]          # +92 3XX... -> 03XX...
-        if len(digits) != 11 or not digits.startswith("03"):
-            raise ValueError("enter an 11-digit mobile number starting with 03")
-        return digits
+    def clean_number(cls, v: str) -> str:
+        return _wallet_number(v)
+
+    @field_validator("transaction_id")
+    @classmethod
+    def clean_tid(cls, v: str) -> str:
+        tid = "".join(v.split()).upper()
+        if not tid.isascii() or not tid.isalnum() or not 6 <= len(tid) <= 30:
+            raise ValueError("enter the transaction ID from your wallet SMS (6-30 letters or digits)")
+        return tid
+
+
+class PaymentReject(BaseModel):
+    reason: str = Field(min_length=3, max_length=200, examples=["No payment with this transaction ID was received."])
 
 
 class BookedSeat(BaseModel):
@@ -79,7 +95,11 @@ class BookingOut(BaseModel):
     status: BookingStatus
     total_amount: Decimal
     payment_method: PaymentMethod | LegacyPaymentMethod | None
-    transaction_id: str | None = Field(default=None, description="Wallet transaction ID once paid")
+    payment_status: PaymentStatus
+    transaction_id: str | None = Field(description="Wallet transaction ID reported by the customer")
+    payer_account: str | None = Field(description="Wallet number the customer paid from")
+    payment_submitted_at: datetime | None
+    payment_note: str | None = Field(description="Message from MovieBuddy, e.g. why a payment was rejected")
     seats: list[BookedSeat]
     show: ShowOut
     expires_at: datetime | None = Field(description="Seat hold deadline while pending")

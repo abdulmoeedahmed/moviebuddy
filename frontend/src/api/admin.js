@@ -31,4 +31,11 @@ export const adminApi = {
   // Bookings
   listBookings: (query) => api('/bookings', { query: { ...query, all_users: true } }),
   cancelBooking: (ref) => api(`/bookings/${ref}/cancel`, { method: 'POST' }),
+  approvePayment: (ref) => api(`/bookings/${ref}/approve`, { method: 'POST' }),
+  rejectPayment: (ref, reason) => api(`/bookings/${ref}/reject`, { method: 'POST', body: { reason } }),
+
+  // MovieBuddy's wallets (where customers send money)
+  paymentAccounts: () => api('/admin/payment-accounts'),
+  savePaymentAccount: (method, data) => api(`/admin/payment-accounts/${method}`, { method: 'PUT', body: data }),
+  deletePaymentAccount: (method) => api(`/admin/payment-accounts/${method}`, { method: 'DELETE' }),
 };
