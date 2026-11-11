@@ -34,8 +34,10 @@
 }
 
 .marquee__sep {
-  font-size: 0.6em;
+  width: 0.55em;
+  height: 0.55em;
   color: var(--accent);
+  stroke-width: 2.4;
 }
 
 @keyframes marquee {

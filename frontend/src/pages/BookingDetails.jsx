@@ -64,7 +64,7 @@ export default function BookingDetails() {
     }
   };
 
-  const pay = () => act(() => bookingsApi.confirm(ref, method), '🎉  Payment received. Enjoy the movie!');
+  const pay = () => act(() => bookingsApi.confirm(ref, method), { icon: 'check', text: 'Payment received. Enjoy the movie!' });
   const cancel = () => {
     const refund = booking.status === 'confirmed';
     const ok = window.confirm(

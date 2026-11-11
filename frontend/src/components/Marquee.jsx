@@ -1,4 +1,5 @@
 import './Marquee.css';
+import Icon from './Icon.jsx';
 
 /**
  * Endless horizontal ticker (e.g. the titles now showing). The list is rendered
@@ -12,7 +13,7 @@ export default function Marquee({ items, speed = 40 }) {
       {items.map((text, i) => (
         <li key={i}>
           <span>{text}</span>
-          <span className="marquee__sep" aria-hidden="true">✳</span>
+          <Icon name="asterisk" className="marquee__sep" />
         </li>
       ))}
     </ul>

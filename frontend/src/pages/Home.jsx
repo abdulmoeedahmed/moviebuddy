@@ -64,7 +64,7 @@ export default function Home() {
 
   const handleBook = useCallback((movie) => navigate(`/movies/${movie.slug}`), [navigate]);
   const handleNotify = useCallback(
-    (movie) => setToast(`🔔  We'll let you know when “${movie.title}” opens for booking.`),
+    (movie) => setToast({ icon: 'bell', text: `We'll let you know when “${movie.title}” opens for booking.` }),
     []
   );
   const closeToast = useCallback(() => setToast(''), []);

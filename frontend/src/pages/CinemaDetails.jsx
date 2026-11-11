@@ -7,6 +7,7 @@ import { cinemasApi, showsApi } from '../api/moviebuddy.js';
 import { dayKey, formatDay, formatDuration, formatMoney, formatTime, hallLabel } from '../utils/format.js';
 import './Cinemas.css';
 import './MovieDetails.css';
+import Icon from '../components/Icon.jsx';
 
 /** One cinema: GET /cinemas/{id} + GET /shows?cinema_id={id}, by day, then by movie. */
 export default function CinemaDetails() {
@@ -56,7 +57,14 @@ export default function CinemaDetails() {
       <Link className="back-link" to="/cinemas">← All cinemas</Link>
       <header className="cinema-page__head">
         <h1>{cinema.name}</h1>
-        <p>{cinema.address}, {cinema.city}{cinema.phone ? ` · ☎ ${cinema.phone}` : ''}</p>
+        <p>
+          {cinema.address}, {cinema.city}
+          {cinema.phone && (
+            <span className="cinema-page__phone">
+              <Icon name="phone" /> {cinema.phone}
+            </span>
+          )}
+        </p>
       </header>
 
       {days.length === 0 ? (

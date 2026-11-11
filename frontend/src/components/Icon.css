@@ -1,0 +1,8 @@
+/* Line icons sit on the text baseline and scale with the font size */
+.icon {
+  display: inline-block;
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.18em;
+}

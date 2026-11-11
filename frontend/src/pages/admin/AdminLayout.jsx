@@ -2,13 +2,14 @@ import { useCallback, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import Toast from '../../components/Toast.jsx';
 import './Admin.css';
+import Icon from '../../components/Icon.jsx';
 
 const SECTIONS = [
-  { to: '/admin', label: 'Overview', icon: '📊', end: true },
-  { to: '/admin/movies', label: 'Movies', icon: '🎬' },
-  { to: '/admin/cinemas', label: 'Cinemas & Halls', icon: '🏛' },
-  { to: '/admin/shows', label: 'Shows', icon: '🕒' },
-  { to: '/admin/bookings', label: 'Bookings', icon: '🎟' },
+  { to: '/admin', label: 'Overview', icon: 'chart', end: true },
+  { to: '/admin/movies', label: 'Movies', icon: 'film' },
+  { to: '/admin/cinemas', label: 'Cinemas & Halls', icon: 'building' },
+  { to: '/admin/shows', label: 'Shows', icon: 'clock' },
+  { to: '/admin/bookings', label: 'Bookings', icon: 'ticket' },
 ];
 
 /**
@@ -27,7 +28,7 @@ export default function AdminLayout() {
         <nav>
           {SECTIONS.map((s) => (
             <NavLink key={s.to} to={s.to} end={s.end} className="admin__nav-link">
-              <span aria-hidden="true">{s.icon}</span> {s.label}
+              <Icon name={s.icon} className="admin__nav-icon" /> {s.label}
             </NavLink>
           ))}
         </nav>

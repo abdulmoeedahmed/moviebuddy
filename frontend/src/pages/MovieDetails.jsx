@@ -8,6 +8,7 @@ import AreaPicker from '../components/AreaPicker.jsx';
 import { moviesApi, showsApi } from '../api/moviebuddy.js';
 import { dayKey, formatDate, formatDay, formatDuration, formatMoney, formatTime, hallLabel } from '../utils/format.js';
 import './MovieDetails.css';
+import Icon from '../components/Icon.jsx';
 
 /**
  * Movie page: details + showtimes.
@@ -77,7 +78,7 @@ export default function MovieDetails() {
             <h1 className="movie-page__title">{movie.title}</h1>
             {movie.tagline && <p className="movie-page__tagline">{movie.tagline}</p>}
             <ul className="movie-page__meta">
-              {movie.rating != null && <li className="movie-page__rating">★ {movie.rating}/10</li>}
+              {movie.rating != null && <li className="movie-page__rating"><Icon name="star" label="Rating" /> {movie.rating}/10</li>}
               <li>{movie.certificate}</li>
               <li>{formatDuration(movie.duration)}</li>
               <li>{movie.language}</li>

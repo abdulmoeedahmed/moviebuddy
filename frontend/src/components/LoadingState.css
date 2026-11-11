@@ -26,6 +26,6 @@
   margin: 24px 0;
 }
 
-.state__icon { font-size: 2rem; color: var(--gold); }
+.state__icon { width: 2.2rem; height: 2.2rem; color: var(--accent); }
 .state__title { font-size: 1.1rem; color: var(--text); }
 .state p { max-width: 48ch; }

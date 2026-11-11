@@ -86,3 +86,12 @@
 .cinema-movie h2 a:hover { color: var(--accent-hover); }
 .cinema-movie__meta { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
 .cinema-movie .cinema-times__list { margin-top: 10px; }
+
+.cinema-page__phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 12px;
+  color: var(--text);
+}
+.cinema-page__phone .icon { color: var(--accent); }

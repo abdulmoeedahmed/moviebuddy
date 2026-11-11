@@ -1,5 +1,6 @@
 import Button from './Button.jsx';
 import './LoadingState.css';
+import Icon from './Icon.jsx';
 
 /** Centered spinner with a label, used while API data loads. */
 export default function LoadingState({ label = 'Loading…' }) {
@@ -15,7 +16,7 @@ export default function LoadingState({ label = 'Loading…' }) {
 export function ErrorState({ error, onRetry, title = 'Something went wrong' }) {
   return (
     <div className="state state--error" role="alert">
-      <span className="state__icon" aria-hidden="true">⚠</span>
+      <Icon name="alert" className="state__icon" />
       <h2 className="state__title">{title}</h2>
       <p>{error?.message ?? String(error)}</p>
       {onRetry && (

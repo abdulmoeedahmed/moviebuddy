@@ -74,3 +74,8 @@
   font-size: 1.05em;
   line-height: 1;
 }
+
+/* Line icons in outlined buttons pick up the accent; they follow the text
+   colour once the button fills orange on hover */
+.btn--secondary .btn__icon .icon { color: var(--accent); transition: color 0.3s; }
+.btn--secondary:hover:not(:disabled) .btn__icon .icon { color: inherit; }

@@ -9,6 +9,7 @@ import { bookingsApi, showsApi } from '../api/moviebuddy.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { formatDateTime, formatMoney, hallLabel, seatList } from '../utils/format.js';
 import './SeatSelection.css';
+import Icon from '../components/Icon.jsx';
 
 const MAX_SEATS = 10; // same limit as the API
 
@@ -172,7 +173,7 @@ export default function SeatSelection() {
               <input type="checkbox" checked={accessible} onChange={(e) => setAccessible(e.target.checked)} />
               Include wheelchair spaces
             </label>
-            <Button size="sm" variant="secondary" icon="✨" onClick={pickBest} disabled={finding}>
+            <Button size="sm" variant="secondary" icon={<Icon name="sparkle" />} onClick={pickBest} disabled={finding}>
               {bestState.options.length && bestState.key === `${bestCount}|${accessible}` ? 'Next best' : 'Pick best seats'}
             </Button>
           </div>

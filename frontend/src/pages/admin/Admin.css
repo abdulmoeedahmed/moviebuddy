@@ -47,6 +47,9 @@
   border: 1px solid transparent;
 }
 .admin__nav-link:hover { color: var(--text); background: var(--surface); }
+.admin__nav-icon { width: 1.15em; height: 1.15em; color: var(--muted); transition: color 0.2s; }
+.admin__nav-link:hover .admin__nav-icon,
+.admin__nav-link.active .admin__nav-icon { color: var(--accent); }
 .admin__nav-link.active { color: var(--text); background: var(--surface); border-color: var(--border); }
 
 .admin__main { min-width: 0; }
