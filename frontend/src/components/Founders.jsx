@@ -17,8 +17,8 @@ const MOEED = {
   name: 'Abdul Moeed',
   role: 'Co-founder',
   photo: '/founders/moeed.webp',
-  width: 366,
-  height: 408,
+  width: 630,
+  height: 780,
 };
 
 export default function Founders() {

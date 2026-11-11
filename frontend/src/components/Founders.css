@@ -23,9 +23,6 @@
   --portrait-h: clamp(300px, 32vw, 430px);
   --photo-h: var(--portrait-h);
 }
-/* Ayan's photo is a closer shot: a little smaller so both heads match
-   (same box height, so both captions line up) */
-.founder--left { --photo-h: calc(var(--portrait-h) * 0.86); }
 @media (max-width: 899px) {
   .founder { --portrait-h: 340px; }
 }
