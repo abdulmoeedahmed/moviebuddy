@@ -46,8 +46,8 @@ function FounderCard({ founder, index }) {
             className="founder__photo"
             src={founder.photo}
             alt={`Portrait of ${founder.name}`}
-            width="750"
-            height="1000"
+            width="600"
+            height="800"
             loading="lazy"
             onError={() => setPhotoFailed(true)}
           />

@@ -1,46 +1,25 @@
-/* Meet the founders: low-key portrait columns divided by hairlines,
-   then a small orange role, the name and a muted bio. */
+/* Meet the founders: quiet portrait columns, then role, name and bio. */
 .founders {
   display: grid;
   grid-template-columns: 1fr;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+  gap: 48px;
 }
 @media (min-width: 640px) {
-  .founders { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .founders { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 }
 @media (min-width: 1024px) {
-  /* keep portraits a sensible size; sit under the right-aligned title */
-  .founders { grid-template-columns: repeat(2, minmax(0, 400px)); justify-content: end; }
+  /* a sensible portrait size, sitting under the right-aligned title */
+  .founders { grid-template-columns: repeat(2, minmax(0, 360px)); justify-content: end; gap: 32px; }
 }
 
-.founder {
-  display: grid;
-  align-content: start;
-  padding-bottom: 28px;
-}
-.founder + .founder { border-top: 1px solid var(--border); }
-@media (min-width: 640px) {
-  .founder + .founder { border-top: 0; border-left: 1px solid var(--border); }
-}
-@media (min-width: 1024px) {
-  .founder:first-child { border-left: 1px solid var(--border); }
-  .founder:last-child { border-right: 1px solid var(--border); }
-}
+.founder { display: grid; align-content: start; gap: 22px; }
 
 .founder__frame {
   position: relative;
   overflow: hidden;
   aspect-ratio: 3 / 4;
-  background: #0c0c0d;
-}
-/* sink the portrait into the page at the bottom */
-.founder__frame::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, transparent 62%, rgba(12, 12, 13, 0.85) 100%);
+  border-radius: 4px;
+  background: var(--surface);
 }
 
 .founder__photo {
@@ -48,29 +27,23 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: brightness(0.92);
-  transform: scale(1.001);
-  transition: filter 0.8s var(--ease-out), transform 1.2s var(--ease-out);
+  filter: brightness(0.94);
+  transition: filter 0.6s var(--ease-out);
 }
-.founder:hover .founder__photo { filter: brightness(1.05); transform: scale(1.03); }
+.founder:hover .founder__photo { filter: brightness(1.02); }
 
 .founder__monogram {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  font-size: clamp(4rem, 10vw, 7rem);
-  font-weight: 600;
-  letter-spacing: -0.05em;
-  color: transparent;
-  -webkit-text-stroke: 1.2px rgba(242, 241, 238, 0.35);
+  font-size: clamp(3.5rem, 8vw, 5.5rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  color: var(--faint);
 }
 
-.founder__body {
-  display: grid;
-  gap: 12px;
-  padding: 26px 22px 0;
-}
+.founder__body { display: grid; gap: 10px; }
 .founder__role {
   font-size: 0.7rem;
   font-weight: 600;
@@ -79,19 +52,18 @@
   color: var(--accent);
 }
 .founder__name {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
 .founder__bio {
-  max-width: 36ch;
-  font-size: 0.9rem;
+  max-width: 38ch;
+  font-size: 0.88rem;
   line-height: 1.75;
   color: var(--muted);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .founder__photo { transition: none; }
-  .founder:hover .founder__photo { transform: none; }
 }
