@@ -58,11 +58,11 @@ def get_booking(ref: Ref, db: DbSession, user: CurrentUser):
 @router.post(
     "/{ref}/confirm",
     response_model=BookingOut,
-    responses={**_AUTH, **_404, **_409},
-    summary="Pay for a pending booking (payment is simulated for now)",
+    responses={**_AUTH, **_404, **_409, 402: {"model": ErrorResponse}},
+    summary="Pay for a pending booking (demo wallet gateway: no real money moves)",
 )
 def confirm_booking(ref: Ref, data: BookingConfirm, db: DbSession, user: CurrentUser):
-    booking = booking_service.confirm_booking(db, ref, user, data.payment_method)
+    booking = booking_service.confirm_booking(db, ref, user, data.payment_method, data.wallet_number)
     return booking_service.booking_out(db, booking)
 
 

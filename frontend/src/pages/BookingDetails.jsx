@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Button from '../components/Button.jsx';
+import FormField from '../components/FormField.jsx';
+import WalletCheckout, { maskNumber } from '../components/WalletCheckout.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import Toast from '../components/Toast.jsx';
 import LoadingState, { ErrorState } from '../components/LoadingState.jsx';
@@ -24,6 +26,14 @@ const PAYMENT_LABELS = {
   cash: 'Cash at the cinema',
 };
 
+/** Keep digits only; accept +92 3XX... and turn it into 03XX... */
+function normaliseNumber(raw) {
+  let digits = raw.replace(/\D/g, '');
+  if (digits.startsWith('92') && digits.length === 12) digits = `0${digits.slice(2)}`;
+  return digits;
+}
+const isWalletNumber = (n) => /^03\d{9}$/.test(n);
+
 /**
  * One booking.
  *  - pending:   countdown for the seat hold + payment step (POST /confirm)
@@ -35,6 +45,10 @@ export default function BookingDetails() {
   const { ref } = useParams();
   const { data: booking, error, loading, reload, setData } = useApi(() => bookingsApi.get(ref), [ref]);
   const [method, setMethod] = useState('easypaisa');
+  const [walletNumber, setWalletNumber] = useState('');
+  const [numberError, setNumberError] = useState('');
+  const [paidFrom, setPaidFrom] = useState('');
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState('');
   const closeToast = useCallback(() => setToast(''), []);
@@ -64,7 +78,31 @@ export default function BookingDetails() {
     }
   };
 
-  const pay = () => act(() => bookingsApi.confirm(ref, method), { icon: 'check', text: 'Payment received. Enjoy the movie!' });
+  const number = normaliseNumber(walletNumber);
+  const wallet = PAYMENT_METHODS.find((m) => m.value === method);
+
+  // Step 1: check the number, then the wallet "sends a request to the phone"
+  const startPayment = (e) => {
+    e.preventDefault();
+    if (!isWalletNumber(number)) {
+      setNumberError(`Enter your ${wallet.label} number: 11 digits starting with 03`);
+      return;
+    }
+    setNumberError('');
+    setCheckoutOpen(true);
+  };
+  const closeCheckout = (err) => {
+    setCheckoutOpen(false);
+    if (err) {
+      setToast(err.message);
+      reload();
+    }
+  };
+  const paid = (booking) => {
+    setPaidFrom(number);
+    setData(booking);
+    setToast({ icon: 'check', text: 'Payment received. Enjoy the movie!' });
+  };
   const cancel = () => {
     const refund = booking.status === 'confirmed';
     const ok = window.confirm(
@@ -149,25 +187,66 @@ export default function BookingDetails() {
                     </label>
                   ))}
                 </div>
-                <p className="ticket__demo-note">Demo mode: no real payment is taken.</p>
-                <Button size="lg" onClick={pay} disabled={busy}>
-                  {busy ? 'Processing…' : `Pay ${formatMoney(booking.total_amount)}`}
-                </Button>
+                <form className="ticket__pay-form" onSubmit={startPayment} noValidate>
+                  <FormField
+                    label={`${wallet.label} account number`}
+                    error={numberError}
+                    hint="The mobile number linked to your wallet"
+                  >
+                    <input
+                      type="tel"
+                      inputMode="numeric"
+                      autoComplete="tel-national"
+                      placeholder="03XX XXXXXXX"
+                      maxLength={16}
+                      value={walletNumber}
+                      onChange={(e) => {
+                        setWalletNumber(e.target.value);
+                        if (numberError) setNumberError('');
+                      }}
+                    />
+                  </FormField>
+                  <p className="ticket__demo-note">
+                    Demo checkout: no real money moves. Any 03XX number is approved; one ending in 0000 is
+                    declined for low balance, 1111 is declined on the phone.
+                  </p>
+                  <Button size="lg" type="submit" disabled={busy}>
+                    {`Pay ${formatMoney(booking.total_amount)}`}
+                  </Button>
+                </form>
+                <WalletCheckout
+                  open={checkoutOpen}
+                  wallet={wallet}
+                  number={number}
+                  amount={booking.total_amount}
+                  bookingRef={booking.booking_ref}
+                  onPay={() => bookingsApi.confirm(ref, method, number)}
+                  onPaid={paid}
+                  onClose={closeCheckout}
+                />
               </>
             )}
           </section>
         )}
 
         {booking.status === 'confirmed' && (
-          <p className="ticket__notice ticket__notice--ok">
-            Show this reference at the cinema entrance. Paid by {PAYMENT_LABELS[booking.payment_method] ?? booking.payment_method}.
-          </p>
+          <div className="ticket__notice ticket__notice--ok">
+            <p>Show this reference at the cinema entrance.</p>
+            <p className="ticket__paid">
+              Paid by {PAYMENT_LABELS[booking.payment_method] ?? booking.payment_method}
+              {paidFrom && ` · ${maskNumber(paidFrom)}`}
+              {booking.transaction_id && <> · Transaction ID <span className="ticket__txn">{booking.transaction_id}</span></>}
+            </p>
+          </div>
         )}
         {booking.status === 'cancelled' && (
           <p className="ticket__notice">These seats were released{booking.cancelled_at ? ` on ${formatDateTime(booking.cancelled_at)}` : ''}.</p>
         )}
         {booking.status === 'refunded' && (
-          <p className="ticket__notice">This booking was refunded{booking.cancelled_at ? ` on ${formatDateTime(booking.cancelled_at)}` : ''}.</p>
+          <p className="ticket__notice">
+            This booking was refunded{booking.cancelled_at ? ` on ${formatDateTime(booking.cancelled_at)}` : ''}
+            {booking.transaction_id ? ` (original transaction ${booking.transaction_id})` : ''}.
+          </p>
         )}
 
         {booking.can_cancel && !holdExpired && (

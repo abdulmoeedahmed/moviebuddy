@@ -48,6 +48,13 @@ class PermissionDeniedError(AppError):
     code = "FORBIDDEN"
 
 
+class PaymentDeclinedError(AppError):
+    """The wallet declined the payment; the booking stays pending so the customer can retry."""
+
+    status_code = status.HTTP_402_PAYMENT_REQUIRED
+    code = "PAYMENT_DECLINED"
+
+
 class BusinessRuleError(AppError):
     """Input is well-formed but breaks a rule that needs other data to check."""
 

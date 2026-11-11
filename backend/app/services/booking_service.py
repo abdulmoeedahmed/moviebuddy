@@ -21,9 +21,16 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import get_settings
-from app.core.exceptions import BusinessRuleError, ConflictError, NotFoundError, PermissionDeniedError
+from app.core.exceptions import (
+    BusinessRuleError,
+    ConflictError,
+    NotFoundError,
+    PaymentDeclinedError,
+    PermissionDeniedError,
+)
 from app.db.errors import constraint_name
 from app.models.booking import Booking, BookingSeat
+from app.domain.demo_wallet import DemoWalletGateway
 from app.domain.schedule import CustomerTimeline, Interval
 from app.models.movie import Movie
 from app.models.show import Show
@@ -34,6 +41,9 @@ from app.services.booking_holds import expire_stale_holds
 
 _REF_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no 0/O or 1/I, easy to read out
 LIVE_SEAT_INDEX = "uq_booking_seats_show_seat_live"
+
+
+_gateway = DemoWalletGateway()
 
 
 def _now() -> datetime:
@@ -62,6 +72,11 @@ def to_booking_out(booking: Booking, show_counts: tuple[int, int]) -> BookingOut
         status=booking.status,
         total_amount=booking.total_amount,
         payment_method=booking.payment_method,
+        transaction_id=(
+            _gateway.transaction_id(booking.payment_method, booking.booking_ref)
+            if booking.status in ("confirmed", "refunded") and booking.payment_method
+            else None
+        ),
         seats=[
             BookedSeat(seat_id=bs.seat_id, label=bs.seat.label, seat_type=bs.seat.seat_type, price=bs.price)
             for bs in booking.seats
@@ -221,7 +236,9 @@ def create_booking(db: Session, user: User, data: BookingCreate) -> Booking:
 
 
 # --------------------------------------------------------- confirm / cancel --
-def confirm_booking(db: Session, ref: str, user: User, payment_method: str) -> Booking:
+def confirm_booking(
+    db: Session, ref: str, user: User, payment_method: str, wallet_number: str | None = None
+) -> Booking:
     booking = get_booking(db, ref, user, lock=True)
     if booking.user_id != user.id:
         raise PermissionDeniedError("Only the customer who made this booking can pay for it.")
@@ -236,7 +253,12 @@ def confirm_booking(db: Session, ref: str, user: User, payment_method: str) -> B
     if booking.show.status != "scheduled" or booking.show.starts_at <= now:
         raise ConflictError("This show can no longer be booked.")
 
-    # Payment would be taken here. Until a gateway is integrated, confirmation always succeeds.
+    # Payment: the demo wallet gateway stands in for Easypaisa / JazzCash until a
+    # merchant account exists. A decline leaves the booking pending (seats still held).
+    if wallet_number is not None:
+        result = _gateway.charge(payment_method, wallet_number, booking.total_amount, booking.booking_ref)
+        if not result.approved:
+            raise PaymentDeclinedError(result.reason)
     booking.status = "confirmed"
     booking.payment_method = payment_method
     booking.confirmed_at = now

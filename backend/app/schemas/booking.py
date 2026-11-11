@@ -37,6 +37,23 @@ class BookingCreate(BaseModel):
 
 class BookingConfirm(BaseModel):
     payment_method: PaymentMethod = Field(examples=["easypaisa"])
+    wallet_number: str | None = Field(
+        default=None,
+        examples=["03001234567"],
+        description="Customer's wallet (mobile) number. Demo gateway: ending 0000 or 1111 is declined.",
+    )
+
+    @field_validator("wallet_number")
+    @classmethod
+    def clean_number(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        digits = "".join(ch for ch in v if ch.isdigit())
+        if digits.startswith("92") and len(digits) == 12:
+            digits = "0" + digits[2:]          # +92 3XX... -> 03XX...
+        if len(digits) != 11 or not digits.startswith("03"):
+            raise ValueError("enter an 11-digit mobile number starting with 03")
+        return digits
 
 
 class BookedSeat(BaseModel):
@@ -62,6 +79,7 @@ class BookingOut(BaseModel):
     status: BookingStatus
     total_amount: Decimal
     payment_method: PaymentMethod | LegacyPaymentMethod | None
+    transaction_id: str | None = Field(default=None, description="Wallet transaction ID once paid")
     seats: list[BookedSeat]
     show: ShowOut
     expires_at: datetime | None = Field(description="Seat hold deadline while pending")

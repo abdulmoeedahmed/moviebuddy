@@ -105,6 +105,40 @@ class TestConfirmAndCancel:
         res = client.post(f"{API}/bookings/{ref}/confirm", json={"payment_method": method}, headers=customer_headers)
         assert res.status_code == 200 and res.json()["payment_method"] == method
 
+    def test_wallet_payment_gives_transaction_id(self, client, world, customer_headers):
+        ref = book(client, world, customer_headers, "B1").json()["booking_ref"]
+        res = client.post(f"{API}/bookings/{ref}/confirm", headers=customer_headers,
+                          json={"payment_method": "jazzcash", "wallet_number": "0300-1234567"})
+        assert res.status_code == 200
+        txn = res.json()["transaction_id"]
+        assert txn.startswith("JC") and len(txn) == 14
+        # the receipt reads the same later
+        assert client.get(f"{API}/bookings/{ref}", headers=customer_headers).json()["transaction_id"] == txn
+
+    @pytest.mark.parametrize("number, message", [
+        ("03001230000", "Insufficient balance"),
+        ("03001231111", "declined on the phone"),
+    ])
+    def test_declined_wallet_keeps_hold(self, client, world, customer_headers, number, message):
+        ref = book(client, world, customer_headers, "B1").json()["booking_ref"]
+        res = client.post(f"{API}/bookings/{ref}/confirm", headers=customer_headers,
+                          json={"payment_method": "easypaisa", "wallet_number": number})
+        assert res.status_code == 402
+        assert res.json()["error"]["code"] == "PAYMENT_DECLINED" and message in res.json()["error"]["message"]
+        b = client.get(f"{API}/bookings/{ref}", headers=customer_headers).json()
+        assert b["status"] == "pending" and b["transaction_id"] is None
+        # retry with another number succeeds
+        ok = client.post(f"{API}/bookings/{ref}/confirm", headers=customer_headers,
+                         json={"payment_method": "easypaisa", "wallet_number": "+92 300 1234567"})
+        assert ok.status_code == 200 and ok.json()["transaction_id"].startswith("EP")
+
+    @pytest.mark.parametrize("number", ["12345", "04001234567", "0300123456789"])
+    def test_bad_wallet_number_422(self, client, world, customer_headers, number):
+        ref = book(client, world, customer_headers, "B1").json()["booking_ref"]
+        res = client.post(f"{API}/bookings/{ref}/confirm", headers=customer_headers,
+                          json={"payment_method": "nayapay", "wallet_number": number})
+        assert res.status_code == 422
+
     def test_expired_hold_cannot_be_confirmed_and_seat_is_freed(self, client, world, customer_headers, db_conn):
         ref = book(client, world, customer_headers, "B1").json()["booking_ref"]
         db_conn.execute("UPDATE bookings SET expires_at = now() - interval '1 minute'")

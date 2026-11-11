@@ -98,7 +98,11 @@
 .pay-option.is-active { border-color: var(--accent); }
 .pay-option input { accent-color: var(--accent); }
 
-.ticket__demo-note { font-size: 0.78rem; color: var(--muted); }
+.ticket__pay-form { display: grid; gap: 12px; }
+.ticket__pay-form .btn { width: 100%; }
+.ticket__demo-note { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+.ticket__paid { margin-top: 4px; font-size: 0.82rem; opacity: 0.85; }
+.ticket__txn { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; letter-spacing: 0.04em; }
 
 .ticket__notice {
   margin: 0 22px 20px;

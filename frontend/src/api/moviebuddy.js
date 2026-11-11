@@ -98,7 +98,12 @@ export const bookingsApi = {
     return { ...page, items: page.items.map(toBooking) };
   },
   get: async (ref) => toBooking(await api(`/bookings/${ref}`)),
-  confirm: async (ref, paymentMethod) =>
-    toBooking(await api(`/bookings/${ref}/confirm`, { method: 'POST', body: { payment_method: paymentMethod } })),
+  confirm: async (ref, paymentMethod, walletNumber) =>
+    toBooking(
+      await api(`/bookings/${ref}/confirm`, {
+        method: 'POST',
+        body: { payment_method: paymentMethod, wallet_number: walletNumber },
+      })
+    ),
   cancel: async (ref) => toBooking(await api(`/bookings/${ref}/cancel`, { method: 'POST' })),
 };
