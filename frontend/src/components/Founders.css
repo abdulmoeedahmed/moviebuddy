@@ -76,7 +76,6 @@
   color: var(--accent);
 }
 .founder__name { font-size: 1.2rem; font-weight: 600; letter-spacing: -0.01em; }
-.founder__bio { max-width: 30ch; font-size: 0.84rem; line-height: 1.6; color: var(--muted); }
 
 /* ------------------------------------------------------------------- story */
 .founders__story {

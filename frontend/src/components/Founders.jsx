@@ -9,7 +9,6 @@ import './Founders.css';
 const AYAN = {
   name: 'Ayan Siddiqui',
   role: 'Co-founder',
-  bio: 'Booking engine, database and the algorithms that sell every seat exactly once.',
   photo: '/founders/ayan.webp',
   width: 760,
   height: 945,
@@ -17,7 +16,6 @@ const AYAN = {
 const MOEED = {
   name: 'Abdul Moeed',
   role: 'Co-founder',
-  bio: 'Interface, live seat maps, wallet payments and the cloud behind the site.',
   photo: '/founders/moeed.webp',
   width: 366,
   height: 408,
@@ -61,7 +59,6 @@ function Founder({ person, side }) {
       <figcaption className="founder__caption">
         <span className="founder__role">{person.role}</span>
         <span className="founder__name">{person.name}</span>
-        <span className="founder__bio">{person.bio}</span>
       </figcaption>
     </Reveal>
   );
