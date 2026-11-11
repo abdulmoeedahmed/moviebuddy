@@ -19,15 +19,24 @@
 /* ------------------------------------------------------------------ people */
 .founder { margin: 0; display: grid; justify-items: center; gap: 18px; }
 
-.founder__portrait {
-  position: relative;
-  display: grid;
-  place-items: end center;
-  height: clamp(300px, 32vw, 430px);
+.founder {
+  --portrait-h: clamp(300px, 32vw, 430px);
+  --photo-h: var(--portrait-h);
 }
 /* Ayan's photo is a closer shot: a little smaller so both heads match
    (same box height, so both captions line up) */
-.founder--left .founder__photo { height: 86%; }
+.founder--left { --photo-h: calc(var(--portrait-h) * 0.86); }
+@media (max-width: 899px) {
+  .founder { --portrait-h: 340px; }
+}
+
+.founder__portrait {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: var(--portrait-h);
+}
 /* faint warm light behind the head, fading to nothing (no edges) */
 .founder__portrait::before {
   content: '';
@@ -44,10 +53,12 @@
 .founder__photo {
   position: relative;
   display: block;
-  height: 100%;
+  flex: none;
+  height: var(--photo-h);
   width: auto;
   max-width: 100%;
   object-fit: contain;
+  object-position: bottom;
   /* melt the cut-off torso into the page */
   -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
