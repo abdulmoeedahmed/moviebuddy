@@ -1,48 +1,62 @@
-/* Meet the founders: quiet portrait columns, then role, name and bio. */
+/* Meet the founders: cut-out portraits at either end, the story in between.
+   No frames: the photos are transparent and sit straight on the page. */
 .founders {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 48px;
+  justify-items: center;
+  gap: 40px;
 }
-@media (min-width: 640px) {
-  .founders { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-}
-@media (min-width: 1024px) {
-  /* a sensible portrait size, sitting under the right-aligned title */
-  .founders { grid-template-columns: repeat(2, minmax(0, 360px)); justify-content: end; gap: 32px; }
+@media (min-width: 900px) {
+  .founders {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 400px) minmax(0, 1fr);
+    align-items: start;
+    gap: 32px;
+  }
+  .founder--left { justify-self: start; }
+  .founder--right { justify-self: end; }
 }
 
-.founder { display: grid; align-content: start; gap: 22px; }
+/* ------------------------------------------------------------------ people */
+.founder { margin: 0; display: grid; justify-items: center; gap: 18px; }
 
-.founder__frame {
+.founder__portrait {
   position: relative;
-  overflow: hidden;
-  aspect-ratio: 3 / 4;
-  /* the portraits are cut out and sit on the page colour, so no box shows */
-  background: var(--bg);
+  display: grid;
+  place-items: end center;
+  height: clamp(300px, 32vw, 430px);
+}
+/* Ayan's photo is a closer shot: a little smaller so both heads match
+   (same box height, so both captions line up) */
+.founder--left .founder__photo { height: 86%; }
+/* faint warm light behind the head, fading to nothing (no edges) */
+.founder__portrait::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  width: 115%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(255, 91, 31, 0.13), transparent);
+  pointer-events: none;
 }
 
 .founder__photo {
+  position: relative;
   display: block;
-  width: 100%;
   height: 100%;
-  object-fit: cover;
-  transition: filter 0.6s var(--ease-out);
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  /* melt the cut-off torso into the page */
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+  filter: brightness(0.96);
+  transition: filter 0.6s var(--ease-out), transform 0.8s var(--ease-out);
 }
-.founder:hover .founder__photo { filter: brightness(1.08); }
+.founder:hover .founder__photo { filter: brightness(1.06); transform: translateY(-4px); }
 
-.founder__monogram {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: clamp(3.5rem, 8vw, 5.5rem);
-  font-weight: 500;
-  letter-spacing: -0.04em;
-  color: var(--faint);
-}
-
-.founder__body { display: grid; gap: 10px; }
+.founder__caption { display: grid; justify-items: center; gap: 6px; text-align: center; }
 .founder__role {
   font-size: 0.7rem;
   font-weight: 600;
@@ -50,19 +64,42 @@
   text-transform: uppercase;
   color: var(--accent);
 }
-.founder__name {
-  font-size: 1.2rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
+.founder__name { font-size: 1.2rem; font-weight: 600; letter-spacing: -0.01em; }
+.founder__bio { max-width: 30ch; font-size: 0.84rem; line-height: 1.6; color: var(--muted); }
+
+/* ------------------------------------------------------------------- story */
+.founders__story {
+  display: grid;
+  gap: 16px;
+  max-width: 400px;
+  text-align: center;
+  justify-items: center;
 }
-.founder__bio {
-  max-width: 38ch;
-  font-size: 0.88rem;
-  line-height: 1.75;
-  color: var(--muted);
+@media (min-width: 900px) {
+  .founders__story { align-self: center; padding-bottom: 60px; }
+}
+.founders__eyebrow {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.founders__lead {
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.founders__text { font-size: 0.9rem; line-height: 1.75; color: var(--muted); }
+
+/* phones: Ayan, story, Moeed in one column */
+@media (max-width: 899px) {
+  .founder--right { order: 3; }
+  .founders__story { order: 2; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .founder__photo { transition: none; }
+  .founder:hover .founder__photo { transform: none; }
 }

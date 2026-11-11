@@ -193,7 +193,7 @@ export default function Home() {
             id="founders-title"
             index={4}
             title="Meet the Founders"
-            subtitle="Two engineering students from Karachi who wanted booking a movie to be as easy as watching one."
+            subtitle="The people behind MovieBuddy"
           />
           <Founders />
         </section>
