@@ -4,7 +4,8 @@ import './Founders.css';
 
 /**
  * The people behind MovieBuddy: tall low-key portraits, then role, name, bio.
- * Photos live in frontend/public/founders/ (750 x 1000, black and white).
+ * Photos live in frontend/public/founders/ (600 x 800): cut out of their
+ * original backgrounds and placed on the page colour, black and white.
  * If a photo is missing, a monogram is shown in its place.
  */
 const FOUNDERS = [
