@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { NAV_LINKS } from './Navbar.jsx';
 import './Footer.css';
@@ -5,6 +6,27 @@ import './Footer.css';
 /** Minimal footer: link columns, a giant wordmark and a slim meta row. */
 export default function Footer() {
   const year = new Date().getFullYear();
+  const markRef = useRef(null);
+
+  // Size the giant wordmark so it spans the full width, edge to edge (minus the
+  // page gutter), whatever the screen size. Re-fit on resize and once the
+  // headline font has loaded (its width differs from the fallback font).
+  useLayoutEffect(() => {
+    const box = markRef.current;
+    const text = box?.firstElementChild;
+    if (!box || !text) return undefined;
+    const fit = () => {
+      const avail = box.clientWidth - parseFloat(getComputedStyle(box).paddingLeft) * 2;
+      text.style.fontSize = '100px';
+      const w = text.getBoundingClientRect().width;
+      if (w > 0 && avail > 0) text.style.fontSize = `${(100 * avail) / w}px`;
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+    const ro = new ResizeObserver(fit);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, []);
 
   return (
     <footer className="footer">
@@ -34,8 +56,10 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="footer__wordmark container" aria-hidden="true">
-        Movie<span>Buddy</span>
+      <div className="footer__wordmark" ref={markRef} aria-hidden="true">
+        <span className="footer__fit">
+          Movie<span>Buddy</span>
+        </span>
       </div>
 
       <div className="footer__meta container">

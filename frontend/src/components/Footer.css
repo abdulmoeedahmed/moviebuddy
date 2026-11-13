@@ -45,20 +45,22 @@
 .footer__list a { transition: color 0.25s; }
 .footer__list a:hover { color: var(--accent); }
 
-/* Giant wordmark, cropped by the page edge */
+/* Giant wordmark spanning the full window width (Footer.jsx fits the size) */
 .footer__wordmark {
   margin-top: 56px;
-  font-size: clamp(3.4rem, 15.5vw, 15rem);
+  padding-inline: var(--gutter);
+  overflow: hidden;
+  font-size: 15.5vw;                /* first paint, before the exact fit */
   font-family: var(--font-display);
   font-weight: 900;
-  line-height: 0.8;
-  letter-spacing: -0.05em;
+  line-height: 0;                   /* height comes from the fitted text below */
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--surface-2);
   user-select: none;
 }
-.footer__wordmark span { color: var(--accent); }
+.footer__fit { display: inline-block; line-height: 0.8; letter-spacing: -0.05em; }
+.footer__fit span { color: var(--accent); }
 
 .footer__meta {
   display: flex;
