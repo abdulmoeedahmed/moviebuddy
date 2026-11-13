@@ -83,8 +83,8 @@
   inset: -12% -40% -12% -60%;
   pointer-events: none;
   background:
-    linear-gradient(90deg, var(--bg) 0%, rgba(12, 12, 13, 0.88) 40%, rgba(12, 12, 13, 0.55) 64%, rgba(12, 12, 13, 0.1) 88%),
-    linear-gradient(0deg, rgba(12, 12, 13, 0.7) 0%, rgba(12, 12, 13, 0) 35%);
+    linear-gradient(90deg, var(--bg) 0%, rgba(42, 42, 40, 0.88) 40%, rgba(42, 42, 40, 0.55) 64%, rgba(42, 42, 40, 0.1) 88%),
+    linear-gradient(0deg, rgba(42, 42, 40, 0.7) 0%, rgba(42, 42, 40, 0) 35%);
 }
 
 .hero__card {
