@@ -50,9 +50,9 @@
   margin-top: 56px;
   font-size: clamp(3.4rem, 15.5vw, 15rem);
   font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: var(--display-weight);
   line-height: 0.8;
-  letter-spacing: -0.05em;
+  letter-spacing: var(--display-tracking);
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--surface-2);
