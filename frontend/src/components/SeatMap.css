@@ -106,8 +106,8 @@ button.seat:hover:not(:disabled) {
   color: var(--on-accent);
 }
 
-.seat--taken { background: #1c1c1c !important; border-color: #2a2a2a; color: transparent; }
-.seat--unavailable { background: transparent !important; border: 1px dashed #5a5a5a; color: transparent; }
+.seat--taken { background: #121212 !important; border-color: #1f1f1f; color: transparent; }
+.seat--unavailable { background: transparent !important; border: 1px dashed #4a4a4a; color: transparent; }
 .seat:disabled { cursor: not-allowed; }
 
 .seat-map__legend {

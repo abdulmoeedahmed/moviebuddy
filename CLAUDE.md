@@ -50,7 +50,7 @@ Render rebuilds the live site on every push to `main` (~3 min).
 
 ## Design
 
-- Minimal, orange on dark grey: `--bg #2e2e2e`, `--surface #383838`, `--accent #ff5b1f`; the body has a warm orange glow, soft vignette and faint film grain (`body::after`) so the background isn't flat, font Inter Tight, weights 500-700 (not thin). Tokens in `frontend/src/index.css`.
+- Minimal, orange on dark grey: `--bg #1f1f1f`, `--surface #292929`, `--accent #ff5b1f`; the body has a warm orange glow, soft vignette and faint film grain (`body::after`) so the background isn't flat, font Inter Tight, weights 500-700 (not thin). Tokens in `frontend/src/index.css`.
 - Editorial sections: big orange index number + big uppercase title (`SectionHeader`), hairlines, subtle reveal-on-scroll (`Reveal`).
 - No emoji in the UI: use `components/Icon.jsx` (line icons, `currentColor`).
 - The owner dislikes "flashy" effects: keep glows faint, motion subtle.
