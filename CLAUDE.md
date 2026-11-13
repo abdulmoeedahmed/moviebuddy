@@ -50,7 +50,7 @@ Render rebuilds the live site on every push to `main` (~3 min).
 
 ## Design
 
-- Minimal, orange on dark grey: `--bg #1f1f1f`, `--surface #292929`, `--accent #ff5b1f`; the body has a warm orange glow, soft vignette and faint film grain (`body::after`) so the background isn't flat. Body font Inter Tight 500-700 (not thin); big headlines (hero, section titles, marquee, footer wordmark) in Matao (`--font-display`; free demo in `frontend/public/fonts`, personal use only, no digits so numbers fall back to Playfair Display). Tokens in `frontend/src/index.css`.
+- Minimal, orange on dark grey: `--bg #1f1f1f`, `--surface #292929`, `--accent #ff5b1f`; the body has a warm orange glow, soft vignette and faint film grain (`body::after`) so the background isn't flat. Body font Inter Tight 500-700 (not thin); big headlines (hero, section titles, marquee, footer wordmark) in Inter Black 900 (`--font-display`). Tokens in `frontend/src/index.css`.
 - Editorial sections: big orange index number + big uppercase title (`SectionHeader`), hairlines, subtle reveal-on-scroll (`Reveal`).
 - No emoji in the UI: use `components/Icon.jsx` (line icons, `currentColor`).
 - The owner dislikes "flashy" effects: keep glows faint, motion subtle.

@@ -32,10 +32,7 @@
   --gutter: 16px;
   --nav-height: 64px;
 
-  /* Big headlines: Matao (free demo, letters only), digits fall back to Playfair Display */
-  --font-display: 'Matao', 'Playfair Display', Georgia, serif;
-  --display-weight: 400;
-  --display-tracking: -0.01em;
+  --font-display: 'Inter', 'Inter Tight', 'Helvetica Neue', Arial, sans-serif;  /* Inter Black (900) for big headlines */
   --font: 'Inter Tight', 'Helvetica Neue', Arial, system-ui, sans-serif;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -43,15 +40,6 @@
   color: var(--text);
   background: var(--bg);
   color-scheme: dark;
-}
-
-/* Matao demo (Identitype): personal / non-commercial use only, see public/fonts/README */
-@font-face {
-  font-family: 'Matao';
-  src: url('/fonts/matao-demo.otf') format('opentype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
 }
 
 *,
