@@ -51,6 +51,7 @@ Render rebuilds the live site on every push to `main` (~3 min).
 ## Design
 
 - Minimal, orange on dark grey: `--bg #1f1f1f`, `--surface #292929`, `--accent #ff5b1f`; the body has a warm orange glow, soft vignette and faint film grain (`body::after`) so the background isn't flat. Text font Manrope 500-700 (not thin); big headlines (hero, section titles, marquee, footer wordmark) in Inter Black 900 (`--font-display`). Tokens in `frontend/src/index.css`.
+- Home hero (`HeroBanner.jsx`), record-shop style from a perfume-site reference: no posters; the selected film is a big record in the centre (colours per film in `PALETTES`, fallback by genre), title on the centre label in Inter Black, previous/next records peek in at the edges, details bottom left in Cormorant Garamond italic (`--font-serif`), lowest ticket price + Book tickets bottom right (from `/shows?movie=`), counter / one-line hook (`HOOKS`) / colour dots along the bottom. Arrow keys and swipe switch films. Add a palette and hook when a new film is added.
 - Editorial sections: big orange index number + big uppercase title (`SectionHeader`), hairlines, subtle reveal-on-scroll (`Reveal`).
 - No emoji in the UI: use `components/Icon.jsx` (line icons, `currentColor`).
 - The owner dislikes "flashy" effects: keep glows faint, motion subtle.

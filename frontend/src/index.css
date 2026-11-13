@@ -33,6 +33,7 @@
   --nav-height: 64px;
 
   --font-display: 'Inter', 'Helvetica Neue', Arial, sans-serif;  /* Inter Black (900) for big headlines */
+  --font-serif: 'Cormorant Garamond', Georgia, serif;   /* italic accents (hero details, hooks) */
   --font: 'Manrope', 'Helvetica Neue', Arial, system-ui, sans-serif;  /* text font */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
