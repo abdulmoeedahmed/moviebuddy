@@ -27,10 +27,11 @@
 .hero__title {
   display: flex;
   flex-direction: column;
-  font-size: clamp(3.1rem, 11vw, 10rem);
-  font-weight: 600;
-  line-height: 0.86;
-  letter-spacing: -0.045em;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 10.5vw, 9.5rem);
+  font-weight: 900;
+  line-height: 0.88;
+  letter-spacing: -0.055em;
   text-transform: uppercase;
 }
 
