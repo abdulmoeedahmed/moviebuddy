@@ -7,7 +7,7 @@ import './Poster.css';
  * one of three layouts (picked from its slug) so the gallery has variety.
  */
 export default function Poster({ movie, className = '' }) {
-  const [orange, grey] = movie.colors ?? ['#ff5b1f', '#333331'];
+  const [orange, grey] = movie.colors ?? ['#ff5b1f', '#4b4b4b'];
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
 

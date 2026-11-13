@@ -8,7 +8,7 @@
   justify-content: flex-end;
   padding: 14px;
   isolation: isolate;
-  background: var(--p-grey, #333331);
+  background: var(--p-grey, #4b4b4b);
   color: #f2f1ee;
 }
 
@@ -96,7 +96,7 @@
   align-items: center;
   background:
     radial-gradient(70% 45% at 50% 42%, rgba(160, 190, 230, 0.16), transparent 70%),
-    linear-gradient(180deg, #3a3a37 0%, #252523 100%);
+    linear-gradient(180deg, #555555 0%, #383838 100%);
 }
 .poster__logo {
   width: 78%;

@@ -9,7 +9,7 @@
 }
 
 .navbar.is-solid {
-  background: rgba(42, 42, 40, 0.82);
+  background: rgba(66, 66, 66, 0.82);
   backdrop-filter: blur(14px);
   border-bottom-color: var(--border);
 }
@@ -147,7 +147,7 @@
      menu and collapse it, so phones get a solid bar instead of a blurred one */
   .navbar.is-solid {
     backdrop-filter: none;
-    background: rgba(42, 42, 40, 0.97);
+    background: rgba(66, 66, 66, 0.97);
   }
   .navbar__toggle { display: flex; }
   .navbar__signin,

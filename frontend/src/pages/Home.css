@@ -5,7 +5,23 @@
   z-index: 10;
   padding: 14px 0;
   margin-top: 8px;
-  background: linear-gradient(to bottom, var(--bg) 70%, transparent);
+}
+/* Frosted strip behind the genre buttons, full window width and fading out at
+   the bottom, so it never shows as a box on the gradient page */
+.home__filters::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: rgba(58, 58, 58, 0.72);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  -webkit-mask-image: linear-gradient(#000 70%, transparent);
+  mask-image: linear-gradient(#000 70%, transparent);
 }
 
 .home__section {

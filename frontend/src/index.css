@@ -1,23 +1,24 @@
 /* =============================================================================
-   MovieBuddy design tokens - orange & concrete grey, minimal.
+   MovieBuddy design tokens - orange & #424242 grey, with a warm glow and film grain.
    Every component reads these variables, so the whole app follows one palette.
    ============================================================================= */
 :root {
-  /* Concrete greys (neutral, slightly warm) */
-  --bg: #2a2a28;
-  --surface: #333331;
-  --surface-2: #3c3c39;
-  --border: #4a4946;
-  --line: #5a5955;            /* hairlines between sections */
-  --text: #f4f3ef;
-  --muted: #b2b0aa;
-  --faint: #807e78;
+  /* Greys built around #424242 */
+  --bg: #424242;
+  --bg-deep: #363636;         /* darker edge of the page */
+  --surface: #4b4b4b;
+  --surface-2: #545454;
+  --border: #5e5e5e;
+  --line: #6e6e6e;            /* hairlines between sections */
+  --text: #f6f5f2;
+  --muted: #d0cfcb;
+  --faint: #9c9b97;
 
   /* Orange accent */
   --accent: #ff5b1f;
   --accent-hover: #ff7a45;
   --accent-soft: rgba(255, 91, 31, 0.14);
-  --on-accent: #1e1e1d;       /* text on orange: dark for contrast */
+  --on-accent: #1f1f1f;       /* text on orange: dark for contrast */
 
   /* Status colours (kept separate from the accent) */
   --gold: #f5c518;
@@ -51,12 +52,33 @@ html {
   scroll-padding-top: calc(var(--nav-height) + 12px);
 }
 
+/* Page background: #424242 with a warm orange glow from the top right, a soft
+   light patch on the left and slightly darker edges, so it has depth. */
 body {
   margin: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1100px 700px at 88% -8%, rgba(255, 91, 31, 0.14), transparent 62%),
+    radial-gradient(900px 640px at -8% 38%, rgba(255, 255, 255, 0.06), transparent 62%),
+    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.28) 100%),
+    linear-gradient(180deg, #474747 0%, var(--bg-deep) 100%);
+  background-attachment: fixed;
+  overflow-x: clip;           /* full-width strips must not cause sideways scrolling */
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Faint film grain over the whole page (cinema feel; never blocks clicks) */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 ::selection {
