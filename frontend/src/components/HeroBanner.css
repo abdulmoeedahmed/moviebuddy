@@ -380,7 +380,7 @@
 @media (max-width: 899px) {
   .hero { min-height: 0; }
   .hero__main {
-    --disc: min(84vw, 420px);
+    --disc: min(64vw, 340px);
     display: grid;
     grid-template-columns: 1fr auto;
     grid-template-areas:
@@ -407,7 +407,13 @@
     top: auto;
     animation-name: stage-in-mobile;
   }
-  .hero__strip { top: calc(16px + 22px + 18px + var(--disc) / 2); }
+  .hero__strip {
+    top: calc(16px + 22px + 18px + var(--disc) / 2);
+    height: calc(var(--disc) * 0.36);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+  .hero__strip-film { --frame: calc(var(--disc) * 0.36 * 1.25); }
   .hero__count { grid-area: count; align-self: center; }
   .hero__dots { grid-area: dots; }
   .hero__brand {
@@ -424,8 +430,8 @@
   }
   /* the neighbours peek in less on a phone, without the side text */
   .edge { top: calc(16px + 22px + 18px + var(--disc) / 2); }
-  .edge--left { left: calc(var(--disc) * -0.93); }
-  .edge--right { right: calc(var(--disc) * -0.93); }
+  .edge--left { left: calc(var(--disc) * -0.9); }
+  .edge--right { right: calc(var(--disc) * -0.9); }
   .edge__text, .edge__tick, .edge__arrow { display: none; }
 }
 @keyframes stage-in-mobile {
