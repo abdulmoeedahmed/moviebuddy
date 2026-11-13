@@ -86,7 +86,7 @@ export default function Home() {
 
   return (
     <>
-      <HeroBanner movies={nowShowing}>
+      <HeroBanner>
         <SearchBar value={query} onChange={setQuery} />
         <TitleSuggestions query={query} />
       </HeroBanner>

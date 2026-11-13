@@ -1,112 +1,31 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from './Icon.jsx';
-import { cinemasApi } from '../api/moviebuddy.js';
 import './HeroBanner.css';
 
 /**
  * Home hero: the first impression of MovieBuddy, not a list of films.
- * A 35mm film reel turns in the centre with a strip of film running behind it.
- * The reel steps through four chapters of what MovieBuddy does (now showing,
- * pick your seat, pay your way, your ticket); each chapter tints the reel and
- * brings its own notes (bottom left), a big figure and a button (bottom right)
- * and an italic line (bottom centre). The other chapters peek in from the edges
- * as dark reels; dots, arrow keys and swipes switch chapters.
- * Figures come from the live data (cinemas, screens, seats, films this week).
- * `children` renders in a slim strip under the stage (the home page puts search there).
+ * A 35mm film reel turns in the centre with a strip of film running behind it
+ * and steps through the four steps of booking (now showing, select your movie,
+ * pick your seat, pay your way); each step tints the reel and has its own
+ * button. The brand line "Entertainment made easy" sits bottom left; the other
+ * steps peek in from the edges as dark reels; dots, arrow keys and swipes
+ * switch steps. `children` renders in a slim strip under the stage (search).
  */
 
 const AUTO_MS = 7000;
 
-function chapters({ cinemas, screens, seats, films, areas }) {
-  const n = (v, fallback) => (v ? v.toLocaleString('en-PK') : fallback);
-  return [
-    {
-      key: 'showing',
-      title: 'Now showing',
-      tint: '#ff5b1f',
-      hook: 'Every film in Karachi, every showtime, in one place.',
-      notes: [
-        ['Cinemas', cinemas ? `${cinemas} cinemas across Karachi` : 'The big cinemas of Karachi'],
-        ['Areas', areas.length ? areas.slice(0, 3).join(', ') : 'Clifton, DHA and more'],
-        ['Screens', `${n(screens, 'Dozens of')} screens, one search`],
-      ],
-      meta: 'This week',
-      figure: films ? `${films} films` : 'All films',
-      cta: { label: 'Browse films', href: '#now-showing' },
-    },
-    {
-      key: 'seat',
-      title: 'Pick your seat',
-      tint: '#e9a23b',
-      hook: 'Not just a ticket. The exact seat you want.',
-      notes: [
-        ['Seat maps', 'Real layouts, screen by screen'],
-        ['Halls', 'Standard to Platinum recliners'],
-        ['Finder', 'The best seats, picked in a tap'],
-      ],
-      meta: 'Seats to choose from',
-      figure: n(seats, 'Thousands'),
-      cta: { label: 'Find a cinema', to: '/cinemas' },
-    },
-    {
-      key: 'pay',
-      title: 'Pay your way',
-      tint: '#1fa38f',
-      hook: 'Pay from your phone. We keep your seats warm.',
-      notes: [
-        ['Wallets', 'Easypaisa, JazzCash'],
-        ['Checked', 'Every payment verified'],
-        ['Held', 'Your seats wait while you pay'],
-      ],
-      meta: 'Seats held for you',
-      figure: '10 min',
-      cta: { label: 'Create account', to: '/login?mode=register' },
-    },
-    {
-      key: 'ticket',
-      title: 'Your ticket',
-      tint: '#5a8fd8',
-      hook: 'Skip the queue. Your ticket is already in your pocket.',
-      notes: [
-        ['Ticket', 'On your phone, no printing'],
-        ['Entry', 'Show it at the cinema door'],
-        ['Bookings', 'Every ticket in one place'],
-      ],
-      meta: 'At the counter',
-      figure: 'No queues',
-      cta: { label: 'My bookings', to: '/bookings' },
-    },
-  ];
-}
+const CHAPTERS = [
+  { key: 'showing', title: 'Now showing', tint: '#ff5b1f', cta: { label: 'Browse films', href: '#now-showing' } },
+  { key: 'select', title: 'Select your movie', tint: '#e9a23b', cta: { label: 'Search films', search: true } },
+  { key: 'seat', title: 'Pick your seat', tint: '#1fa38f', cta: { label: 'Find a cinema', to: '/cinemas' } },
+  { key: 'pay', title: 'Pay your way', tint: '#5a8fd8', cta: { label: 'Create account', to: '/login?mode=register' } },
+];
 
 const pad = (v) => String(v).padStart(2, '0');
 
-export default function HeroBanner({ movies = [], children }) {
-  // Live figures: cinemas, screens and seats from the cinemas list
-  const [stats, setStats] = useState({ cinemas: 0, screens: 0, seats: 0, areas: [] });
-  useEffect(() => {
-    let alive = true;
-    cinemasApi
-      .list()
-      .then((list) => {
-        if (!alive || !Array.isArray(list)) return;
-        const active = list.filter((c) => c.is_active !== false);
-        const halls = active.flatMap((c) => (c.halls ?? []).filter((h) => h.is_active !== false));
-        setStats({
-          cinemas: active.length,
-          screens: halls.length,
-          seats: halls.reduce((sum, h) => sum + (h.capacity ?? 0), 0),
-          areas: [...new Set(active.map((c) => c.area).filter(Boolean))],
-        });
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  const list = chapters({ ...stats, films: movies.length });
+export default function HeroBanner({ children }) {
+  const list = CHAPTERS;
   const n = list.length;
   const [sel, setSel] = useState(0);
   const [turns, setTurns] = useState(0); // the reel winds on a little with every change
@@ -115,14 +34,14 @@ export default function HeroBanner({ movies = [], children }) {
 
   const go = useCallback(
     (i, byUser = true) => {
-      setSel((cur) => {
-        const nextIdx = ((i % n) + n) % n;
-        if (nextIdx !== cur) setTurns((t) => t + (i > cur ? 1 : -1));
-        return nextIdx;
-      });
+      const nextIdx = ((i % n) + n) % n;
+      if (nextIdx !== sel) {
+        setTurns((t) => t + (i > sel ? 1 : -1));
+        setSel(nextIdx);
+      }
       if (byUser) setAuto(false);
     },
-    [n]
+    [n, sel]
   );
 
   // Gentle auto-advance until the visitor takes over (never with reduced motion)
@@ -158,10 +77,21 @@ export default function HeroBanner({ movies = [], children }) {
     if (Math.abs(dx) > 50) go(sel + (dx < 0 ? 1 : -1));
   };
 
+  const searchRef = useRef(null);
+  const focusSearch = () => {
+    const input = searchRef.current?.querySelector('input');
+    input?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    input?.focus({ preventScroll: true });
+  };
+
   const prevIdx = (sel - 1 + n) % n;
   const nextIdx = (sel + 1) % n;
-  const Cta = ch.cta.to ? Link : 'a';
-  const ctaProps = ch.cta.to ? { to: ch.cta.to } : { href: ch.cta.href };
+  const Cta = ch.cta.to ? Link : ch.cta.search ? 'button' : 'a';
+  const ctaProps = ch.cta.to
+    ? { to: ch.cta.to }
+    : ch.cta.search
+      ? { type: 'button', onClick: focusSearch }
+      : { href: ch.cta.href };
 
   return (
     <section
@@ -198,20 +128,11 @@ export default function HeroBanner({ movies = [], children }) {
           </div>
         </div>
 
-        <dl className="hero__notes" key={`notes-${ch.key}`}>
-          <dt className="hero__notes-head">MovieBuddy</dt>
-          <dd />
-          {ch.notes.map(([k, v]) => (
-            <div className="hero__note" key={k}>
-              <dt>{k}</dt>
-              <dd>{v}</dd>
-            </div>
-          ))}
-        </dl>
+        <p className="hero__brand">
+          Entertainment <em>made easy</em>
+        </p>
 
         <div className="hero__buy" key={`buy-${ch.key}`}>
-          <p className="hero__buy-meta">{ch.meta}</p>
-          <p className="hero__figure">{ch.figure}</p>
           <Cta className="hero__cta" {...ctaProps}>
             {ch.cta.label} <span aria-hidden="true">→</span>
           </Cta>
@@ -219,9 +140,6 @@ export default function HeroBanner({ movies = [], children }) {
 
         <p className="hero__count">
           {pad(sel + 1)} / {pad(n)}
-        </p>
-        <p className="hero__hook" key={`hook-${ch.key}`}>
-          {ch.hook}
         </p>
         <div className="hero__dots" role="tablist" aria-label="MovieBuddy in four steps">
           {list.map((c, i) => (
@@ -240,7 +158,11 @@ export default function HeroBanner({ movies = [], children }) {
         </div>
       </div>
 
-      {children && <div className="hero__search container">{children}</div>}
+      {children && (
+        <div className="hero__search container" ref={searchRef}>
+          {children}
+        </div>
+      )}
     </section>
   );
 }
