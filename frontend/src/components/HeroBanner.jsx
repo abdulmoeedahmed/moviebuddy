@@ -1,101 +1,143 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from './Icon.jsx';
-import { showsApi } from '../api/moviebuddy.js';
-import { formatDuration } from '../utils/format.js';
+import { cinemasApi } from '../api/moviebuddy.js';
 import './HeroBanner.css';
 
 /**
- * Home hero, in the style of a record shop: the selected film is a big record
- * in the centre (its colours set the mood, its title sits on the label), the
- * previous and next films peek in from the edges, film details sit bottom
- * left, the lowest ticket price and "Book tickets" bottom right, and a row of
- * colour dots along the bottom picks a film. No posters.
+ * Home hero: the first impression of MovieBuddy, not a list of films.
+ * A 35mm film reel turns in the centre with a strip of film running behind it.
+ * The reel steps through four chapters of what MovieBuddy does (now showing,
+ * pick your seat, pay your way, your ticket); each chapter tints the reel and
+ * brings its own notes (bottom left), a big figure and a button (bottom right)
+ * and an italic line (bottom centre). The other chapters peek in from the edges
+ * as dark reels; dots, arrow keys and swipes switch chapters.
+ * Figures come from the live data (cinemas, screens, seats, films this week).
  * `children` renders in a slim strip under the stage (the home page puts search there).
  */
 
-/** Disc colours per film: [deep, mid, light highlight, label]. */
-const PALETTES = {
-  clayface: ['#3d0a10', '#b3202b', '#e9b9a0', '#2e7d96'],
-  'drummer-boy': ['#3a2410', '#b8742c', '#f1d6a3', '#1f3a5f'],
-  'ghost-school': ['#1d2733', '#5f7f99', '#e4e1d8', '#ff5b1f'],
-  hope: ['#05201f', '#14706a', '#a6e3d4', '#ff5b1f'],
-  'street-fighter': ['#4a1204', '#ff5b1f', '#ffd27a', '#161616'],
-  'the-cat-in-the-hat': ['#5b0d12', '#d8262f', '#f6efe4', '#3a8fd6'],
-};
-/** Fallback by first genre for films without their own palette. */
-const GENRE_PALETTES = {
-  Horror: ['#2a070b', '#8f1b24', '#d9a48f', '#2e7d96'],
-  Thriller: ['#14181f', '#4b5563', '#cfd4dc', '#ff5b1f'],
-  Action: ['#3d1004', '#e2511a', '#ffc97a', '#161616'],
-  Drama: ['#2b1d12', '#9b6a3c', '#ecd8b8', '#1f3a5f'],
-  Comedy: ['#4a3a05', '#e0b422', '#fff1b8', '#d8262f'],
-  Animation: ['#0d2b4d', '#2f7fd1', '#cfe6ff', '#ff5b1f'],
-  Family: ['#0d2b4d', '#2f7fd1', '#cfe6ff', '#ff5b1f'],
-  'Sci-Fi': ['#05201f', '#14706a', '#a6e3d4', '#ff5b1f'],
-  Romance: ['#3d0a1f', '#c2416b', '#f6c9d6', '#1f3a5f'],
-};
-const DEFAULT_PALETTE = ['#1f1f1f', '#ff5b1f', '#ffc2a3', '#161616'];
+const AUTO_MS = 7000;
 
-/** A one-line hook per film (our own words), shown in italics under the record. */
-const HOOKS = {
-  clayface: 'A face that was never his, and a city that will not forget it.',
-  'drummer-boy': 'One boy, one drum, and a war that needed a heartbeat.',
-  'ghost-school': 'An empty classroom, a curious girl, and the rumours that keep it empty.',
-  hope: 'Something has come out of the forest, and the town is not ready.',
-  'street-fighter': 'Old rivals, one tournament, and nobody walks away clean.',
-  'the-cat-in-the-hat': 'A rainy afternoon, two bored kids, and one very tall hat.',
-};
-
-const paletteFor = (m) => PALETTES[m.slug] ?? GENRE_PALETTES[m.genres?.[0]] ?? DEFAULT_PALETTE;
-const hookFor = (m) =>
-  HOOKS[m.slug] ?? m.tagline ?? (m.synopsis ? `${m.synopsis.split(/(?<=[.!?])\s/)[0]}` : 'Now showing in Karachi.');
-const pad = (n) => String(n).padStart(2, '0');
-
-/** Title size on the label: long titles and long words get smaller. */
-function titleScale(title) {
-  const words = title.split(/\s+/);
-  const longest = Math.max(...words.map((w) => w.length));
-  return Math.min(0.2, 1.15 / longest, 2.3 / title.length);
+function chapters({ cinemas, screens, seats, films, areas }) {
+  const n = (v, fallback) => (v ? v.toLocaleString('en-PK') : fallback);
+  return [
+    {
+      key: 'showing',
+      title: 'Now showing',
+      tint: '#ff5b1f',
+      hook: 'Every film in Karachi, every showtime, in one place.',
+      notes: [
+        ['Cinemas', cinemas ? `${cinemas} cinemas across Karachi` : 'The big cinemas of Karachi'],
+        ['Areas', areas.length ? areas.slice(0, 3).join(', ') : 'Clifton, DHA and more'],
+        ['Screens', `${n(screens, 'Dozens of')} screens, one search`],
+      ],
+      meta: 'This week',
+      figure: films ? `${films} films` : 'All films',
+      cta: { label: 'Browse films', href: '#now-showing' },
+    },
+    {
+      key: 'seat',
+      title: 'Pick your seat',
+      tint: '#e9a23b',
+      hook: 'Not just a ticket. The exact seat you want.',
+      notes: [
+        ['Seat maps', 'Real layouts, screen by screen'],
+        ['Halls', 'Standard to Platinum recliners'],
+        ['Finder', 'The best seats, picked in a tap'],
+      ],
+      meta: 'Seats to choose from',
+      figure: n(seats, 'Thousands'),
+      cta: { label: 'Find a cinema', to: '/cinemas' },
+    },
+    {
+      key: 'pay',
+      title: 'Pay your way',
+      tint: '#1fa38f',
+      hook: 'Pay from your phone. We keep your seats warm.',
+      notes: [
+        ['Wallets', 'Easypaisa, JazzCash'],
+        ['Checked', 'Every payment verified'],
+        ['Held', 'Your seats wait while you pay'],
+      ],
+      meta: 'Seats held for you',
+      figure: '10 min',
+      cta: { label: 'Create account', to: '/login?mode=register' },
+    },
+    {
+      key: 'ticket',
+      title: 'Your ticket',
+      tint: '#5a8fd8',
+      hook: 'Skip the queue. Your ticket is already in your pocket.',
+      notes: [
+        ['Ticket', 'On your phone, no printing'],
+        ['Entry', 'Show it at the cinema door'],
+        ['Bookings', 'Every ticket in one place'],
+      ],
+      meta: 'At the counter',
+      figure: 'No queues',
+      cta: { label: 'My bookings', to: '/bookings' },
+    },
+  ];
 }
 
-export default function HeroBanner({ movies, onBook, children }) {
-  // Films with a real poster first (they are the ones people know), release order otherwise
-  const films = [...movies].sort((a, b) => Boolean(b.poster) - Boolean(a.poster)).slice(0, 8);
-  const n = films.length;
-  const [sel, setSel] = useState(0);
-  const film = films[sel] ?? films[0];
+const pad = (v) => String(v).padStart(2, '0');
 
-  const go = useCallback((i) => setSel(((i % n) + n) % n), [n]);
-  const prev = films[(sel - 1 + n) % n];
-  const next = films[(sel + 1) % n];
-
-  // Lowest ticket price, number of shows and cinemas for the selected film (cached)
-  const [info, setInfo] = useState({});
+export default function HeroBanner({ movies = [], children }) {
+  // Live figures: cinemas, screens and seats from the cinemas list
+  const [stats, setStats] = useState({ cinemas: 0, screens: 0, seats: 0, areas: [] });
   useEffect(() => {
-    if (!film || info[film.slug]) return undefined;
     let alive = true;
-    showsApi
-      .list({ movie: film.slug, page_size: 100 })
-      .then((page) => {
-        if (!alive) return;
-        const prices = page.items.map((s) => s.base_price).filter((p) => p != null);
-        setInfo((old) => ({
-          ...old,
-          [film.slug]: {
-            from: prices.length ? Math.min(...prices) : null,
-            shows: page.total ?? page.items.length,
-            cinemas: new Set(page.items.map((s) => s.cinema?.id)).size,
-          },
-        }));
+    cinemasApi
+      .list()
+      .then((list) => {
+        if (!alive || !Array.isArray(list)) return;
+        const active = list.filter((c) => c.is_active !== false);
+        const halls = active.flatMap((c) => (c.halls ?? []).filter((h) => h.is_active !== false));
+        setStats({
+          cinemas: active.length,
+          screens: halls.length,
+          seats: halls.reduce((sum, h) => sum + (h.capacity ?? 0), 0),
+          areas: [...new Set(active.map((c) => c.area).filter(Boolean))],
+        });
       })
       .catch(() => {});
     return () => {
       alive = false;
     };
-  }, [film, info]);
+  }, []);
 
-  // Left / right arrow keys switch films (not while typing in a field)
+  const list = chapters({ ...stats, films: movies.length });
+  const n = list.length;
+  const [sel, setSel] = useState(0);
+  const [turns, setTurns] = useState(0); // the reel winds on a little with every change
+  const [auto, setAuto] = useState(true);
+  const ch = list[sel];
+
+  const go = useCallback(
+    (i, byUser = true) => {
+      setSel((cur) => {
+        const nextIdx = ((i % n) + n) % n;
+        if (nextIdx !== cur) setTurns((t) => t + (i > cur ? 1 : -1));
+        return nextIdx;
+      });
+      if (byUser) setAuto(false);
+    },
+    [n]
+  );
+
+  // Gentle auto-advance until the visitor takes over (never with reduced motion)
+  const reduced = useRef(
+    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  );
+  useEffect(() => {
+    if (!auto || reduced.current) return undefined;
+    const t = setInterval(() => {
+      if (!document.hidden) go(sel + 1, false);
+    }, AUTO_MS);
+    return () => clearInterval(t);
+  }, [auto, go, sel]);
+
+  // Arrow keys (not while typing) and swipes
   useEffect(() => {
     const onKey = (e) => {
       if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
@@ -105,8 +147,6 @@ export default function HeroBanner({ movies, onBook, children }) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [go, sel]);
-
-  // Swipe on touch screens
   const touch = useRef(null);
   const onPointerDown = (e) => {
     if (e.pointerType !== 'mouse') touch.current = e.clientX;
@@ -118,117 +158,82 @@ export default function HeroBanner({ movies, onBook, children }) {
     if (Math.abs(dx) > 50) go(sel + (dx < 0 ? 1 : -1));
   };
 
-  if (!film) return null;
-  const facts = info[film.slug];
-  const [, mid] = paletteFor(film);
+  const prevIdx = (sel - 1 + n) % n;
+  const nextIdx = (sel + 1) % n;
+  const Cta = ch.cta.to ? Link : 'a';
+  const ctaProps = ch.cta.to ? { to: ch.cta.to } : { href: ch.cta.href };
 
   return (
-    <section className="hero" id="top" aria-label="Now showing" style={{ '--mood': mid }}>
+    <section
+      className="hero"
+      id="top"
+      aria-label="MovieBuddy"
+      style={{ '--tint': ch.tint }}
+      onMouseEnter={() => setAuto(false)}
+    >
       <div className="hero__main">
         <p className="hero__eyebrow">
-          <span className="hero__dot" aria-hidden="true" /> Now showing · Karachi
+          <span className="hero__dot" aria-hidden="true" /> Cinema tickets · Karachi
         </p>
 
-        {/* previous / next films peeking in from the edges */}
-        {n > 1 && (
-          <>
-            <EdgeDisc side="left" film={prev} index={(sel - 1 + n) % n} onClick={() => go(sel - 1)} />
-            <EdgeDisc side="right" film={next} index={(sel + 1) % n} onClick={() => go(sel + 1)} />
-          </>
-        )}
-
-        {/* the records: all stacked, the selected one shown */}
-        <div className="hero__stage" onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
-          {films.map((m, i) => {
-            const [deep, mood, light, label] = paletteFor(m);
-            return (
-              <div
-                key={m.slug}
-                className={`disc ${i === sel ? 'is-active' : ''}`}
-                aria-hidden={i !== sel}
-                style={{ '--deep': deep, '--mid': mood, '--light': light, '--label': label }}
-              >
-                <div className="disc__vinyl" />
-              </div>
-            );
-          })}
-          <Link
-            to={`/movies/${film.slug}`}
-            className="disc__label"
-            style={{ '--label': paletteFor(film)[3], '--t': titleScale(film.title) }}
-            aria-label={`${film.title}: details and showtimes`}
-          >
-            <span className="disc__label-in" key={film.slug}>
-              <span className="disc__no">Nº {sel + 1}</span>
-              <span className="disc__title">{film.title}</span>
-              <span className="disc__hole" aria-hidden="true" />
-            </span>
-          </Link>
+        {/* film running behind the reel */}
+        <div className="hero__strip" aria-hidden="true">
+          <span className="hero__strip-film" />
         </div>
 
-        {/* film details, like the "notes" of a perfume */}
-        <dl className="hero__notes" key={`notes-${film.slug}`}>
-          <dt className="hero__notes-head">Details</dt>
+        <EdgeReel side="left" index={prevIdx} title={list[prevIdx].title} onClick={() => go(sel - 1)} />
+        <EdgeReel side="right" index={nextIdx} title={list[nextIdx].title} onClick={() => go(sel + 1)} />
+
+        <div className="hero__stage" onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
+          <div className="reel" style={{ '--turns': turns }}>
+            <span className="reel__film" />
+            <Reel className="reel__flange" />
+          </div>
+          <div className="reel__label">
+            <span className="reel__label-in" key={ch.key}>
+              <span className="reel__no">Nº {pad(sel + 1)}</span>
+              <span className="reel__title">{ch.title}</span>
+              <span className="reel__hole" aria-hidden="true" />
+            </span>
+          </div>
+        </div>
+
+        <dl className="hero__notes" key={`notes-${ch.key}`}>
+          <dt className="hero__notes-head">MovieBuddy</dt>
           <dd />
-          <dt>Genre</dt>
-          <dd>{film.genres.join(', ') || 'Feature film'}</dd>
-          {film.director && (
-            <>
-              <dt>Director</dt>
-              <dd>{film.director}</dd>
-            </>
-          )}
-          {film.cast.length > 0 && (
-            <>
-              <dt>Starring</dt>
-              <dd>{film.cast.slice(0, 2).join(', ')}</dd>
-            </>
-          )}
+          {ch.notes.map(([k, v]) => (
+            <div className="hero__note" key={k}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
         </dl>
 
-        {/* price and booking, like "€140 / Add to bag" */}
-        <div className="hero__buy" key={`buy-${film.slug}`}>
-          <p className="hero__buy-meta">
-            {film.language} · {formatDuration(film.duration)}
-            {film.certificate ? ` · ${film.certificate}` : ''}
-          </p>
-          <p className="hero__price">
-            {facts?.from != null ? (
-              <>
-                <span>From</span> Rs {Math.round(facts.from).toLocaleString('en-PK')}
-              </>
-            ) : (
-              <span className="hero__price-wait">&nbsp;</span>
-            )}
-          </p>
-          {facts && facts.shows > 0 && (
-            <p className="hero__buy-meta">
-              {facts.shows} shows · {facts.cinemas} {facts.cinemas === 1 ? 'cinema' : 'cinemas'}
-            </p>
-          )}
-          <button type="button" className="hero__book" onClick={() => onBook?.(film)}>
-            Book tickets <span aria-hidden="true">→</span>
-          </button>
+        <div className="hero__buy" key={`buy-${ch.key}`}>
+          <p className="hero__buy-meta">{ch.meta}</p>
+          <p className="hero__figure">{ch.figure}</p>
+          <Cta className="hero__cta" {...ctaProps}>
+            {ch.cta.label} <span aria-hidden="true">→</span>
+          </Cta>
         </div>
 
-        {/* bottom row: counter, the film's hook, colour dots */}
         <p className="hero__count">
           {pad(sel + 1)} / {pad(n)}
         </p>
-        <p className="hero__hook" key={`hook-${film.slug}`}>
-          {hookFor(film)}
+        <p className="hero__hook" key={`hook-${ch.key}`}>
+          {ch.hook}
         </p>
-        <div className="hero__dots" role="tablist" aria-label="Choose a film">
-          {films.map((m, i) => (
+        <div className="hero__dots" role="tablist" aria-label="MovieBuddy in four steps">
+          {list.map((c, i) => (
             <button
-              key={m.slug}
+              key={c.key}
               type="button"
               role="tab"
               aria-selected={i === sel}
-              aria-label={m.title}
-              title={m.title}
+              aria-label={c.title}
+              title={c.title}
               className={`hero__dot-btn ${i === sel ? 'is-active' : ''}`}
-              style={{ '--c': paletteFor(m)[1] }}
+              style={{ '--c': c.tint }}
               onClick={() => go(i)}
             />
           ))}
@@ -240,18 +245,60 @@ export default function HeroBanner({ movies, onBook, children }) {
   );
 }
 
-/** A dark record half off the page edge with its title written up the side. */
-function EdgeDisc({ side, film, index, onClick }) {
+/** Metal reel flange: a disc with six cut-outs, rings and bolts. Colour from --tint. */
+function Reel({ className = '' }) {
+  const id = useId().replace(/:/g, '');
+  const holes = Array.from({ length: 6 }, (_, k) => {
+    const a = (k * Math.PI) / 3 - Math.PI / 2;
+    return { x: Math.cos(a) * 128, y: Math.sin(a) * 128 };
+  });
+  return (
+    <svg className={className} viewBox="-200 -200 400 400" aria-hidden="true">
+      <defs>
+        <linearGradient id={`m${id}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" style={{ stopColor: 'color-mix(in srgb, var(--tint) 45%, #fff)' }} />
+          <stop offset="38%" style={{ stopColor: 'var(--tint)' }} />
+          <stop offset="62%" style={{ stopColor: 'color-mix(in srgb, var(--tint) 70%, #000)' }} />
+          <stop offset="100%" style={{ stopColor: 'color-mix(in srgb, var(--tint) 35%, #000)' }} />
+        </linearGradient>
+        <mask id={`h${id}`}>
+          <rect x="-200" y="-200" width="400" height="400" fill="#fff" />
+          {holes.map((h, k) => (
+            <circle key={k} cx={h.x} cy={h.y} r="47" fill="#000" />
+          ))}
+        </mask>
+      </defs>
+      <circle r="197" fill={`url(#m${id})`} mask={`url(#h${id})`} />
+      {/* rims around the cut-outs and the edge */}
+      {holes.map((h, k) => (
+        <circle key={k} cx={h.x} cy={h.y} r="47" fill="none" stroke="rgba(255,255,255,.16)" strokeWidth="1.2" />
+      ))}
+      <circle r="194" fill="none" stroke="rgba(255,255,255,.22)" strokeWidth="1.2" />
+      <circle r="186" fill="none" stroke="rgba(0,0,0,.25)" strokeWidth="2" />
+      {/* bolts between the cut-outs */}
+      {holes.map((h, k) => {
+        const a = (k * Math.PI) / 3 - Math.PI / 2 + Math.PI / 6;
+        return <circle key={k} cx={Math.cos(a) * 168} cy={Math.sin(a) * 168} r="3.2" fill="rgba(0,0,0,.35)" />;
+      })}
+    </svg>
+  );
+}
+
+/** A dark reel half off the page edge with the chapter written up the side. */
+function EdgeReel({ side, index, title, onClick }) {
   return (
     <button
       type="button"
       className={`edge edge--${side}`}
       onClick={onClick}
-      aria-label={`${side === 'left' ? 'Previous' : 'Next'} film: ${film.title}`}
+      aria-label={`${side === 'left' ? 'Previous' : 'Next'}: ${title}`}
     >
-      <span className="edge__disc" />
-      <span className="edge__text" key={film.slug}>
-        {pad(index + 1)} — {film.title}
+      <span className="edge__reel">
+        <span className="reel__film" />
+        <Reel className="reel__flange" />
+      </span>
+      <span className="edge__text" key={title}>
+        {pad(index + 1)} — {title}
       </span>
       <span className="edge__tick" aria-hidden="true" />
       <Icon name={side === 'left' ? 'chevron-left' : 'chevron-right'} className="edge__arrow" />

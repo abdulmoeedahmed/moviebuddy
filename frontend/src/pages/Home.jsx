@@ -48,7 +48,6 @@ export default function Home() {
         .sort((a, b) => a.releaseDate.localeCompare(b.releaseDate)),
     [movies]
   );
-  const featured = nowShowing[0];
 
   const debouncedQuery = useDebounce(query.trim(), 300);
   const isSearching = query.trim().length > 0;
@@ -87,16 +86,10 @@ export default function Home() {
 
   return (
     <>
-      {featured ? (
-        <HeroBanner movies={nowShowing} onBook={handleBook}>
-          <SearchBar value={query} onChange={setQuery} />
-          <TitleSuggestions query={query} />
-        </HeroBanner>
-      ) : (
-        <div className="container page-top">
-          <SearchBar value={query} onChange={setQuery} />
-        </div>
-      )}
+      <HeroBanner movies={nowShowing}>
+        <SearchBar value={query} onChange={setQuery} />
+        <TitleSuggestions query={query} />
+      </HeroBanner>
 
       <Marquee items={nowShowing.map((m) => m.title)} />
 
