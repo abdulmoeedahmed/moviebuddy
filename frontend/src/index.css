@@ -1,15 +1,15 @@
 /* =============================================================================
-   MovieBuddy design tokens - orange & #424242 grey, with a warm glow and film grain.
+   MovieBuddy design tokens - orange & dark grey, with a warm glow and film grain.
    Every component reads these variables, so the whole app follows one palette.
    ============================================================================= */
 :root {
-  /* Greys built around #424242 */
-  --bg: #424242;
-  --bg-deep: #363636;         /* darker edge of the page */
-  --surface: #4b4b4b;
-  --surface-2: #545454;
-  --border: #5e5e5e;
-  --line: #6e6e6e;            /* hairlines between sections */
+  /* Dark greys (a deeper take on #424242) */
+  --bg: #2e2e2e;
+  --bg-deep: #202020;         /* darker edge of the page */
+  --surface: #383838;
+  --surface-2: #414141;
+  --border: #4b4b4b;
+  --line: #5a5a5a;            /* hairlines between sections */
   --text: #f6f5f2;
   --muted: #d0cfcb;
   --faint: #9c9b97;
@@ -61,7 +61,7 @@ body {
     radial-gradient(1100px 700px at 88% -8%, rgba(255, 91, 31, 0.14), transparent 62%),
     radial-gradient(900px 640px at -8% 38%, rgba(255, 255, 255, 0.06), transparent 62%),
     radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.28) 100%),
-    linear-gradient(180deg, #474747 0%, var(--bg-deep) 100%);
+    linear-gradient(180deg, #333333 0%, var(--bg-deep) 100%);
   background-attachment: fixed;
   overflow-x: clip;           /* full-width strips must not cause sideways scrolling */
   line-height: 1.5;
