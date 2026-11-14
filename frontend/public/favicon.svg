@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- MovieBuddy tab icon: a film reel with its tape running off (same as the navbar logo) -->
+  <defs>
+    <mask id="cut">
+      <rect width="32" height="32" fill="#fff"/>
+      <!-- five holes in the reel and the spindle -->
+      <circle cx="12.5" cy="5.6" r="2.9" fill="#000"/>
+      <circle cx="19.3" cy="10.5" r="2.9" fill="#000"/>
+      <circle cx="16.7" cy="18.5" r="2.9" fill="#000"/>
+      <circle cx="8.3" cy="18.5" r="2.9" fill="#000"/>
+      <circle cx="5.7" cy="10.5" r="2.9" fill="#000"/>
+      <circle cx="12.5" cy="12.6" r="1.3" fill="#000"/>
+      <!-- sprocket holes in the tape -->
+      <rect x="16" y="25.6" width="2.1" height="2.1" rx=".4" fill="#000"/>
+      <rect x="20.5" y="25.6" width="2.1" height="2.1" rx=".4" fill="#000"/>
+      <rect x="25" y="25.6" width="2.1" height="2.1" rx=".4" fill="#000"/>
+    </mask>
+  </defs>
+  <g fill="#ff5b1f" mask="url(#cut)">
+    <circle cx="12.5" cy="12.6" r="11.8"/>
+    <rect x="12.5" y="23.4" width="18.5" height="6.6" rx=".8"/>
+  </g>
+</svg>
