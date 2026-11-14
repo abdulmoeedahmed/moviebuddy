@@ -1,7 +1,7 @@
 # MovieBuddy
 
 Cinema browsing and ticket booking for Karachi: showtimes, a live seat map, seat holds,
-payment (simulated), e-tickets and an admin dashboard.
+mobile-wallet payments (Easypaisa / JazzCash, checked by an admin), e-tickets and an admin dashboard.
 
 **Live:**
 
