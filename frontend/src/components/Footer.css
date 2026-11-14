@@ -20,7 +20,7 @@
 }
 
 @media (min-width: 800px) {
-  .footer__inner { grid-template-columns: 2fr 1fr 1fr; }
+  .footer__inner { grid-template-columns: 2fr 1fr 1fr 1fr; }
   .footer__blurb { grid-column: auto; }
 }
 
@@ -90,3 +90,10 @@
 @media (max-width: 520px) {
   .footer__meta span:nth-child(2) { display: none; }
 }
+
+/* who runs MovieBuddy + independence notice, under the blurb */
+.footer__blurb { display: grid; gap: 12px; align-content: start; max-width: 46ch; }
+.footer__business { font-style: normal; font-size: 0.82rem; line-height: 1.6; color: var(--muted); }
+.footer__business a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.footer__business a:hover { color: var(--accent); }
+.footer__disclaimer { font-size: 0.76rem; line-height: 1.55; color: var(--faint); max-width: 420px; }

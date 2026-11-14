@@ -1,0 +1,19 @@
+.consent {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 6px 12px;
+}
+.consent__box {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.consent__box:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.consent__label { font-size: 0.88rem; line-height: 1.55; color: var(--muted); cursor: pointer; }
+.consent__label a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.consent__label a:hover { color: var(--accent); }
+.consent__error { grid-column: 2; font-size: 0.82rem; color: #ffb4a8; }
+.consent.has-error .consent__box { outline: 2px solid #ff8a75; outline-offset: 2px; }

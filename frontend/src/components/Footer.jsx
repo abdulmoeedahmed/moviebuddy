@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { NAV_LINKS } from './Navbar.jsx';
+import { BUSINESS, CINEMA_BRANDS } from '../legal/business.js';
 import './Footer.css';
 
 /** Minimal footer: link columns, a giant wordmark and a slim meta row. */
@@ -31,12 +32,20 @@ export default function Footer() {
   return (
     <footer className="footer">
       <div className="footer__inner container">
-        <p className="footer__blurb">
-          Showtimes, seat maps and tickets for Karachi’s cinemas, in one place.
-        </p>
+        <div className="footer__blurb">
+          <p>Showtimes, seat maps and tickets for Karachi’s cinemas, in one place.</p>
+          <address className="footer__business">
+            {BUSINESS.name} is run by {BUSINESS.owners}, {BUSINESS.about}.<br />
+            {BUSINESS.city} · <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a>
+          </address>
+          <p className="footer__disclaimer">
+            Independent site, not affiliated with {CINEMA_BRANDS}. Film titles and artwork belong to
+            their owners.
+          </p>
+        </div>
 
         <nav aria-label="Footer" className="footer__col">
-          <h3 className="footer__heading">Explore</h3>
+          <h2 className="footer__heading">Explore</h2>
           <ul className="footer__list">
             {NAV_LINKS.map((link) => (
               <li key={link.to}>
@@ -46,8 +55,18 @@ export default function Footer() {
           </ul>
         </nav>
 
+        <nav aria-label="Legal" className="footer__col">
+          <h2 className="footer__heading">Legal</h2>
+          <ul className="footer__list">
+            <li><Link to="/privacy">Privacy policy</Link></li>
+            <li><Link to="/terms">Terms &amp; conditions</Link></li>
+            <li><Link to="/cookies">Cookie policy</Link></li>
+            <li><Link to="/refunds">Refund policy</Link></li>
+          </ul>
+        </nav>
+
         <div className="footer__col">
-          <h3 className="footer__heading">Account</h3>
+          <h2 className="footer__heading">Account</h2>
           <ul className="footer__list">
             <li><Link to="/bookings">My bookings</Link></li>
             <li><Link to="/login">Sign in</Link></li>

@@ -167,16 +167,16 @@ export default function Home() {
           <SectionHeader id="features-title" index={3} title="Why MovieBuddy" />
           <div className="home__features">
             <FeatureCard number={1} title="Pick your seats">
-              See the live seat map and choose exactly where you want to sit.
+              See which seats are free on a map of the screen and choose where you want to sit.
             </FeatureCard>
-            <FeatureCard number={2} title="Book in seconds">
-              From movie to e-ticket in a few taps. No queues at the counter.
+            <FeatureCard number={2} title="Book in a few taps">
+              Choose a film, a show and your seats, and your booking is held while you pay.
             </FeatureCard>
-            <FeatureCard number={3} title="Secure payments">
-              Easypaisa, JazzCash, NayaPay or SadaPay, with instant confirmation.
+            <FeatureCard number={3} title="Checked payments">
+              Pay from your mobile wallet. Our team checks every payment before confirming your booking.
             </FeatureCard>
-            <FeatureCard number={4} title="Mobile tickets">
-              Your tickets live on your phone. Just scan at the cinema entrance.
+            <FeatureCard number={4} title="Bookings on your phone">
+              All your bookings and their status in one place, on any device.
             </FeatureCard>
           </div>
         </section>

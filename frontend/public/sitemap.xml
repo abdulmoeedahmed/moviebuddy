@@ -6,4 +6,8 @@
   <url><loc>https://moviebuddypk.vercel.app/cinemas/2</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://moviebuddypk.vercel.app/cinemas/3</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://moviebuddypk.vercel.app/cinemas/4</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://moviebuddypk.vercel.app/privacy</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://moviebuddypk.vercel.app/terms</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://moviebuddypk.vercel.app/cookies</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://moviebuddypk.vercel.app/refunds</loc><changefreq>monthly</changefreq></url>
 </urlset>

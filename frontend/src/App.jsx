@@ -13,6 +13,7 @@ import BookingDetails from './pages/BookingDetails.jsx';
 import MyBookings from './pages/MyBookings.jsx';
 import Login from './pages/Login.jsx';
 import NotFound from './pages/NotFound.jsx';
+import { CookiePolicy, PrivacyPolicy, RefundPolicy, TermsAndConditions } from './pages/Legal.jsx';
 import RequireAdmin from './components/RequireAdmin.jsx';
 import AdminLayout from './pages/admin/AdminLayout.jsx';
 import AdminOverview from './pages/admin/AdminOverview.jsx';
@@ -41,8 +42,9 @@ export default function App() {
       <AuthProvider>
         <ScrollManager />
         <div className="app">
+          <a className="skip-link" href="#main">Skip to content</a>
           <Navbar />
-          <main id="main">
+          <main id="main" tabIndex="-1">
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/movies/:slug" element={<MovieDetails />} />
@@ -52,6 +54,10 @@ export default function App() {
               <Route path="/bookings" element={<RequireAuth><MyBookings /></RequireAuth>} />
               <Route path="/bookings/:ref" element={<RequireAuth><BookingDetails /></RequireAuth>} />
               <Route path="/login" element={<Login />} />
+              <Route path="/privacy" element={<PrivacyPolicy />} />
+              <Route path="/terms" element={<TermsAndConditions />} />
+              <Route path="/cookies" element={<CookiePolicy />} />
+              <Route path="/refunds" element={<RefundPolicy />} />
               <Route path="/admin" element={<RequireAdmin><AdminLayout /></RequireAdmin>}>
                 <Route index element={<AdminOverview />} />
                 <Route path="movies" element={<AdminMovies />} />
