@@ -29,3 +29,5 @@
 .state__icon { width: 2.2rem; height: 2.2rem; color: var(--accent); }
 .state__title { font-size: 1.1rem; color: var(--text); }
 .state p { max-width: 48ch; }
+
+.state__hint { max-width: 34ch; font-size: 0.85rem; color: var(--muted); text-align: center; }

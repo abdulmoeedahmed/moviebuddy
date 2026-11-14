@@ -1,13 +1,24 @@
+import { useSyncExternalStore } from 'react';
 import Button from './Button.jsx';
+import { serverWaking } from '../api/client.js';
 import './LoadingState.css';
 import Icon from './Icon.jsx';
 
-/** Centered spinner with a label, used while API data loads. */
+/** Centered spinner with a label, used while API data loads. While the server is
+ *  waking up from sleep (free hosting), it explains the wait instead. */
 export default function LoadingState({ label = 'Loading…' }) {
+  const waking = useSyncExternalStore(serverWaking.subscribe, serverWaking.get);
   return (
     <div className="state" role="status" aria-live="polite">
       <span className="state__spinner" aria-hidden="true" />
-      <p>{label}</p>
+      {waking ? (
+        <>
+          <p>Waking up the server…</p>
+          <p className="state__hint">This can take up to a minute on the first visit. Thanks for waiting.</p>
+        </>
+      ) : (
+        <p>{label}</p>
+      )}
     </div>
   );
 }

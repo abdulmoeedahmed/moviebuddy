@@ -2,11 +2,44 @@
 // - Adds the JSON headers and the bearer token
 // - Turns the backend's error format {error:{code,message,details}} into ApiError
 // - Reports 401s on authenticated requests so the app can sign the user out
+// - Waits for a sleeping server: Render's free plan sleeps after 15 minutes and
+//   takes up to a minute to wake. Until then the Vercel proxy answers 502/503/504
+//   (or the connection fails), so read requests (GET) are retried for up to
+//   ~90 seconds instead of failing, and the "waking up" state is shared so the
+//   loading spinner can explain the wait.
 
 const BASE_URL = `${import.meta.env.VITE_API_URL ?? ''}/api/v1`;
 
 let authToken = null;
 let onUnauthorized = null;
+
+// ------------------------------------------------ server waking-up state --
+const WAKE_STATUSES = new Set([502, 503, 504]);
+const WAKE_DELAYS_MS = [1500, 3000, 5000, 5000, 7000, 7000, 8000, 8000, 10000, 10000, 10000, 10000];
+let waking = false;
+const wakeListeners = new Set();
+function setWaking(value) {
+  if (waking === value) return;
+  waking = value;
+  wakeListeners.forEach((fn) => fn());
+}
+/** For useSyncExternalStore: is the API currently waking up? */
+export const serverWaking = {
+  subscribe(fn) {
+    wakeListeners.add(fn);
+    return () => wakeListeners.delete(fn);
+  },
+  get: () => waking,
+};
+
+const sleep = (ms, signal) =>
+  new Promise((resolve, reject) => {
+    const t = setTimeout(resolve, ms);
+    signal?.addEventListener('abort', () => {
+      clearTimeout(t);
+      reject(new DOMException('Aborted', 'AbortError'));
+    }, { once: true });
+  });
 
 export function setAuthToken(token) {
   authToken = token;
@@ -44,18 +77,37 @@ export async function api(path, { method = 'GET', body, query, signal } = {}) {
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (authToken) headers.Authorization = `Bearer ${authToken}`;
 
+  // Only read requests are retried: repeating a booking or payment could do it twice.
+  const retries = method === 'GET' ? WAKE_DELAYS_MS : [];
   let response;
-  try {
-    response = await fetch(url, {
-      method,
-      headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal,
-    });
-  } catch (err) {
-    if (err.name === 'AbortError') throw err;
-    throw new ApiError(0, 'NETWORK_ERROR', 'Cannot reach the MovieBuddy server. Please check that the backend is running.');
+  for (let attempt = 0; ; attempt += 1) {
+    let failed = false;
+    try {
+      response = await fetch(url, {
+        method,
+        headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal,
+      });
+      failed = WAKE_STATUSES.has(response.status);
+    } catch (err) {
+      if (err.name === 'AbortError') throw err;
+      failed = true;
+      response = null;
+    }
+    if (!failed) break;
+    if (attempt >= retries.length) {
+      setWaking(false);
+      throw new ApiError(
+        response?.status ?? 0,
+        'SERVER_WAKING',
+        'The MovieBuddy server is taking longer than usual to start. Please try again in a moment.'
+      );
+    }
+    setWaking(true);
+    await sleep(retries[attempt], signal);
   }
+  setWaking(false);
 
   if (response.status === 204) return null;
   const data = await response.json().catch(() => null);
