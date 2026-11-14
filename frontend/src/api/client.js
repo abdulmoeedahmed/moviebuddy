@@ -4,9 +4,9 @@
 // - Reports 401s on authenticated requests so the app can sign the user out
 // - Waits for a sleeping server: Render's free plan sleeps after 15 minutes and
 //   takes up to a minute to wake. Until then the Vercel proxy answers 502/503/504
-//   (or the connection fails), so read requests (GET) are retried for up to
-//   ~90 seconds instead of failing, and the "waking up" state is shared so the
-//   loading spinner can explain the wait.
+//   (or the connection fails), so read requests (GET) keep retrying until the
+//   server answers (the owner never wants a "Request failed (502)" error), and the
+//   "waking up" state is shared so the loading spinner can explain the wait.
 
 const BASE_URL = `${import.meta.env.VITE_API_URL ?? ''}/api/v1`;
 
@@ -15,7 +15,8 @@ let onUnauthorized = null;
 
 // ------------------------------------------------ server waking-up state --
 const WAKE_STATUSES = new Set([502, 503, 504]);
-const WAKE_DELAYS_MS = [1500, 3000, 5000, 5000, 7000, 7000, 8000, 8000, 10000, 10000, 10000, 10000];
+// waits between retries; after the last one it keeps retrying every 10 s
+const WAKE_DELAYS_MS = [1500, 3000, 5000, 5000, 7000, 7000, 8000, 8000, 10000];
 let waking = false;
 const wakeListeners = new Set();
 function setWaking(value) {
@@ -78,7 +79,7 @@ export async function api(path, { method = 'GET', body, query, signal } = {}) {
   if (authToken) headers.Authorization = `Bearer ${authToken}`;
 
   // Only read requests are retried: repeating a booking or payment could do it twice.
-  const retries = method === 'GET' ? WAKE_DELAYS_MS : [];
+  const canRetry = method === 'GET';
   let response;
   for (let attempt = 0; ; attempt += 1) {
     let failed = false;
@@ -96,16 +97,15 @@ export async function api(path, { method = 'GET', body, query, signal } = {}) {
       response = null;
     }
     if (!failed) break;
-    if (attempt >= retries.length) {
-      setWaking(false);
+    if (!canRetry) {
       throw new ApiError(
         response?.status ?? 0,
         'SERVER_WAKING',
-        'The MovieBuddy server is taking longer than usual to start. Please try again in a moment.'
+        'The MovieBuddy server is just starting up. Please wait a few seconds and try again.'
       );
     }
     setWaking(true);
-    await sleep(retries[attempt], signal);
+    await sleep(WAKE_DELAYS_MS[Math.min(attempt, WAKE_DELAYS_MS.length - 1)], signal);
   }
   setWaking(false);
 
