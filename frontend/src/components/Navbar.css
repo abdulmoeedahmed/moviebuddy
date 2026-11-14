@@ -32,18 +32,25 @@
   text-transform: uppercase;
 }
 
-/* Small orange film reel that turns slowly (a "now showing" reel) */
+/* Small orange film reel with its tape: the reel turns slowly, the tape stays */
 .navbar__reel {
-  width: 18px;
-  height: 18px;
+  width: 30px;
+  height: 20px;
   flex: none;
   color: var(--accent);
+  overflow: visible;
+}
+.navbar__tape { fill: currentColor; opacity: 0.9; }
+.navbar__sprocket { fill: var(--bg); }
+.navbar__reel-spin {
+  transform-box: fill-box;
+  transform-origin: center;
   animation: nav-reel 6s linear infinite;
 }
-.navbar__logo:hover .navbar__reel { animation-duration: 2.5s; }
+.navbar__logo:hover .navbar__reel-spin { animation-duration: 2.5s; }
 @keyframes nav-reel { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .navbar__reel { animation: none; }
+  .navbar__reel-spin { animation: none; }
 }
 
 .navbar__links {
