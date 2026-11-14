@@ -34,11 +34,13 @@
   white-space: nowrap;
 }
 
+/* separator between titles: a small orange diamond */
 .marquee__sep {
   flex: none;
-  width: 0.62em;
-  height: 0.62em;
-  color: var(--accent);
+  width: 0.26em;
+  height: 0.26em;
+  background: var(--accent);
+  transform: rotate(45deg);
 }
 
 @keyframes marquee {
