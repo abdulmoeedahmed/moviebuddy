@@ -32,18 +32,18 @@
   text-transform: uppercase;
 }
 
-/* Small orange dot that pulses gently, like a "recording / now showing" light */
-.navbar__logo-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 0 rgba(255, 91, 31, 0.6);
-  animation: nav-pulse 2.4s ease-out infinite;
+/* Small orange film reel that turns slowly (a "now showing" reel) */
+.navbar__reel {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--accent);
+  animation: nav-reel 6s linear infinite;
 }
-@keyframes nav-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(255, 91, 31, 0.55); }
-  70%, 100% { box-shadow: 0 0 0 10px rgba(255, 91, 31, 0); }
+.navbar__logo:hover .navbar__reel { animation-duration: 2.5s; }
+@keyframes nav-reel { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .navbar__reel { animation: none; }
 }
 
 .navbar__links {

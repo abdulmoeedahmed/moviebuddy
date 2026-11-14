@@ -53,7 +53,25 @@ export default function Navbar() {
     <header className={`navbar ${scrolled || menuOpen ? 'is-solid' : ''}`}>
       <nav className="navbar__inner container" aria-label="Main">
         <Link to="/" className="navbar__logo" aria-label="MovieBuddy home">
-          <span className="navbar__logo-dot" aria-hidden="true" />
+          {/* small 35mm film reel, turning slowly (same reel as the home hero) */}
+          <svg className="navbar__reel" viewBox="-20 -20 40 40" aria-hidden="true">
+            <defs>
+              <mask id="navbar-reel-holes">
+                <rect x="-20" y="-20" width="40" height="40" fill="#fff" />
+                {[0, 1, 2, 3, 4, 5].map((k) => (
+                  <circle
+                    key={k}
+                    cx={(Math.cos((k * Math.PI) / 3 - Math.PI / 2) * 11.5).toFixed(2)}
+                    cy={(Math.sin((k * Math.PI) / 3 - Math.PI / 2) * 11.5).toFixed(2)}
+                    r="4.6"
+                    fill="#000"
+                  />
+                ))}
+                <circle r="2.2" fill="#000" />
+              </mask>
+            </defs>
+            <circle r="19" fill="currentColor" mask="url(#navbar-reel-holes)" />
+          </svg>
           MovieBuddy
         </Link>
 
