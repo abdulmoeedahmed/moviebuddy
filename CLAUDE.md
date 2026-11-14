@@ -5,7 +5,7 @@ Cinema browsing and ticket booking for Karachi. Owners: Ayan Siddiqui and Abdul 
 (desktop PC and laptop) that stay in sync through GitHub.
 
 - **Live site:** https://moviebuddy-q17t.onrender.com (Render, Docker, free plan: sleeps after 15 min)
-- **Also on Vercel:** https://moviebuddypk.vercel.app (website only, from `frontend/`; `frontend/vercel.json` forwards `/api` to the Render service, so both share one backend and database). Not connected to GitHub yet: redeploy with `cd frontend; npx.cmd vercel@latest deploy --prod --yes` (use `npx.cmd`: PowerShell blocks `npx.ps1` here).
+- **Also on Vercel:** https://moviebuddypk.vercel.app (website only; Vercel project `moviebuddy`, root directory `frontend`, connected to GitHub so every push to `main` redeploys it too). `frontend/vercel.json` forwards `/api` to the Render service, so both addresses share one backend and database. moviebuddy.vercel.app belongs to someone else. Vercel CLI here: use `npx.cmd vercel@latest ...` (PowerShell blocks `npx.ps1`); in Git Bash prefix API paths with `MSYS_NO_PATHCONV=1`.
 - **Repo:** github.com/abdulmoeedahmed/moviebuddy (private), branch `main`
 - **Database:** Neon Postgres (cloud) for the live site; local PostgreSQL 18 for development
 - **Admin e-mail:** moviebuddy18@gmail.com
