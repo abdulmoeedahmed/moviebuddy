@@ -149,21 +149,6 @@ p {
 }
 .back-link:hover { color: var(--accent); }
 
-/* keyboard users: first Tab stop jumps past the menu to the page content */
-.skip-link {
-  position: fixed;
-  z-index: 300;
-  left: 12px;
-  top: -60px;
-  padding: 10px 16px;
-  border-radius: var(--radius-sm);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 700;
-  transition: top 0.2s;
-}
-.skip-link:focus { top: 12px; }
-
 .sr-only {
   position: absolute;
   width: 1px;

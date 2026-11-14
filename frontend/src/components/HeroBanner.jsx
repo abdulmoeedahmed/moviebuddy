@@ -128,9 +128,9 @@ export default function HeroBanner({ children }) {
           </div>
         </div>
 
-        <h1 className="hero__brand">
-          <span className="sr-only">MovieBuddy: </span>Entertainment <em>made easy</em>
-        </h1>
+        <p className="hero__brand">
+          Entertainment <em>made easy</em>
+        </p>
 
         <div className="hero__buy" key={`buy-${ch.key}`}>
           <Cta className="hero__cta" {...ctaProps}>

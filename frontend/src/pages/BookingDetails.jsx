@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Button from '../components/Button.jsx';
 import FormField from '../components/FormField.jsx';
-import ConsentCheckbox, { PolicyLink } from '../components/ConsentCheckbox.jsx';
 import Icon from '../components/Icon.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import Toast from '../components/Toast.jsx';
@@ -249,7 +248,6 @@ function WalletTransfer({ booking, secondsLeft, onSubmitted, onError }) {
   const [payer, setPayer] = useState('');
   const [tid, setTid] = useState('');
   const [errors, setErrors] = useState({});
-  const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState('');
 
@@ -297,7 +295,6 @@ function WalletTransfer({ booking, secondsLeft, onSubmitted, onError }) {
     const next = {};
     if (!isWalletNumber(payerAccount)) next.payer = 'Enter the 11-digit number you paid from (starts with 03)';
     if (!isTid(transactionId)) next.tid = 'Enter the transaction ID (TID) from your payment SMS';
-    if (!confirmed) next.confirm = 'Please confirm the payment details and that you have read the Refund Policy.';
     setErrors(next);
     if (Object.keys(next).length) return;
 
@@ -380,19 +377,8 @@ function WalletTransfer({ booking, secondsLeft, onSubmitted, onError }) {
                 onChange={(e) => setTid(e.target.value)}
               />
             </FormField>
-            <ConsentCheckbox
-              checked={confirmed}
-              onChange={(v) => {
-                setConfirmed(v);
-                if (v) setErrors((e) => ({ ...e, confirm: undefined }));
-              }}
-              error={errors.confirm}
-            >
-              I sent {formatMoney(amount)} from my own {label} wallet, the details above are correct, and
-              I have read the <PolicyLink to="/refunds">Refund Policy</PolicyLink>.
-            </ConsentCheckbox>
             <Button size="lg" type="submit" disabled={busy}>
-              {busy ? 'Submitting…' : 'Submit payment details'}
+              {busy ? 'Sending…' : "I've sent the money"}
             </Button>
           </form>
         </li>

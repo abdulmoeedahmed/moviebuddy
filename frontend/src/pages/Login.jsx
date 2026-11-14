@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Button from '../components/Button.jsx';
 import Field from '../components/FormField.jsx';
-import ConsentCheckbox, { PolicyLink } from '../components/ConsentCheckbox.jsx';
 import PasswordInput from '../components/PasswordInput.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import './Login.css';
@@ -19,7 +18,6 @@ export default function Login() {
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [agreed, setAgreed] = useState(false);
   const { login, register } = useAuth();
   const navigate = useNavigate();
 
@@ -36,10 +34,6 @@ export default function Login() {
     e.preventDefault();
     setErrors({});
     setFormError('');
-    if (isRegister && !agreed) {
-      setErrors({ agree: 'Please agree to the Terms & Conditions and Privacy Policy to create an account.' });
-      return;
-    }
     setSubmitting(true);
     try {
       if (isRegister) {
@@ -105,20 +99,6 @@ export default function Login() {
               required
             />
           </Field>
-
-          {isRegister && (
-            <ConsentCheckbox
-              checked={agreed}
-              onChange={(v) => {
-                setAgreed(v);
-                if (v) setErrors((e) => ({ ...e, agree: undefined }));
-              }}
-              error={errors.agree}
-            >
-              I agree to the <PolicyLink to="/terms">Terms &amp; Conditions</PolicyLink> and have read
-              the <PolicyLink to="/privacy">Privacy Policy</PolicyLink>, which explains how my details are used.
-            </ConsentCheckbox>
-          )}
 
           {(formError || errors._form) && (
             <p className="auth__error" role="alert">{formError || errors._form}</p>
