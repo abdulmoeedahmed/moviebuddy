@@ -74,8 +74,17 @@ export default function App() {
  * Scrolls to the top on page changes, or to #section links
  * (retrying briefly while the page's data is still loading).
  */
+// Main address shown on Google (the same site is also served from Render).
+const CANONICAL_ORIGIN = 'https://moviebuddypk.vercel.app';
+
 function ScrollManager() {
   const { pathname, hash } = useLocation();
+
+  // Tell search engines the main address of the page being shown
+  useEffect(() => {
+    const link = document.querySelector('link[rel="canonical"]');
+    if (link) link.href = CANONICAL_ORIGIN + pathname;
+  }, [pathname]);
 
   useEffect(() => {
     if (!hash) {

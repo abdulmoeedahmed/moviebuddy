@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /bookings
+
+Sitemap: https://moviebuddypk.vercel.app/sitemap.xml

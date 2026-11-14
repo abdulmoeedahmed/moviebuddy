@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://moviebuddypk.vercel.app/</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://moviebuddypk.vercel.app/cinemas</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://moviebuddypk.vercel.app/cinemas/1</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://moviebuddypk.vercel.app/cinemas/2</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://moviebuddypk.vercel.app/cinemas/3</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://moviebuddypk.vercel.app/cinemas/4</loc><changefreq>weekly</changefreq></url>
+</urlset>
