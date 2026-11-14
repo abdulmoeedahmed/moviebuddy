@@ -398,8 +398,7 @@ function WalletTransfer({ booking, secondsLeft, onSubmitted, onError }) {
         </li>
       </ol>
       <p className="ticket__demo-note">
-        Never share your wallet PIN or OTP. MovieBuddy confirms your booking once our team has checked
-        that the payment reached our account.
+        Never share your wallet PIN or OTP. MovieBuddy confirms your ticket once the payment reaches our account.
       </p>
     </>
   );

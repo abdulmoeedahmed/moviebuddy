@@ -67,7 +67,7 @@ export default function Login() {
       <div className="auth__card">
         <h1 className="auth__title">{isRegister ? 'Create your account' : 'Welcome back'}</h1>
         <p className="auth__subtitle">
-          {isRegister ? 'Book seats and keep your bookings in one place.' : 'Sign in to book and manage your bookings.'}
+          {isRegister ? 'Book tickets in seconds and keep them on your phone.' : 'Sign in to book and manage your tickets.'}
         </p>
 
         <div className="auth__tabs" role="tablist">

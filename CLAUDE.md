@@ -71,7 +71,7 @@ Render rebuilds the live site on every push to `main` (~3 min).
 - Policy pages `/privacy`, `/terms`, `/cookies`, `/refunds` live in `frontend/src/pages/Legal.jsx`; business details in `frontend/src/legal/business.js` (also used by the footer). They describe what the site really does: if data handling, payments, refunds or storage change, update them and `POLICY_DATE`.
 - No analytics, ads or tracking, and only essential browser storage, so no cookie banner. Adding analytics means adding a consent banner first.
 - Fonts are bundled via `@fontsource` (no Google Fonts requests). Don't add third-party scripts or embeds without updating the policies.
-- Sign-up and payment forms require a consent checkbox (`components/ConsentCheckbox.jsx`). The site states it is independent and not affiliated with any cinema; marketing text must not claim more than the site does (e.g. only list wallets that are actually active).
+- Sign-up and payment forms require a consent checkbox (`components/ConsentCheckbox.jsx`). The site states it is independent and not affiliated with any cinema. The homepage feature cards, founders text and sign-in/payment wording are kept as the owner wrote them (owner reversed the claim rewrites on 14 Nov 2026); don't change them unless asked.
 
 ## Gotchas on these machines
 

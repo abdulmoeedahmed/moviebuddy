@@ -33,7 +33,7 @@ export default function Founders() {
         </p>
         <p className="founders__text">
           MovieBuddy started as our engineering project at FAST-NUCES Karachi. It puts the
-          city's cinemas, showtimes and seat maps in one place. We design, build and run
+          city's cinemas, showtimes and real seat maps in one place. We design, build and run
           all of it ourselves, from the database to the seat you tap.
         </p>
       </Reveal>
