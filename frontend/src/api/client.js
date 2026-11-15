@@ -15,6 +15,9 @@ let onUnauthorized = null;
 
 // ------------------------------------------------ server waking-up state --
 const WAKE_STATUSES = new Set([502, 503, 504]);
+// A request that gets no answer at all (it can hang while the server starts) is
+// dropped after this long and retried, so one stuck request can't hold the page.
+const ATTEMPT_TIMEOUT_MS = 20000;
 // waits between retries; after the last one it keeps retrying every 10 s
 const WAKE_DELAYS_MS = [1500, 3000, 5000, 5000, 7000, 7000, 8000, 8000, 10000];
 let waking = false;
@@ -83,18 +86,27 @@ export async function api(path, { method = 'GET', body, query, signal } = {}) {
   let response;
   for (let attempt = 0; ; attempt += 1) {
     let failed = false;
+    // Per-attempt time limit for read requests, linked to the caller's own signal
+    const attemptCtl = canRetry ? new AbortController() : null;
+    const onAbort = () => attemptCtl?.abort();
+    signal?.addEventListener('abort', onAbort, { once: true });
+    const timer = attemptCtl ? setTimeout(() => attemptCtl.abort(), ATTEMPT_TIMEOUT_MS) : null;
     try {
       response = await fetch(url, {
         method,
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
-        signal,
+        signal: attemptCtl ? attemptCtl.signal : signal,
       });
       failed = WAKE_STATUSES.has(response.status);
     } catch (err) {
-      if (err.name === 'AbortError') throw err;
-      failed = true;
+      if (signal?.aborted) throw err;            // the page cancelled the request
+      if (err.name === 'AbortError' && !attemptCtl) throw err;
+      failed = true;                             // network error or attempt timed out
       response = null;
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
     }
     if (!failed) break;
     if (!canRetry) {
