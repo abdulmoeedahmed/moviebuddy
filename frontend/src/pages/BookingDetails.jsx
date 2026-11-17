@@ -4,7 +4,6 @@ import Button from '../components/Button.jsx';
 import FormField from '../components/FormField.jsx';
 import Icon from '../components/Icon.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
-import TicketQr from '../components/TicketQr.jsx';
 import Toast from '../components/Toast.jsx';
 import LoadingState, { ErrorState } from '../components/LoadingState.jsx';
 import useApi from '../hooks/useApi.js';
@@ -194,11 +193,17 @@ export default function BookingDetails() {
 
         {booking.status === 'confirmed' && (
           <div className="ticket__notice ticket__notice--ok">
-            {booking.ticket_code ? (
-              <TicketQr code={booking.ticket_code} bookingRef={booking.booking_ref} checkedInAt={booking.checked_in_at} />
-            ) : (
-              <p>Show this reference at the cinema entrance.</p>
-            )}
+            <div className="pickup">
+              <p className="pickup__title">Collect your tickets at the cinema</p>
+              <p className="pickup__label">Your booking number</p>
+              <p className="pickup__ref">{booking.booking_ref}</p>
+              <ol className="pickup__steps">
+                <li>Go to {show.cinema.name} before the show.</li>
+                <li>Tell the staff your name and show them this booking number.</li>
+                <li>They hand you your printed tickets, marked with the same number.</li>
+              </ol>
+              <p className="pickup__warn">Keep this number to yourself: it is how the cinema knows the tickets are yours.</p>
+            </div>
             <p className="ticket__paid">
               Paid by {method}
               {booking.payer_account && ` · ${maskNumber(booking.payer_account)}`}

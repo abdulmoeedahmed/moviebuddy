@@ -168,3 +168,17 @@
   border: 1px solid rgba(255, 91, 31, 0.3);
 }
 .ticket__notice--flush { margin: 0; }
+
+/* Confirmed booking: how to collect the printed tickets at the cinema */
+.pickup { display: grid; gap: 6px; font-size: 0.9rem; color: var(--muted); }
+.pickup__title { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+.pickup__label { margin-top: 6px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--faint); }
+.pickup__ref {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: clamp(1.6rem, 6vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+}
+.pickup__steps { margin: 6px 0 0; padding-left: 1.2em; display: grid; gap: 4px; line-height: 1.5; }
+.pickup__warn { font-size: 0.8rem; color: var(--faint); }
