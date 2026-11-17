@@ -73,9 +73,8 @@ def can_cancel(booking: Booking, now: datetime | None = None) -> bool:
     if booking.status == "pending":
         # once money has been sent, only an admin can settle it (approve or reject)
         return booking.payment_submitted_at is None
-    if booking.status == "confirmed" and booking.show.status == "scheduled":
-        cutoff = timedelta(minutes=get_settings().cancellation_cutoff_minutes)
-        return booking.show.starts_at - now > cutoff
+    # Paid tickets are non-refundable (cinemas don't refund), so customers can't
+    # cancel a confirmed booking. Admins still can, e.g. when a show is called off.
     return False
 
 
@@ -333,9 +332,8 @@ def cancel_booking(db: Session, ref: str, user: User) -> Booking:
     elif booking.status == "confirmed":
         if booking.show.starts_at <= now:
             raise ConflictError("This show has already started; the booking can't be cancelled.")
-        if not user.is_admin and not can_cancel(booking, now):
-            minutes = get_settings().cancellation_cutoff_minutes
-            raise ConflictError(f"Bookings can only be cancelled up to {minutes} minutes before the show.")
+        if not user.is_admin:
+            raise ConflictError("Tickets are non-refundable once paid, so this booking can't be cancelled.")
         booking.status = "refunded"
     else:
         raise ConflictError(f"This booking is already {booking.status}.")

@@ -194,6 +194,7 @@ export default function SeatSelection() {
               ) : (
                 <span className="seat-summary__hint">Select up to {MAX_SEATS} seats</span>
               )}
+              <span className="seat-summary__policy">Tickets are non-refundable once paid</span>
             </div>
             <Button size="lg" disabled={!chosen.length || submitting} onClick={proceed}>
               {submitting ? 'Holding seats…' : isAuthenticated ? 'Continue' : 'Sign in to continue'}

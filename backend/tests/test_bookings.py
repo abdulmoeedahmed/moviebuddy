@@ -240,21 +240,19 @@ class TestCancel:
         assert seat_status(client, world)["B1"] == "available"
         assert client.post(f"{API}/bookings/{ref}/cancel", headers=customer_headers).status_code == 409
 
-    def test_cancel_confirmed_is_refund_and_seat_resellable(self, client, world, customer_headers, customer2_headers):
+    def test_paid_tickets_are_non_refundable_for_customers(self, client, world, customer_headers):
         ref = book(client, world, customer_headers, "B1").json()["booking_ref"]
-        pay(client, world["admin"], customer_headers, ref)
+        confirmed = pay(client, world["admin"], customer_headers, ref).json()
+        assert confirmed["status"] == "confirmed" and confirmed["can_cancel"] is False
         res = client.post(f"{API}/bookings/{ref}/cancel", headers=customer_headers)
-        assert res.status_code == 200 and res.json()["status"] == "refunded"
-        assert book(client, world, customer2_headers, "B1").status_code == 201
+        assert res.status_code == 409 and "non-refundable" in res.json()["error"]["message"]
+        assert client.get(f"{API}/bookings/{ref}", headers=customer_headers).json()["status"] == "confirmed"
 
-    def test_cancel_too_close_to_showtime(self, client, world, customer_headers, db_conn):
+    def test_admin_can_still_cancel_a_paid_booking(self, client, world, customer_headers, customer2_headers):
         ref = book(client, world, customer_headers, "B1").json()["booking_ref"]
         pay(client, world["admin"], customer_headers, ref)
-        db_conn.execute("UPDATE shows SET starts_at = now() + interval '30 minutes', ends_at = now() + interval '4 hours'")
-        res = client.post(f"{API}/bookings/{ref}/cancel", headers=customer_headers)
-        assert res.status_code == 409 and "120 minutes" in res.json()["error"]["message"]
-        # an admin can still cancel it
         assert client.post(f"{API}/bookings/{ref}/cancel", headers=world["admin"]).json()["status"] == "refunded"
+        assert book(client, world, customer2_headers, "B1").status_code == 201
 
 
 class TestAccess:

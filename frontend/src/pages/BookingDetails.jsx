@@ -69,23 +69,38 @@ export default function BookingDetails() {
     return undefined;
   }, [holdExpired, reload]);
 
-  // While an admin checks the payment, look again every 20 seconds
+  // While an admin checks the payment, look again every few seconds (and straight
+  // away when the customer comes back to the tab), so the ticket appears by itself.
   useEffect(() => {
     if (!checking) return undefined;
-    const t = setInterval(async () => {
+    let busyCheck = false;
+    const look = async () => {
+      if (busyCheck || document.hidden) return;
+      busyCheck = true;
       try {
         const fresh = await bookingsApi.get(ref);
         if (fresh.payment_status !== 'submitted') {
           setData(fresh);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
           setToast(fresh.status === 'confirmed'
-            ? { icon: 'check', text: 'Payment received. Your ticket is confirmed!' }
+            ? { icon: 'check', text: 'Payment verified. Your ticket is confirmed!' }
             : 'Your payment could not be verified.');
         }
       } catch {
         /* try again next time */
+      } finally {
+        busyCheck = false;
       }
-    }, 20000);
-    return () => clearInterval(t);
+    };
+    const t = setInterval(look, 5000);
+    const onVisible = () => !document.hidden && look();
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
+    };
   }, [checking, ref, setData]);
 
   const cancel = async () => {
@@ -186,11 +201,34 @@ export default function BookingDetails() {
         )}
 
         {checking && (
-          <div className="ticket__notice ticket__notice--checking">
-            <p><strong>We're checking your payment.</strong> Your ticket is confirmed as soon as the money shows up
-              in MovieBuddy's {method} account. Your seats are held until the show starts.</p>
+          <div className="verify" role="status" aria-live="polite">
+            <div className="verify__head">
+              <span className="verify__spinner" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10.5" fill="currentColor" />
+                  {[0, 1, 2, 3, 4].map((k) => {
+                    const a = (k * 2 * Math.PI) / 5 - Math.PI / 2;
+                    return <circle key={k} cx={12 + Math.cos(a) * 6.2} cy={12 + Math.sin(a) * 6.2} r="2.6" className="verify__hole" />;
+                  })}
+                  <circle cx="12" cy="12" r="1.3" className="verify__hole" />
+                </svg>
+              </span>
+              <div>
+                <p className="verify__title">Verifying your payment<span className="verify__dots" aria-hidden="true" /></p>
+                <p className="verify__sub">Usually a few minutes. Stay here: this page updates by itself.</p>
+              </div>
+            </div>
+
+            <div className="verify__bar" aria-hidden="true"><span /></div>
+
+            <ol className="verify__steps">
+              <li className="is-done"><Icon name="check" className="verify__icon" /> Payment sent from your {method}</li>
+              <li className="is-now"><span className="verify__pulse" aria-hidden="true" /> MovieBuddy is checking the money arrived</li>
+              <li><span className="verify__todo" aria-hidden="true" /> Your ticket is confirmed</li>
+            </ol>
+
             <p className="ticket__paid">
-              {method} · from {maskNumber(booking.payer_account)} · Transaction ID{' '}
+              Your seats are held until the show. {method} · from {maskNumber(booking.payer_account)} · Transaction ID{' '}
               <span className="ticket__txn">{booking.transaction_id}</span>
             </p>
           </div>
@@ -278,6 +316,7 @@ function WalletTransfer({ booking, secondsLeft, onSubmitted, onError }) {
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState('');
+  const [agreed, setAgreed] = useState(false);
 
   useEffect(() => {
     if (accounts?.length && !accounts.some((a) => a.method === method)) setMethod(accounts[0].method);
@@ -323,6 +362,7 @@ function WalletTransfer({ booking, secondsLeft, onSubmitted, onError }) {
     const next = {};
     if (!isWalletNumber(payerAccount)) next.payer = 'Enter the 11-digit number you paid from (starts with 03)';
     if (!isTid(transactionId)) next.tid = 'Enter the transaction ID (TID) from your payment SMS';
+    if (!agreed) next.agree = 'Please confirm you understand tickets are non-refundable';
     setErrors(next);
     if (Object.keys(next).length) return;
 
@@ -361,6 +401,17 @@ function WalletTransfer({ booking, secondsLeft, onSubmitted, onError }) {
           ))}
         </div>
       )}
+
+      <div className="no-refund" role="note">
+        <Icon name="alert" className="no-refund__icon" />
+        <div>
+          <p className="no-refund__title">No refunds or cancellations</p>
+          <p>
+            Cinemas don&apos;t refund tickets, so once you pay this booking can&apos;t be cancelled or refunded.
+            Check the film, date, time and seats above before you send the money.
+          </p>
+        </div>
+      </div>
 
       <ol className="pay-steps">
         <li>
@@ -405,6 +456,20 @@ function WalletTransfer({ booking, secondsLeft, onSubmitted, onError }) {
                 onChange={(e) => setTid(e.target.value)}
               />
             </FormField>
+            <div className="no-refund__agree">
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={agreed}
+                  onChange={(e) => {
+                    setAgreed(e.target.checked);
+                    setErrors((er) => ({ ...er, agree: undefined }));
+                  }}
+                />
+                <span>I understand these tickets are <strong>non-refundable</strong> and can&apos;t be cancelled once paid.</span>
+              </label>
+              {errors.agree && <p className="no-refund__error" role="alert">{errors.agree}</p>}
+            </div>
             <Button size="lg" type="submit" disabled={busy}>
               {busy ? 'Sending…' : "I've sent the money"}
             </Button>

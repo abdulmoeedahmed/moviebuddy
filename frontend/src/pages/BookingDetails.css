@@ -279,3 +279,68 @@
 
 .collect__note { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; font-size: 0.78rem; line-height: 1.5; color: var(--faint); }
 .collect__note-icon { flex: none; width: 15px; height: 15px; margin-top: 2px; color: var(--accent); }
+
+/* ---------------------------------------------------------------------------
+   Waiting for an admin to verify the payment: a turning reel, a soft moving
+   bar and three steps. The page checks every few seconds and swaps to the
+   confirmed ticket by itself.
+--------------------------------------------------------------------------- */
+.verify {
+  display: grid;
+  gap: 16px;
+  margin: 0 22px 20px;
+  padding: 18px;
+  border: 1px solid rgba(255, 91, 31, 0.3);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 91, 31, 0.06);
+}
+.verify__head { display: flex; align-items: center; gap: 14px; }
+.verify__spinner { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; background: var(--accent); color: #151515; }
+.verify__spinner svg { width: 30px; height: 30px; animation: verify-spin 2.4s linear infinite; }
+.verify__hole { fill: var(--accent); }
+.verify__title { font-weight: 700; font-size: 1.02rem; }
+.verify__dots::after { content: ''; display: inline-block; width: 1.2em; text-align: left; animation: verify-dots 1.4s steps(4, end) infinite; }
+.verify__sub { margin-top: 2px; font-size: 0.84rem; color: var(--muted); }
+
+.verify__bar { position: relative; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.verify__bar span { position: absolute; inset: 0 auto 0 0; width: 35%; border-radius: inherit; background: var(--accent); animation: verify-bar 1.8s ease-in-out infinite; }
+
+.verify__steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 0.88rem; color: var(--faint); }
+.verify__steps li { display: flex; align-items: center; gap: 10px; }
+.verify__steps li.is-done { color: var(--muted); }
+.verify__steps li.is-now { color: var(--text); font-weight: 600; }
+.verify__icon { width: 16px; height: 16px; color: #3ccf91; }
+.verify__pulse, .verify__todo { flex: none; width: 10px; height: 10px; margin: 0 3px; border-radius: 50%; }
+.verify__pulse { background: var(--accent); animation: verify-pulse 1.4s ease-in-out infinite; }
+.verify__todo { border: 1.5px solid var(--faint); }
+
+@keyframes verify-spin { to { transform: rotate(360deg); } }
+@keyframes verify-dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75%, 100% { content: '...'; } }
+@keyframes verify-bar { 0% { transform: translateX(-100%); } 100% { transform: translateX(290%); } }
+@keyframes verify-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 91, 31, 0.5); } 50% { box-shadow: 0 0 0 6px rgba(255, 91, 31, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .verify__spinner svg, .verify__bar span, .verify__pulse, .verify__dots::after { animation: none; }
+}
+
+/* No refunds: shown before paying, and confirmed with a tick before submitting */
+.no-refund {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 91, 31, 0.45);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 91, 31, 0.08);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.no-refund__icon { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--accent); }
+.no-refund__title { margin-bottom: 2px; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; font-size: 0.8rem; color: var(--text); }
+.no-refund__agree { display: grid; gap: 6px; }
+.no-refund__agree .check { display: flex; gap: 8px; align-items: flex-start; font-size: 0.86rem; line-height: 1.45; color: var(--muted); cursor: pointer; }
+.no-refund__agree .check input { flex: none; width: 17px; height: 17px; margin-top: 1px; accent-color: var(--accent); }
+.no-refund__agree strong { color: var(--text); }
+.no-refund__error { font-size: 0.8rem; color: #ff8a7a; }

@@ -28,7 +28,7 @@ def test_stats_counts_confirmed_only(client, world, customer_headers, customer2_
     client.post(f"{API}/bookings", headers=customer2_headers,          # pending: not revenue
                 json={"show_id": world["show"]["id"], "seat_ids": [world["seats"]["B2"]]})
     refunded = book_and_pay(client, world, customer2_headers, "B3")
-    client.post(f"{API}/bookings/{refunded}/cancel", headers=customer2_headers)
+    client.post(f"{API}/bookings/{refunded}/cancel", headers=world["admin"])  # only admins can refund
 
     s = client.get(f"{API}/admin/stats", headers=world["admin"]).json()
     assert s["revenue_total"] == 2250 and s["tickets_sold"] == 2
