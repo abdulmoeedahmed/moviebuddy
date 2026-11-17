@@ -23,6 +23,10 @@ BOOKING_REF_PATTERN = r"^MB[A-Z0-9]{6,10}$"
 class BookingCreate(BaseModel):
     show_id: int = Field(ge=1)
     seat_ids: list[int] = Field(min_length=1, examples=[[101, 102]])
+    allow_overlap: bool = Field(
+        default=False,
+        description="Book even if it overlaps another of your shows (e.g. tickets for someone else)",
+    )
 
     @field_validator("seat_ids")
     @classmethod
@@ -68,6 +72,20 @@ class PaymentSubmit(BaseModel):
         return tid
 
 
+class GroupPaymentSubmit(PaymentSubmit):
+    """One wallet transfer that pays for several of the customer's bookings at once."""
+
+    booking_refs: list[str] = Field(min_length=1, max_length=10, examples=[["MB7K2X9Q", "MB3HD82L"]])
+
+    @field_validator("booking_refs")
+    @classmethod
+    def clean_refs(cls, v: list[str]) -> list[str]:
+        refs = [r.strip().upper() for r in v]
+        if len(set(refs)) != len(refs):
+            raise ValueError("contains the same booking more than once")
+        return refs
+
+
 class PaymentReject(BaseModel):
     reason: str = Field(min_length=3, max_length=200, examples=["No payment with this transaction ID was received."])
 
@@ -100,6 +118,9 @@ class BookingOut(BaseModel):
     payer_account: str | None = Field(description="Wallet number the customer paid from")
     payment_submitted_at: datetime | None
     payment_note: str | None = Field(description="Message from MovieBuddy, e.g. why a payment was rejected")
+    payment_group: str | None = Field(
+        default=None, description="Bookings paid with one transfer share this value"
+    )
     seats: list[BookedSeat]
     show: ShowOut
     expires_at: datetime | None = Field(description="Seat hold deadline while pending")

@@ -187,9 +187,14 @@ export default function BookingDetails() {
               <WalletTransfer
                 booking={booking}
                 secondsLeft={secondsLeft}
-                onSubmitted={(b) => {
+                onSubmitted={(b, count = 1) => {
                   setData(b);
-                  setToast({ icon: 'check', text: "Thanks! We're checking your payment." });
+                  setToast({
+                    icon: 'check',
+                    text: count > 1
+                      ? `Thanks! We're checking your payment for ${count} bookings.`
+                      : "Thanks! We're checking your payment.",
+                  });
                 }}
                 onError={(err) => {
                   setToast(err.message);
@@ -310,6 +315,14 @@ export default function BookingDetails() {
  */
 function WalletTransfer({ booking, secondsLeft, onSubmitted, onError }) {
   const { data: accounts, error, loading, reload } = useApi(() => paymentsApi.accounts(), []);
+  // The customer's other unpaid bookings (other films): they can all be paid with one transfer.
+  const { data: unpaid } = useApi(
+    () => bookingsApi.list({ payment: 'unpaid', page_size: 10 }),
+    [booking.booking_ref]
+  );
+  const others = (unpaid?.items ?? []).filter((b) => b.booking_ref !== booking.booking_ref);
+  const [skipped, setSkipped] = useState(() => new Set()); // others the customer unticked
+  const together = [booking, ...others.filter((b) => !skipped.has(b.booking_ref))];
   const [method, setMethod] = useState('');
   const [payer, setPayer] = useState('');
   const [tid, setTid] = useState('');
@@ -343,7 +356,7 @@ function WalletTransfer({ booking, secondsLeft, onSubmitted, onError }) {
 
   const account = accounts.find((a) => a.method === method) ?? accounts[0];
   const label = PAYMENT_LABELS[account.method];
-  const amount = Number(booking.total_amount);
+  const amount = together.reduce((sum, b) => sum + Number(b.total_amount), 0);
 
   const copy = async (text, what) => {
     try {
@@ -368,6 +381,12 @@ function WalletTransfer({ booking, secondsLeft, onSubmitted, onError }) {
 
     setBusy(true);
     try {
+      const details = { method: account.method, payerAccount, transactionId };
+      if (together.length > 1) {
+        const paid = await bookingsApi.payTogether(together.map((b) => b.booking_ref), details);
+        onSubmitted(paid.find((b) => b.booking_ref === booking.booking_ref), paid.length);
+        return;
+      }
       onSubmitted(await bookingsApi.submitPayment(booking.booking_ref, {
         method: account.method,
         payerAccount,
@@ -404,6 +423,48 @@ function WalletTransfer({ booking, secondsLeft, onSubmitted, onError }) {
               {PAYMENT_LABELS[a.method]}
             </label>
           ))}
+        </div>
+      )}
+
+      {others.length > 0 && (
+        <div className="basket">
+          <p className="basket__title">
+            <Icon name="ticket" /> Pay for all your films at once
+          </p>
+          <ul className="basket__list">
+            {[booking, ...others].map((b) => {
+              const isThis = b.booking_ref === booking.booking_ref;
+              const on = isThis || !skipped.has(b.booking_ref);
+              return (
+                <li key={b.booking_ref} className={on ? '' : 'is-off'}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={on}
+                      disabled={isThis}
+                      onChange={() =>
+                        setSkipped((prev) => {
+                          const next = new Set(prev);
+                          if (next.has(b.booking_ref)) next.delete(b.booking_ref);
+                          else next.add(b.booking_ref);
+                          return next;
+                        })
+                      }
+                    />
+                    <span className="basket__film">{b.show.movie.title}</span>
+                    <span className="basket__meta">
+                      {formatDateTime(b.show.starts_at)} · {b.seats.map((s) => s.label).join(', ')}
+                    </span>
+                    <span className="basket__price">{formatMoney(b.total_amount)}</span>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="basket__total">
+            <span>{together.length} {together.length === 1 ? 'booking' : 'bookings'}</span>
+            <strong>{formatMoney(amount)}</strong>
+          </p>
         </div>
       )}
 
@@ -487,6 +548,9 @@ function WalletTransfer({ booking, secondsLeft, onSubmitted, onError }) {
       </Button>
       <p className="ticket__demo-note">
         Never share your PIN or OTP · Your ticket is confirmed once the money arrives
+      </p>
+      <p className="basket__add">
+        Booking another film too? <Link to="/#now-showing">Add it now</Link> and pay for both at once.
       </p>
     </>
   );

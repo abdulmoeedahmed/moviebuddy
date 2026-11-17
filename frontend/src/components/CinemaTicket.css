@@ -213,7 +213,7 @@
 .cticket__stamp {
   position: absolute;
   right: calc(var(--stub) / 2);
-  bottom: 84px;
+  bottom: 108px;
   translate: 50% 0;
   padding: 5px 10px;
   background: var(--paper);

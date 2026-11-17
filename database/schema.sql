@@ -202,6 +202,7 @@ CREATE TABLE bookings (
                        CHECK (payer_account IS NULL OR payer_account ~ '^03[0-9]{9}$'),
   payment_submitted_at TIMESTAMPTZ,       -- set while the payment waits for an admin
   payment_note         VARCHAR(200),      -- e.g. why a payment was rejected
+  payment_group        VARCHAR(12),       -- bookings paid with one transfer share this (first booking_ref)
   confirmed_at  TIMESTAMPTZ,
   cancelled_at  TIMESTAMPTZ,
   checked_in_at TIMESTAMPTZ,                -- first scan of the e-ticket QR at the door
@@ -212,13 +213,16 @@ CREATE TABLE bookings (
   CONSTRAINT uq_bookings_id_show UNIQUE (id, show_id),
   CONSTRAINT chk_bookings_confirmed CHECK (status <> 'confirmed' OR confirmed_at IS NOT NULL),
   CONSTRAINT chk_bookings_cancelled CHECK (status NOT IN ('cancelled', 'refunded') OR cancelled_at IS NOT NULL),
-  CONSTRAINT chk_bookings_pending   CHECK (status <> 'pending' OR expires_at IS NOT NULL)
+  CONSTRAINT chk_bookings_pending   CHECK (status <> 'pending' OR expires_at IS NOT NULL),
+  CONSTRAINT chk_bookings_payment_group CHECK (payment_reference IS NULL OR payment_group IS NOT NULL),
+  -- One wallet transaction pays for one group of live bookings (several films can be paid together)
+  CONSTRAINT ex_bookings_payment_reference
+    EXCLUDE USING gist (payment_method WITH =, (upper(payment_reference)) WITH =, payment_group WITH <>)
+    WHERE (payment_reference IS NOT NULL AND status IN ('pending', 'confirmed'))
 );
 
 CREATE INDEX idx_bookings_user ON bookings (user_id, created_at DESC);
--- One wallet transaction can pay for one live booking only
-CREATE UNIQUE INDEX uq_bookings_payment_reference ON bookings (payment_method, upper(payment_reference))
-  WHERE payment_reference IS NOT NULL AND status IN ('pending', 'confirmed');
+CREATE INDEX idx_bookings_payment_group ON bookings (payment_group) WHERE payment_group IS NOT NULL;
 CREATE INDEX idx_bookings_show ON bookings (show_id);
 
 CREATE TRIGGER trg_bookings_updated_at

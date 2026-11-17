@@ -42,6 +42,7 @@ export default function SeatSelection() {
   }, [pendingKey]);
   const [submitting, setSubmitting] = useState(false);
   const [toast, setToast] = useState('');
+  const [overlap, setOverlap] = useState(''); // "you already have a show then" warning
 
   const { data, error, loading, reload } = useApi(() => showsApi.seatMap(showId), [showId]);
   const closeToast = useCallback(() => setToast(''), []);
@@ -106,7 +107,7 @@ export default function SeatSelection() {
     setToast(`Option ${next + 1} of ${options.length}: ${options[next].seats.map((s) => s.label).join(', ')}`);
   };
 
-  const proceed = async () => {
+  const proceed = async (allowOverlap = false) => {
     if (!isAuthenticated) {
       try {
         sessionStorage.setItem(pendingKey, JSON.stringify([...selected]));
@@ -118,9 +119,14 @@ export default function SeatSelection() {
     }
     setSubmitting(true);
     try {
-      const booking = await bookingsApi.create(Number(showId), [...selected]);
+      const booking = await bookingsApi.create(Number(showId), [...selected], { allowOverlap });
       navigate(`/bookings/${booking.booking_ref}`);
     } catch (err) {
+      if (err.details?.overlap) {
+        // They already have a show at this time: fine if the tickets are for someone else.
+        setOverlap(err.message);
+        return;
+      }
       setToast(err.message);
       if (err.status === 409) {
         // Someone else got some of these seats: refresh the map and drop the taken ones.
@@ -196,11 +202,34 @@ export default function SeatSelection() {
               )}
               <span className="seat-summary__policy">Tickets are non-refundable once paid</span>
             </div>
-            <Button size="lg" disabled={!chosen.length || submitting} onClick={proceed}>
+            <Button size="lg" disabled={!chosen.length || submitting} onClick={() => proceed()}>
               {submitting ? 'Holding seats…' : isAuthenticated ? 'Continue' : 'Sign in to continue'}
             </Button>
           </div>
         </>
+      )}
+
+      {overlap && (
+        <div className="overlap" role="alertdialog" aria-labelledby="overlap-title" aria-describedby="overlap-text">
+          <div className="overlap__card">
+            <Icon name="clock" className="overlap__icon" />
+            <h2 id="overlap-title" className="overlap__title">You already have a show then</h2>
+            <p id="overlap-text" className="overlap__text">{overlap}</p>
+            <p className="overlap__text">Booking for someone else? You can still go ahead.</p>
+            <div className="overlap__actions">
+              <Button variant="ghost" onClick={() => setOverlap('')}>Cancel</Button>
+              <Button
+                disabled={submitting}
+                onClick={() => {
+                  setOverlap('');
+                  proceed(true);
+                }}
+              >
+                Book anyway
+              </Button>
+            </div>
+          </div>
+        </div>
       )}
 
       <Toast message={toast} onClose={closeToast} duration={4500} />

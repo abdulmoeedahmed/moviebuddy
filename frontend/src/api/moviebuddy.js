@@ -91,8 +91,11 @@ export const showsApi = {
 
 // ------------------------------------------------------------ bookings --
 export const bookingsApi = {
-  create: async (showId, seatIds) =>
-    toBooking(await api('/bookings', { method: 'POST', body: { show_id: showId, seat_ids: seatIds } })),
+  create: async (showId, seatIds, { allowOverlap = false } = {}) =>
+    toBooking(await api('/bookings', {
+      method: 'POST',
+      body: { show_id: showId, seat_ids: seatIds, allow_overlap: allowOverlap },
+    })),
   list: async (query) => {
     const page = await api('/bookings', { query });
     return { ...page, items: page.items.map(toBooking) };
@@ -106,6 +109,14 @@ export const bookingsApi = {
         body: { payment_method: method, payer_account: payerAccount, transaction_id: transactionId },
       })
     ),
+  /** One wallet transfer for several unpaid bookings (different films). */
+  payTogether: async (refs, { method, payerAccount, transactionId }) =>
+    (
+      await api('/bookings/payment', {
+        method: 'POST',
+        body: { booking_refs: refs, payment_method: method, payer_account: payerAccount, transaction_id: transactionId },
+      })
+    ).map(toBooking),
   cancel: async (ref) => toBooking(await api(`/bookings/${ref}/cancel`, { method: 'POST' })),
 };
 

@@ -71,8 +71,16 @@ class TestCustomerConflicts:
         other, hall = self._second_show(client, world, future() + timedelta(hours=1))
         res = client.post(f"{API}/bookings", headers=customer_headers,
                           json={"show_id": other["id"], "seat_ids": [hall["seats"][0]["id"]]})
-        assert res.status_code == 409
+        assert res.status_code == 409 and res.json()["error"]["details"] == {"overlap": True}
         assert "You already have tickets for 'Dune: Part Two'" in res.json()["error"]["message"]
+
+    def test_overlap_allowed_when_booking_for_someone_else(self, client, world, customer_headers):
+        client.post(f"{API}/bookings", headers=customer_headers,
+                    json={"show_id": world["show"]["id"], "seat_ids": [world["seats"]["B1"]]})
+        other, hall = self._second_show(client, world, future() + timedelta(hours=1))
+        res = client.post(f"{API}/bookings", headers=customer_headers,
+                          json={"show_id": other["id"], "seat_ids": [hall["seats"][0]["id"]], "allow_overlap": True})
+        assert res.status_code == 201
 
     def test_non_overlapping_and_same_show_are_fine(self, client, world, customer_headers):
         sid = world["show"]["id"]

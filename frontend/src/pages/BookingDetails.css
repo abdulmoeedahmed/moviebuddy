@@ -402,3 +402,28 @@
 
 .verify__steps { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .verify__steps li + li::before { content: '→'; margin-right: 12px; color: var(--faint); font-weight: 400; }
+
+/* Several films booked: pay for all of them with one transfer */
+.basket { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); }
+.basket__title { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 700; }
+.basket__title svg { width: 16px; height: 16px; color: var(--accent); }
+.basket__list { display: grid; margin: 0; padding: 0; list-style: none; }
+.basket__list li { border-bottom: 1px dashed var(--line); }
+.basket__list li.is-off { opacity: 0.45; }
+.basket__list label {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: "box film price" "box meta price";
+  gap: 0 10px;
+  align-items: center;
+  padding: 8px 0;
+  cursor: pointer;
+}
+.basket__list input { grid-area: box; width: 16px; height: 16px; accent-color: var(--accent); }
+.basket__film { grid-area: film; font-weight: 700; font-size: 0.9rem; }
+.basket__meta { grid-area: meta; font-size: 0.76rem; color: var(--faint); }
+.basket__price { grid-area: price; font-weight: 700; font-size: 0.9rem; }
+.basket__total { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.8rem; color: var(--muted); }
+.basket__total strong { font-family: var(--font-display); font-weight: 900; font-size: 1.3rem; color: var(--accent); }
+.basket__add { text-align: center; font-size: 0.8rem; color: var(--muted); }
+.basket__add a { color: var(--accent); font-weight: 700; }

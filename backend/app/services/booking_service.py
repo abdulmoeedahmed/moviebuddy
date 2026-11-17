@@ -90,6 +90,7 @@ def to_booking_out(booking: Booking, show_counts: tuple[int, int]) -> BookingOut
         payer_account=booking.payer_account,
         payment_submitted_at=booking.payment_submitted_at,
         payment_note=booking.payment_note,
+        payment_group=booking.payment_group,
         seats=[
             BookedSeat(seat_id=bs.seat_id, label=bs.seat.label, seat_type=bs.seat.seat_type, price=bs.price)
             for bs in booking.seats
@@ -143,6 +144,10 @@ def list_bookings(
         stmt = stmt.where(Booking.status == status)
     if payment == "submitted":   # admin queue: money sent, waiting to be checked
         stmt = stmt.where(Booking.status == "pending", Booking.payment_submitted_at.is_not(None))
+    elif payment == "unpaid":    # the customer's basket: seats held, not paid yet
+        stmt = stmt.where(
+            Booking.status == "pending", Booking.payment_submitted_at.is_(None), Booking.expires_at > _now()
+        )
 
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
     bookings = list(
@@ -207,11 +212,12 @@ def create_booking(db: Session, user: User, data: BookingCreate) -> Booking:
     if taken:
         raise ConflictError(f"Already taken: {', '.join(taken)}.", details={"seats": taken})
 
-    # --- Time conflicts: the customer can't be at two shows at once -------------
+    # --- Time conflicts: warn when the customer already has a show at that time.
+    # They can still go ahead (allow_overlap), e.g. when booking for someone else.
     timeline = _customer_timeline(db, user)
     clash = timeline.find_conflict(show.starts_at, show.ends_at, ignore=show.id)
-    if clash is not None:
-        raise ConflictError(timeline.conflict_message(clash))
+    if clash is not None and not data.allow_overlap:
+        raise ConflictError(timeline.conflict_message(clash), details={"overlap": True})
 
     def taken_labels() -> list[str]:
         fresh = show_service.build_seat_matrix(db, show)
@@ -248,6 +254,23 @@ def create_booking(db: Session, user: User, data: BookingCreate) -> Booking:
             raise
 
     db.refresh(booking)  # picks up total_amount computed by the DB trigger
+
+    # Booking several films? Their unpaid holds share one timer (the newest),
+    # so the customer can pay for all of them together.
+    others = db.scalars(
+        select(Booking).where(
+            Booking.user_id == user.id,
+            Booking.id != booking.id,
+            Booking.status == "pending",
+            Booking.payment_submitted_at.is_(None),
+            Booking.expires_at > _now(),
+        )
+    ).all()
+    if others:
+        for other in others:
+            other.expires_at = max(other.expires_at, booking.expires_at)
+        db.commit()
+        db.refresh(booking)
     return booking
 
 
@@ -263,34 +286,70 @@ def _live_pending(db: Session, booking: Booking, now: datetime) -> None:
 
 def submit_payment(db: Session, ref: str, user: User, data: PaymentSubmit) -> Booking:
     """Customer says: I sent the money from my wallet, here is the transaction ID."""
-    booking = get_booking(db, ref, user, lock=True)
-    if booking.user_id != user.id:
-        raise PermissionDeniedError("Only the customer who made this booking can pay for it.")
+    return submit_payments(db, [ref], user, data)[0]
+
+
+def submit_payments(db: Session, refs: list[str], user: User, data: PaymentSubmit) -> list[Booking]:
+    """One wallet transfer for one or more of the customer's bookings (paid together).
+
+    All of them get the same transaction ID and payment group; an admin then
+    approves or rejects them together. Returns the bookings in the order given."""
     now = _now()
-    _live_pending(db, booking, now)
-    if booking.payment_submitted_at is not None:
-        raise ConflictError("A payment for this booking is already being checked.")
-    if booking.show.status != "scheduled" or booking.show.starts_at <= now:
-        raise ConflictError("This show can no longer be booked.")
+    # lock in a fixed order so two requests can't deadlock each other
+    bookings = {}
+    for ref in sorted(refs):
+        booking = get_booking(db, ref, user, lock=True)
+        if booking.user_id != user.id:
+            raise PermissionDeniedError("Only the customer who made this booking can pay for it.")
+        bookings[ref] = booking
+    for ref in refs:
+        booking = bookings[ref]
+        _live_pending(db, booking, now)
+        if booking.payment_submitted_at is not None:
+            raise ConflictError(f"A payment for {ref} is already being checked.")
+        if booking.show.status != "scheduled" or booking.show.starts_at <= now:
+            raise ConflictError(f"The show for {ref} can no longer be booked.")
     account = db.get(PaymentAccount, data.payment_method)
     if account is None or not account.is_active:
         raise BusinessRuleError("MovieBuddy doesn't accept this wallet right now. Please choose another.")
 
-    booking.payment_method = data.payment_method
-    booking.payment_reference = data.transaction_id
-    booking.payer_account = data.payer_account
-    booking.payment_submitted_at = now
-    booking.payment_note = None
-    booking.expires_at = booking.show.starts_at   # seats stay held while an admin checks
+    group = refs[0]
+    for booking in bookings.values():
+        booking.payment_method = data.payment_method
+        booking.payment_reference = data.transaction_id
+        booking.payer_account = data.payer_account
+        booking.payment_group = group
+        booking.payment_submitted_at = now
+        booking.payment_note = None
+        booking.expires_at = booking.show.starts_at   # seats stay held while an admin checks
     try:
         db.commit()
     except IntegrityError as exc:
         db.rollback()
-        if constraint_name(exc) == "uq_bookings_payment_reference":
+        if constraint_name(exc) == "ex_bookings_payment_reference":
             raise ConflictError("This transaction ID has already been used for another booking.") from exc
         raise
-    db.refresh(booking)
-    return booking
+    for booking in bookings.values():
+        db.refresh(booking)
+    return [bookings[ref] for ref in refs]
+
+
+def _payment_group(db: Session, booking: Booking) -> list[Booking]:
+    """The booking plus any others paid with the same transfer and still waiting, locked."""
+    if not booking.payment_group:
+        return [booking]
+    others = db.scalars(
+        select(Booking)
+        .where(
+            Booking.payment_group == booking.payment_group,
+            Booking.id != booking.id,
+            Booking.status == "pending",
+            Booking.payment_submitted_at.is_not(None),
+        )
+        .order_by(Booking.id)
+        .with_for_update(of=Booking)
+    ).all()
+    return [booking, *others]
 
 
 def approve_payment(db: Session, ref: str, admin: User) -> Booking:
@@ -300,9 +359,11 @@ def approve_payment(db: Session, ref: str, admin: User) -> Booking:
     _live_pending(db, booking, now)
     if booking.payment_submitted_at is None:
         raise ConflictError("The customer hasn't reported a payment for this booking yet.")
-    booking.status = "confirmed"
-    booking.confirmed_at = now
-    booking.payment_note = None
+    # one transfer paid for the whole group, so every booking in it is confirmed
+    for b in _payment_group(db, booking):
+        b.status = "confirmed"
+        b.confirmed_at = now
+        b.payment_note = None
     db.commit()
     db.refresh(booking)
     return booking
@@ -313,9 +374,11 @@ def reject_payment(db: Session, ref: str, admin: User, reason: str) -> Booking:
     booking = get_booking(db, ref, admin, lock=True)
     if booking.status != "pending" or booking.payment_submitted_at is None:
         raise ConflictError("Only a payment waiting to be checked can be rejected.")
-    booking.status = "cancelled"
-    booking.cancelled_at = _now()
-    booking.payment_note = reason.strip()
+    now = _now()
+    for b in _payment_group(db, booking):   # the whole transfer was not found
+        b.status = "cancelled"
+        b.cancelled_at = now
+        b.payment_note = reason.strip()
     db.commit()       # DB trigger releases the seats
     db.refresh(booking)
     return booking

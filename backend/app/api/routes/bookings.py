@@ -12,6 +12,7 @@ from app.schemas.booking import (
     BookingOut,
     BookingStatus,
     PaymentReject,
+    GroupPaymentSubmit,
     PaymentSubmit,
 )
 from app.schemas.common import ErrorResponse, Page
@@ -46,7 +47,8 @@ def list_bookings(
     user: CurrentUser,
     status_: Annotated[BookingStatus | None, Query(alias="status")] = None,
     payment: Annotated[
-        Literal["submitted"] | None, Query(description="submitted = waiting for an admin to check")
+        Literal["submitted", "unpaid"] | None,
+        Query(description="submitted = waiting for an admin to check; unpaid = seats held, not paid yet"),
     ] = None,
     all_users: bool = False,
     page: Annotated[int, Query(ge=1)] = 1,
@@ -63,6 +65,19 @@ def list_bookings(
 def get_booking(ref: Ref, db: DbSession, user: CurrentUser):
     expire_stale_holds(db)
     return booking_service.booking_out(db, booking_service.get_booking(db, ref, user))
+
+
+@router.post(
+    "/payment",
+    response_model=list[BookingOut],
+    responses={**_AUTH, **_404, **_409, 422: {"model": ErrorResponse}},
+    summary="Pay for several bookings with one wallet transfer",
+)
+def submit_group_payment(data: GroupPaymentSubmit, db: DbSession, user: CurrentUser):
+    """The customer sent the combined total of these bookings in one transfer and
+    reports its transaction ID once. An admin approves (or rejects) them together."""
+    bookings = booking_service.submit_payments(db, data.booking_refs, user, data)
+    return [booking_service.booking_out(db, b) for b in bookings]
 
 
 @router.post(

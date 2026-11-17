@@ -56,21 +56,32 @@ export default function AdminBookings() {
     }
   };
 
+  // Bookings paid with one transfer (same payment group) on this page
+  const groupOf = (b) =>
+    b.payment_group && b.payment_status === 'submitted'
+      ? (data?.items ?? []).filter((x) => x.payment_group === b.payment_group && x.payment_status === 'submitted')
+      : [b];
+  const groupTotal = (g) => g.reduce((sum, x) => sum + Number(x.total_amount), 0);
+
   const approve = (b) => {
+    const g = groupOf(b);
+    const refs = g.map((x) => x.booking_ref).join(', ');
     const ok = window.confirm(
-      `Approve ${b.booking_ref}?\n\nOnly approve if ${formatMoney(b.total_amount)} from ${spacedNumber(b.payer_account)} ` +
-      `with transaction ID ${b.transaction_id} is in MovieBuddy's ${PAYMENT_LABELS[b.payment_method]} account.`
+      `Approve ${refs}?\n\nOnly approve if ${formatMoney(groupTotal(g))} from ${spacedNumber(b.payer_account)} ` +
+      `with transaction ID ${b.transaction_id} is in MovieBuddy's ${PAYMENT_LABELS[b.payment_method]} account.` +
+      (g.length > 1 ? `\n\nThis one transfer paid for ${g.length} bookings; all of them are confirmed.` : '')
     );
-    if (ok) run(b, () => adminApi.approvePayment(b.booking_ref), `${b.booking_ref} confirmed.`);
+    if (ok) run(b, () => adminApi.approvePayment(b.booking_ref), `${refs} confirmed.`);
   };
 
   const reject = (b) => {
+    const refs = groupOf(b).map((x) => x.booking_ref).join(', ');
     const reason = window.prompt(
-      `Reject the payment for ${b.booking_ref}? The seats are released.\n\nReason shown to the customer:`,
+      `Reject the payment for ${refs}? The seats are released.\n\nReason shown to the customer:`,
       'No payment with this transaction ID reached our account.'
     );
     if (reason && reason.trim().length >= 3) {
-      run(b, () => adminApi.rejectPayment(b.booking_ref, reason.trim()), `${b.booking_ref} rejected.`);
+      run(b, () => adminApi.rejectPayment(b.booking_ref, reason.trim()), `${refs} rejected.`);
     }
   };
 
@@ -124,6 +135,7 @@ export default function AdminBookings() {
                   const canCancel = !checking && (b.status === 'pending' || (b.status === 'confirmed' &&
                     b.show.status === 'scheduled' && new Date(b.show.starts_at) > Date.now()));
                   const busy = busyRef === b.booking_ref;
+                  const group = groupOf(b);
                   return (
                     <tr key={b.booking_ref}>
                       <td>
@@ -146,6 +158,11 @@ export default function AdminBookings() {
                             {PAYMENT_LABELS[b.payment_method] ?? b.payment_method}
                             <div><code>{b.transaction_id}</code></div>
                             <div className="muted">from {spacedNumber(b.payer_account)}</div>
+                            {group.length > 1 && (
+                              <div className="paid-together">
+                                Paid together: {group.length} bookings · {formatMoney(groupTotal(group))}
+                              </div>
+                            )}
                           </>
                         ) : (
                           <span className="muted">{b.payment_method ? PAYMENT_LABELS[b.payment_method] : '—'}</span>
