@@ -382,8 +382,13 @@ function WalletTransfer({ booking, secondsLeft, onSubmitted, onError }) {
 
   return (
     <>
-      {timer}
-      <h2 id="pay-title" className="ticket__pay-title">Pay with your mobile wallet</h2>
+      <div className="pay-head">
+        <div>
+          <p className="collect__eyebrow">Payment</p>
+          <h2 id="pay-title" className="pay-head__title">Pay with your wallet</h2>
+        </div>
+        {timer}
+      </div>
 
       {accounts.length > 1 && (
         <div className="pay-options" role="radiogroup" aria-label="Wallet">
@@ -402,20 +407,9 @@ function WalletTransfer({ booking, secondsLeft, onSubmitted, onError }) {
         </div>
       )}
 
-      <div className="no-refund" role="note">
-        <Icon name="alert" className="no-refund__icon" />
-        <div>
-          <p className="no-refund__title">No refunds or cancellations</p>
-          <p>
-            Cinemas don&apos;t refund tickets, so once you pay this booking can&apos;t be cancelled or refunded.
-            Check the film, date, time and seats above before you send the money.
-          </p>
-        </div>
-      </div>
-
-      <ol className="pay-steps">
+      <ol className="pay-steps pay-steps--split">
         <li>
-          <p className="pay-steps__title">Send <strong>{formatMoney(amount)}</strong> from your {label} app to:</p>
+          <p className="pay-steps__title">Send <strong>{formatMoney(amount)}</strong> from your {label} app to</p>
           <div className="pay-account">
             <div>
               <span className="pay-account__label">{label} account</span>
@@ -431,7 +425,7 @@ function WalletTransfer({ booking, secondsLeft, onSubmitted, onError }) {
           </p>
         </li>
         <li>
-          <p className="pay-steps__title">Enter the details from your payment SMS:</p>
+          <p className="pay-steps__title">Enter the details from your payment SMS</p>
           <form className="ticket__pay-form" onSubmit={submit} noValidate>
             <FormField label={`Your ${label} number`} error={errors.payer} hint="The number you sent the money from">
               <input
@@ -456,26 +450,37 @@ function WalletTransfer({ booking, secondsLeft, onSubmitted, onError }) {
                 onChange={(e) => setTid(e.target.value)}
               />
             </FormField>
-            <div className="no-refund__agree">
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={agreed}
-                  onChange={(e) => {
-                    setAgreed(e.target.checked);
-                    setErrors((er) => ({ ...er, agree: undefined }));
-                  }}
-                />
-                <span>I understand these tickets are <strong>non-refundable</strong> and can&apos;t be cancelled once paid.</span>
-              </label>
-              {errors.agree && <p className="no-refund__error" role="alert">{errors.agree}</p>}
-            </div>
-            <Button size="lg" type="submit" disabled={busy}>
-              {busy ? 'Sending…' : "I've sent the money"}
-            </Button>
           </form>
         </li>
       </ol>
+
+      {/* no refunds: the rule, then the tick that confirms it, in one strip */}
+      <div className={`no-refund ${errors.agree ? 'has-error' : ''}`} role="group" aria-labelledby="no-refund-title">
+        <p className="no-refund__line">
+          <Icon name="alert" className="no-refund__icon" />
+          <span>
+            <strong id="no-refund-title">No refunds or cancellations.</strong>{' '}
+            Cinemas don&apos;t refund tickets, so once you pay this booking can&apos;t be cancelled or refunded.
+            Check the film, date, time and seats above before you send the money.
+          </span>
+        </p>
+        <label className="no-refund__agree">
+          <input
+            type="checkbox"
+            checked={agreed}
+            onChange={(e) => {
+              setAgreed(e.target.checked);
+              setErrors((er) => ({ ...er, agree: undefined }));
+            }}
+          />
+          <span>I understand these tickets are <strong>non-refundable</strong> and can&apos;t be cancelled once paid.</span>
+        </label>
+        {errors.agree && <p className="no-refund__error" role="alert">{errors.agree}</p>}
+      </div>
+
+      <Button size="lg" onClick={submit} disabled={busy}>
+        {busy ? 'Sending…' : "I've sent the money"}
+      </Button>
       <p className="ticket__demo-note">
         Never share your wallet PIN or OTP. MovieBuddy confirms your ticket once the payment reaches our account.
       </p>

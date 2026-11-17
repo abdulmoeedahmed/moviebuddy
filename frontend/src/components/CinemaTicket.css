@@ -212,14 +212,17 @@
 /* ----------------------------------------------------------------- stamp -- */
 .cticket__stamp {
   position: absolute;
-  right: calc(var(--stub) + 26px);
-  bottom: 24px;
-  padding: 6px 12px;
+  right: calc(var(--stub) / 2);
+  bottom: 84px;
+  translate: 50% 0;
+  padding: 5px 10px;
+  background: var(--paper);
+  white-space: nowrap;
   border: 2.5px solid currentColor;
   border-radius: 6px;
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: 0.95rem;
+  font-size: 0.78rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent);
@@ -282,5 +285,5 @@
     background-size: 9px 1.5px;
     background-repeat: repeat-x;
   }
-  .cticket__stamp { right: 22px; bottom: 214px; }
+  .cticket__stamp { right: 50%; bottom: 46px; }
 }
