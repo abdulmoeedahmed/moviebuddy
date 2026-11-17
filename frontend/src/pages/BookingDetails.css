@@ -366,3 +366,39 @@
 .no-refund__error { font-size: 0.76rem; color: #ff8a7a; }
 .ticket__demo-note { text-align: center; font-size: 0.72rem; color: var(--faint); }
 .pay-account__number { white-space: nowrap; font-size: clamp(1.05rem, 4.6vw, 1.3rem); }
+
+/* Less to read: short tips as tags, the no-refund reason folds out on "Why?",
+   the waiting steps sit in one row. Text stays at a normal, readable size. */
+.pay-tips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.pay-tips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.pay-tips li span { color: var(--faint); }
+.pay-tips svg { width: 13px; height: 13px; color: var(--accent); }
+.pay-tips strong { color: var(--text); font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; }
+
+.no-refund__more summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 0.88rem;
+  color: var(--text);
+}
+.no-refund__more summary::-webkit-details-marker { display: none; }
+.no-refund__why { margin-left: auto; font-size: 0.76rem; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.no-refund__more[open] .no-refund__why { opacity: 0.6; }
+.no-refund__more p { margin-top: 6px; padding-left: 23px; font-size: 0.82rem; line-height: 1.5; color: var(--muted); }
+.no-refund__agree { font-size: 0.88rem; }
+.ticket__demo-note { font-size: 0.76rem; color: var(--muted); }
+
+.verify__steps { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.verify__steps li + li::before { content: '→'; margin-right: 12px; color: var(--faint); font-weight: 400; }

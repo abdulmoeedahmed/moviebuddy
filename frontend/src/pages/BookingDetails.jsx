@@ -215,20 +215,20 @@ export default function BookingDetails() {
               </span>
               <div>
                 <p className="verify__title">Verifying your payment<span className="verify__dots" aria-hidden="true" /></p>
-                <p className="verify__sub">Usually a few minutes. Stay here: this page updates by itself.</p>
+                <p className="verify__sub">Usually a few minutes · this page updates by itself</p>
               </div>
             </div>
 
             <div className="verify__bar" aria-hidden="true"><span /></div>
 
             <ol className="verify__steps">
-              <li className="is-done"><Icon name="check" className="verify__icon" /> Payment sent from your {method}</li>
-              <li className="is-now"><span className="verify__pulse" aria-hidden="true" /> MovieBuddy is checking the money arrived</li>
-              <li><span className="verify__todo" aria-hidden="true" /> Your ticket is confirmed</li>
+              <li className="is-done"><Icon name="check" className="verify__icon" /> Sent</li>
+              <li className="is-now"><span className="verify__pulse" aria-hidden="true" /> Checking</li>
+              <li><span className="verify__todo" aria-hidden="true" /> Confirmed</li>
             </ol>
 
             <p className="ticket__paid">
-              Your seats are held until the show. {method} · from {maskNumber(booking.payer_account)} · Transaction ID{' '}
+              Seats held until the show · {method} {maskNumber(booking.payer_account)} · TID{' '}
               <span className="ticket__txn">{booking.transaction_id}</span>
             </p>
           </div>
@@ -277,21 +277,21 @@ export default function BookingDetails() {
           <ol className="collect__steps">
             <li>
               <span className="collect__num">01</span>
-              <p><strong>Go to {show.cinema.name}</strong> before the show starts.</p>
+              <p><strong>Go to {show.cinema.name}</strong> before the show</p>
             </li>
             <li>
               <span className="collect__num">02</span>
-              <p><strong>Tell the staff your name</strong> and show this booking number.</p>
+              <p><strong>Give your name</strong> and this booking number</p>
             </li>
             <li>
               <span className="collect__num">03</span>
-              <p><strong>Get your printed tickets</strong>, marked with the same number.</p>
+              <p><strong>Collect your printed tickets</strong> with the same number</p>
             </li>
           </ol>
 
           <p className="collect__note">
             <Icon name="alert" className="collect__note-icon" />
-            Keep this number to yourself: it is how the cinema knows the tickets are yours.
+            Keep this number private: it proves the tickets are yours.
           </p>
         </section>
       )}
@@ -409,7 +409,7 @@ function WalletTransfer({ booking, secondsLeft, onSubmitted, onError }) {
 
       <ol className="pay-steps pay-steps--split">
         <li>
-          <p className="pay-steps__title">Send <strong>{formatMoney(amount)}</strong> from your {label} app to</p>
+          <p className="pay-steps__title">Send <strong>{formatMoney(amount)}</strong> to MovieBuddy</p>
           <div className="pay-account">
             <div>
               <span className="pay-account__label">{label} account</span>
@@ -420,14 +420,15 @@ function WalletTransfer({ booking, secondsLeft, onSubmitted, onError }) {
               <Icon name={copied === 'number' ? 'check' : 'copy'} /> {copied === 'number' ? 'Copied' : 'Copy'}
             </Button>
           </div>
-          <p className="pay-steps__hint">
-            Send the exact amount. Add <strong>{booking.booking_ref}</strong> in the note if your app allows it.
-          </p>
+          <ul className="pay-tips">
+            <li><Icon name="check" /> Exact amount only</li>
+            <li><Icon name="ticket" /> Note: <strong>{booking.booking_ref}</strong> <span>(if your app allows)</span></li>
+          </ul>
         </li>
         <li>
-          <p className="pay-steps__title">Enter the details from your payment SMS</p>
+          <p className="pay-steps__title">Then copy these from your payment SMS</p>
           <form className="ticket__pay-form" onSubmit={submit} noValidate>
-            <FormField label={`Your ${label} number`} error={errors.payer} hint="The number you sent the money from">
+            <FormField label={`${label} number you paid from`} error={errors.payer}>
               <input
                 type="tel"
                 inputMode="numeric"
@@ -438,7 +439,7 @@ function WalletTransfer({ booking, secondsLeft, onSubmitted, onError }) {
                 onChange={(e) => setPayer(e.target.value)}
               />
             </FormField>
-            <FormField label="Transaction ID (TID)" error={errors.tid} hint="Shown in the SMS / app receipt after sending">
+            <FormField label="Transaction ID (TID) from the SMS" error={errors.tid}>
               <input
                 type="text"
                 autoCapitalize="characters"
@@ -456,14 +457,17 @@ function WalletTransfer({ booking, secondsLeft, onSubmitted, onError }) {
 
       {/* no refunds: the rule, then the tick that confirms it, in one strip */}
       <div className={`no-refund ${errors.agree ? 'has-error' : ''}`} role="group" aria-labelledby="no-refund-title">
-        <p className="no-refund__line">
-          <Icon name="alert" className="no-refund__icon" />
-          <span>
-            <strong id="no-refund-title">No refunds or cancellations.</strong>{' '}
+        <details className="no-refund__more">
+          <summary>
+            <Icon name="alert" className="no-refund__icon" />
+            <strong id="no-refund-title">No refunds or cancellations</strong>
+            <span className="no-refund__why">Why?</span>
+          </summary>
+          <p>
             Cinemas don&apos;t refund tickets, so once you pay this booking can&apos;t be cancelled or refunded.
             Check the film, date, time and seats above before you send the money.
-          </span>
-        </p>
+          </p>
+        </details>
         <label className="no-refund__agree">
           <input
             type="checkbox"
@@ -473,7 +477,7 @@ function WalletTransfer({ booking, secondsLeft, onSubmitted, onError }) {
               setErrors((er) => ({ ...er, agree: undefined }));
             }}
           />
-          <span>I understand these tickets are <strong>non-refundable</strong> and can&apos;t be cancelled once paid.</span>
+          <span>I understand: once paid, <strong>no refunds or cancellations</strong>.</span>
         </label>
         {errors.agree && <p className="no-refund__error" role="alert">{errors.agree}</p>}
       </div>
@@ -482,7 +486,7 @@ function WalletTransfer({ booking, secondsLeft, onSubmitted, onError }) {
         {busy ? 'Sending…' : "I've sent the money"}
       </Button>
       <p className="ticket__demo-note">
-        Never share your wallet PIN or OTP. MovieBuddy confirms your ticket once the payment reaches our account.
+        Never share your PIN or OTP · Your ticket is confirmed once the money arrives
       </p>
     </>
   );
