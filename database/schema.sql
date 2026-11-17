@@ -204,6 +204,8 @@ CREATE TABLE bookings (
   payment_note         VARCHAR(200),      -- e.g. why a payment was rejected
   confirmed_at  TIMESTAMPTZ,
   cancelled_at  TIMESTAMPTZ,
+  checked_in_at TIMESTAMPTZ,                -- first scan of the e-ticket QR at the door
+  checked_in_by BIGINT REFERENCES users (id) ON DELETE SET NULL,
   created_at    TIMESTAMPTZ   NOT NULL DEFAULT now(),
   updated_at    TIMESTAMPTZ   NOT NULL DEFAULT now(),
   -- Lets booking_seats reference (id, show_id) so a seat row can't point at a different show.

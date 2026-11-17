@@ -4,6 +4,7 @@ import Button from '../components/Button.jsx';
 import FormField from '../components/FormField.jsx';
 import Icon from '../components/Icon.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
+import TicketQr from '../components/TicketQr.jsx';
 import Toast from '../components/Toast.jsx';
 import LoadingState, { ErrorState } from '../components/LoadingState.jsx';
 import useApi from '../hooks/useApi.js';
@@ -193,7 +194,11 @@ export default function BookingDetails() {
 
         {booking.status === 'confirmed' && (
           <div className="ticket__notice ticket__notice--ok">
-            <p>Show this reference at the cinema entrance.</p>
+            {booking.ticket_code ? (
+              <TicketQr code={booking.ticket_code} bookingRef={booking.booking_ref} checkedInAt={booking.checked_in_at} />
+            ) : (
+              <p>Show this reference at the cinema entrance.</p>
+            )}
             <p className="ticket__paid">
               Paid by {method}
               {booking.payer_account && ` · ${maskNumber(booking.payer_account)}`}

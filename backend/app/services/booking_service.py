@@ -25,6 +25,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import get_settings
+from app.core.tickets import ticket_code
 from app.core.exceptions import (
     BusinessRuleError,
     ConflictError,
@@ -101,6 +102,8 @@ def to_booking_out(booking: Booking, show_counts: tuple[int, int]) -> BookingOut
         cancelled_at=booking.cancelled_at,
         created_at=booking.created_at,
         can_cancel=can_cancel(booking),
+        ticket_code=ticket_code(booking.booking_ref) if booking.status == "confirmed" else None,
+        checked_in_at=booking.checked_in_at,
     )
 
 

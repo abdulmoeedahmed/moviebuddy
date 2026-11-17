@@ -34,6 +34,10 @@ export const adminApi = {
   approvePayment: (ref) => api(`/bookings/${ref}/approve`, { method: 'POST' }),
   rejectPayment: (ref, reason) => api(`/bookings/${ref}/reject`, { method: 'POST', body: { reason } }),
 
+  // Door check: scanned e-ticket QR codes
+  checkTicket: (code) => api('/admin/tickets/check', { method: 'POST', body: { code } }),
+  admitTicket: (code) => api('/admin/tickets/admit', { method: 'POST', body: { code } }),
+
   // MovieBuddy's wallets (where customers send money)
   paymentAccounts: () => api('/admin/payment-accounts'),
   savePaymentAccount: (method, data) => api(`/admin/payment-accounts/${method}`, { method: 'PUT', body: data }),

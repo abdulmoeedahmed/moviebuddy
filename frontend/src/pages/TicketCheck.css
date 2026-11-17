@@ -1,0 +1,36 @@
+/* Door check page: big, unmistakable result for staff on a phone. */
+.tcheck { display: grid; justify-items: center; padding-bottom: 60px; }
+.tcheck__card {
+  width: min(520px, 100%);
+  display: grid;
+  gap: 14px;
+  padding: 28px 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  text-align: center;
+}
+.tcheck__card--ok { border-color: #2fa86e; box-shadow: inset 0 6px 0 #2fa86e; }
+.tcheck__card--bad { border-color: #e2483d; box-shadow: inset 0 6px 0 #e2483d; }
+.tcheck__verdict { display: grid; justify-items: center; gap: 8px; }
+.tcheck__big-icon { width: 54px; height: 54px; margin: 0 auto; }
+.tcheck__card--ok .tcheck__big-icon { color: #3fd08a; }
+.tcheck__card--bad .tcheck__big-icon { color: #ff6b5f; }
+.tcheck__title { font-size: 1.8rem; font-weight: 800; letter-spacing: -0.02em; }
+.tcheck__text { font-size: 1rem; color: var(--text); }
+.tcheck__small { font-size: 0.85rem; color: var(--muted); }
+.tcheck__small a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.tcheck__details {
+  display: grid;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  text-align: left;
+}
+.tcheck__details div { display: grid; grid-template-columns: 74px 1fr; gap: 10px; }
+.tcheck__details dt { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); padding-top: 2px; }
+.tcheck__details dd { margin: 0; font-size: 0.95rem; color: var(--text); }
+.tcheck__ref { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; letter-spacing: 0.1em; }
+.tcheck__card .btn { width: 100%; }
