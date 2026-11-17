@@ -32,8 +32,6 @@ class Settings(BaseSettings):
     jwt_secret_key: str = Field(min_length=32)
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
-    # Door staff can only check tickets, so they stay signed in for a whole shift
-    staff_token_expire_minutes: int = 720
 
     # Cinema operations
     timezone: str = "Asia/Karachi"            # local time used for "shows on date X"

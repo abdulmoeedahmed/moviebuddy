@@ -71,7 +71,7 @@ class UserOut(BaseModel):
     full_name: str
     email: str
     phone: str | None
-    role: Literal["customer", "admin", "staff"]
+    role: Literal["customer", "admin"]
     is_active: bool
     created_at: datetime
 
@@ -81,32 +81,3 @@ class TokenOut(BaseModel):
     token_type: Literal["bearer"] = "bearer"
     expires_in: int = Field(description="Lifetime in seconds")
     user: UserOut
-
-
-class StaffCreate(BaseModel):
-    """Admin creates a door-staff account (ticket checks only)."""
-    full_name: str = Field(min_length=2, max_length=100, examples=["Gate staff - Nueplex DHA"])
-    email: EmailStr
-    password: str = Field(min_length=8, description="Temporary password the admin gives to the staff member")
-
-    @field_validator("full_name")
-    @classmethod
-    def strip_name(cls, v: str) -> str:
-        v = " ".join(v.split())
-        if len(v) < 2:
-            raise ValueError("must be at least 2 characters")
-        return v
-
-    @field_validator("email")
-    @classmethod
-    def lower_email(cls, v: str) -> str:
-        return v.lower()
-
-    @field_validator("password")
-    @classmethod
-    def check_password(cls, v: str) -> str:
-        return _validate_password(v)
-
-
-class StaffUpdate(BaseModel):
-    is_active: bool

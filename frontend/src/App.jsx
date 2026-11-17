@@ -21,11 +21,6 @@ import AdminCinemas from './pages/admin/AdminCinemas.jsx';
 import AdminShows from './pages/admin/AdminShows.jsx';
 import AdminBookings from './pages/admin/AdminBookings.jsx';
 import AdminPayments from './pages/admin/AdminPayments.jsx';
-import AdminTickets from './pages/admin/AdminTickets.jsx';
-import AdminStaff from './pages/admin/AdminStaff.jsx';
-import Door from './pages/Door.jsx';
-import RequireDoor from './components/RequireDoor.jsx';
-import TicketCheck from './pages/TicketCheck.jsx';
 
 /**
  * App shell: router + auth provider + the layout every page shares.
@@ -57,8 +52,6 @@ export default function App() {
               <Route path="/bookings" element={<RequireAuth><MyBookings /></RequireAuth>} />
               <Route path="/bookings/:ref" element={<RequireAuth><BookingDetails /></RequireAuth>} />
               <Route path="/login" element={<Login />} />
-              <Route path="/t/:code" element={<TicketCheck />} />
-              <Route path="/door" element={<RequireDoor><Door /></RequireDoor>} />
               <Route path="/admin" element={<RequireAdmin><AdminLayout /></RequireAdmin>}>
                 <Route index element={<AdminOverview />} />
                 <Route path="movies" element={<AdminMovies />} />
@@ -66,8 +59,6 @@ export default function App() {
                 <Route path="shows" element={<AdminShows />} />
                 <Route path="bookings" element={<AdminBookings />} />
                 <Route path="payments" element={<AdminPayments />} />
-                <Route path="tickets" element={<AdminTickets />} />
-                <Route path="staff" element={<AdminStaff />} />
               </Route>
               <Route path="*" element={<NotFound />} />
             </Routes>

@@ -34,15 +34,6 @@ export const adminApi = {
   approvePayment: (ref) => api(`/bookings/${ref}/approve`, { method: 'POST' }),
   rejectPayment: (ref, reason) => api(`/bookings/${ref}/reject`, { method: 'POST', body: { reason } }),
 
-  // Door check: scanned e-ticket QR codes (door staff and admins)
-  checkTicket: (code) => api('/door/tickets/check', { method: 'POST', body: { code } }),
-  admitTicket: (code) => api('/door/tickets/admit', { method: 'POST', body: { code } }),
-
-  // Door-staff accounts (can only check tickets)
-  listStaff: () => api('/admin/staff'),
-  createStaff: (data) => api('/admin/staff', { method: 'POST', body: data }),
-  setStaffActive: (id, isActive) => api(`/admin/staff/${id}`, { method: 'PATCH', body: { is_active: isActive } }),
-
   // MovieBuddy's wallets (where customers send money)
   paymentAccounts: () => api('/admin/payment-accounts'),
   savePaymentAccount: (method, data) => api(`/admin/payment-accounts/${method}`, { method: 'PUT', body: data }),

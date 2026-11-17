@@ -107,10 +107,6 @@ class BookingOut(BaseModel):
     cancelled_at: datetime | None
     created_at: datetime
     can_cancel: bool = Field(description="Whether the customer may still cancel this booking")
-    ticket_code: str | None = Field(
-        default=None, description="Signed code for the e-ticket QR; only once the booking is confirmed"
-    )
-    checked_in_at: datetime | None = Field(default=None, description="When the ticket was scanned in at the door")
 
     @field_serializer("total_amount")
     def money(self, v: Decimal) -> float:
