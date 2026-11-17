@@ -1,0 +1,286 @@
+/* ---------------------------------------------------------------------------
+   CinemaTicket: the booking as a printed ticket (dark card stock with orange accents).
+   The paper shape (perforated edges + the two notches where the stub tears
+   off) is one CSS mask; the shadow sits on the wrapper because masks clip it.
+--------------------------------------------------------------------------- */
+.cticket-wrap {
+  --paper: #2a2a2a;
+  --ink: #f6f5f2;
+  --ink-soft: #9c9b97;
+  --rule: rgba(255, 255, 255, 0.12);
+  --stub: 200px;
+  max-width: 760px;
+  margin: 18px auto 0;
+  filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 50px rgba(255, 91, 31, 0.1));
+  animation: cticket-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.cticket {
+  --cut: calc(100% - var(--stub));
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr var(--stub);
+  color: var(--ink);
+  background:
+    radial-gradient(90% 120% at 0% 0%, rgba(255, 91, 31, 0.13), transparent 55%),
+    radial-gradient(60% 90% at 100% 100%, rgba(255, 255, 255, 0.04), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E"),
+    var(--paper);
+  /* perforated top and bottom edges, and the two notches at the tear line */
+  -webkit-mask:
+    radial-gradient(circle 4px at 50% 0, #0000 97%, #000) 0 0 / 13px 100% repeat-x,
+    radial-gradient(circle 4px at 50% 100%, #0000 97%, #000) 0 0 / 13px 100% repeat-x,
+    radial-gradient(circle 15px at var(--cut) 0, #0000 97%, #000),
+    radial-gradient(circle 15px at var(--cut) 100%, #0000 97%, #000);
+  -webkit-mask-composite: source-in;
+  mask:
+    radial-gradient(circle 4px at 50% 0, #0000 97%, #000) 0 0 / 13px 100% repeat-x,
+    radial-gradient(circle 4px at 50% 100%, #0000 97%, #000) 0 0 / 13px 100% repeat-x,
+    radial-gradient(circle 15px at var(--cut) 0, #0000 97%, #000),
+    radial-gradient(circle 15px at var(--cut) 100%, #0000 97%, #000);
+  mask-composite: intersect;
+  overflow: hidden;
+}
+
+/* a soft light passes over the paper once, after the ticket lands */
+.cticket::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.07) 50%, transparent 65%);
+  transform: translateX(-100%);
+  animation: cticket-sheen 1.6s 0.7s ease-in-out both;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ main -- */
+.cticket__main {
+  position: relative;
+  display: grid;
+  gap: 22px;
+  padding: 26px 30px 28px;
+  min-width: 0;
+}
+
+.cticket__top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.cticket__label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.cticket__feature {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+
+/* projector light from the reel across the title */
+.cticket__beam {
+  position: absolute;
+  left: 34px;
+  top: 50%;
+  width: 78%;
+  height: 170%;
+  transform: translateY(-50%);
+  background: linear-gradient(90deg, rgba(255, 91, 31, 0.28), rgba(255, 91, 31, 0.08) 55%, transparent);
+  clip-path: polygon(0 46%, 100% 0, 100% 100%, 0 54%);
+  animation: cticket-beam 5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.cticket__logo {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #151515;
+}
+.cticket__logo svg { width: 44px; height: 44px; }
+.cticket__reel { transform-origin: 12px 12px; animation: cticket-spin 14s linear infinite; }
+.cticket__hole { fill: var(--accent); }
+
+.cticket__titles { position: relative; min-width: 0; }
+.cticket__movie {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.7rem, 4.6vw, 2.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.cticket__grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 16px 24px;
+  margin: 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+.cticket__grid dt {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.cticket__grid dd { margin: 3px 0 0; font-weight: 700; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.01em; }
+.cticket__grid .cticket__small { margin-top: 1px; font-size: 0.76rem; font-weight: 600; text-transform: none; color: var(--ink-soft); }
+
+.cticket__seats { display: flex; flex-wrap: wrap; gap: 5px; }
+.cticket__seats span {
+  padding: 2px 7px;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  font-size: 0.8rem;
+}
+
+/* ------------------------------------------------------------------ stub -- */
+.cticket__stub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 26px 18px 22px;
+  text-align: center;
+  /* the tear line */
+  background-image: linear-gradient(rgba(255, 255, 255, 0.28) 55%, transparent 0);
+  background-size: 1.5px 9px;
+  background-repeat: repeat-y;
+  background-position: left top;
+}
+
+.cticket__stub-logo {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: #151515;
+}
+.cticket__stub-logo svg { width: 18px; height: 18px; }
+.cticket__stub-logo .cticket__hole { fill: var(--accent); }
+
+.cticket__ref {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+.cticket__stub-film {
+  max-width: 100%;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cticket__barcode { width: 140px; height: 38px; margin-top: 8px; fill: var(--ink); }
+.cticket__brand { font-size: 0.62rem; letter-spacing: 0.04em; }
+.cticket__brand span { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; }
+.cticket__brand em { font-family: var(--font-serif); font-size: 0.95rem; color: var(--accent); }
+
+/* ----------------------------------------------------------------- stamp -- */
+.cticket__stamp {
+  position: absolute;
+  right: calc(var(--stub) + 26px);
+  bottom: 24px;
+  padding: 6px 12px;
+  border: 2.5px solid currentColor;
+  border-radius: 6px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  opacity: 0.85;
+  transform: rotate(-8deg);
+  animation: cticket-stamp 0.45s 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.cticket__stamp--cancelled,
+.cticket__stamp--refunded,
+.cticket__stamp--rejected { color: #e05a4f; }
+
+.cticket-wrap.is-void .cticket__main,
+.cticket-wrap.is-void .cticket__stub { filter: grayscale(1); opacity: 0.6; }
+
+/* ------------------------------------------------------------ animation -- */
+@keyframes cticket-in {
+  from { opacity: 0; transform: translateY(22px) rotate(-1.2deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes cticket-sheen { to { transform: translateX(100%); } }
+@keyframes cticket-beam { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+@keyframes cticket-spin { to { transform: rotate(360deg); } }
+@keyframes cticket-stamp {
+  from { opacity: 0; transform: rotate(-8deg) scale(1.6); }
+  to { opacity: 0.85; transform: rotate(-8deg) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cticket-wrap, .cticket::after, .cticket__beam, .cticket__reel, .cticket__stamp { animation: none; }
+  .cticket::after { display: none; }
+}
+
+/* ---------------------------------------------- phones: stub goes below -- */
+@media (max-width: 640px) {
+  .cticket-wrap { --stub: 0px; }
+  .cticket {
+    --cutY: calc(100% - 196px);
+    grid-template-columns: 1fr;
+    -webkit-mask:
+      radial-gradient(circle 4px at 0 50%, #0000 97%, #000) 0 0 / 100% 13px repeat-y,
+      radial-gradient(circle 4px at 100% 50%, #0000 97%, #000) 0 0 / 100% 13px repeat-y,
+      radial-gradient(circle 14px at 0 var(--cutY), #0000 97%, #000),
+      radial-gradient(circle 14px at 100% var(--cutY), #0000 97%, #000);
+    -webkit-mask-composite: source-in;
+    mask:
+      radial-gradient(circle 4px at 0 50%, #0000 97%, #000) 0 0 / 100% 13px repeat-y,
+      radial-gradient(circle 4px at 100% 50%, #0000 97%, #000) 0 0 / 100% 13px repeat-y,
+      radial-gradient(circle 14px at 0 var(--cutY), #0000 97%, #000),
+      radial-gradient(circle 14px at 100% var(--cutY), #0000 97%, #000);
+    mask-composite: intersect;
+  }
+  .cticket__main { padding: 22px 22px 24px; gap: 18px; }
+  .cticket__logo { width: 54px; height: 54px; }
+  .cticket__logo svg { width: 36px; height: 36px; }
+  .cticket__grid { grid-template-columns: 1fr 1fr; }
+  .cticket__stub {
+    height: 196px;
+    box-sizing: border-box;
+    background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.28) 55%, transparent 0);
+    background-size: 9px 1.5px;
+    background-repeat: repeat-x;
+  }
+  .cticket__stamp { right: 22px; bottom: 214px; }
+}

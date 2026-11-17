@@ -4,12 +4,13 @@ import Button from '../components/Button.jsx';
 import FormField from '../components/FormField.jsx';
 import Icon from '../components/Icon.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
+import CinemaTicket from '../components/CinemaTicket.jsx';
 import Toast from '../components/Toast.jsx';
 import LoadingState, { ErrorState } from '../components/LoadingState.jsx';
 import useApi from '../hooks/useApi.js';
 import useCountdown from '../hooks/useCountdown.js';
 import { bookingsApi, paymentsApi } from '../api/moviebuddy.js';
-import { formatDateTime, formatMoney, hallLabel, seatList } from '../utils/format.js';
+import { formatDateTime, formatMoney } from '../utils/format.js';
 import './BookingDetails.css';
 
 export const PAYMENT_LABELS = {
@@ -123,29 +124,25 @@ export default function BookingDetails() {
     <div className="booking-page container page-top">
       <Link className="back-link" to="/bookings">← My bookings</Link>
 
-      <article className={`ticket ticket--${booking.status}`}>
-        <header className="ticket__header">
-          <div>
-            <p className="ticket__eyebrow">Booking reference</p>
-            <p className="ticket__ref">{booking.booking_ref}</p>
-          </div>
-          <StatusBadge status={booking.status} payment={booking.payment_status} />
-        </header>
+      <CinemaTicket booking={booking} />
 
+      <div className={`booking-panels ${booking.status === 'confirmed' ? 'is-split' : ''}`}>
+      <article className={`ticket ticket--${booking.status}`}>
         <div className="ticket__body">
-          <h1 className="ticket__movie">{show.movie.title}</h1>
-          <dl className="ticket__grid">
-            <div><dt>When</dt><dd>{formatDateTime(show.starts_at)}</dd></div>
-            <div><dt>Where</dt><dd>{show.cinema.name}, {show.cinema.area}, {show.cinema.city}</dd></div>
-            <div><dt>Hall</dt><dd>{hallLabel(show.hall)}</dd></div>
-            <div><dt>Seats</dt><dd>{seatList(booking.seats)}</dd></div>
-          </dl>
+          <p className="collect__eyebrow">Receipt</p>
+          <div className="ticket__order-head">
+            <h2 className="ticket__order-title">Your order</h2>
+            <StatusBadge status={booking.status} payment={booking.payment_status} />
+          </div>
 
           <table className="ticket__prices">
             <tbody>
               {booking.seats.map((s) => (
                 <tr key={s.seat_id}>
-                  <td>{s.label} <span>{s.seat_type}</span></td>
+                  <td>
+                    <span className="ticket__seat">{s.label}</span>
+                    <span className="ticket__seat-type">{s.seat_type}</span>
+                  </td>
                   <td>{formatMoney(s.price)}</td>
                 </tr>
               ))}
@@ -157,6 +154,14 @@ export default function BookingDetails() {
               </tr>
             </tfoot>
           </table>
+
+          {booking.status === 'confirmed' && (
+            <p className="ticket__paid ticket__paid--order">
+              Paid by {method}
+              {booking.payer_account && ` · ${maskNumber(booking.payer_account)}`}
+              {booking.transaction_id && <> · Transaction ID <span className="ticket__txn">{booking.transaction_id}</span></>}
+            </p>
+          )}
         </div>
 
         {unpaid && (
@@ -191,26 +196,6 @@ export default function BookingDetails() {
           </div>
         )}
 
-        {booking.status === 'confirmed' && (
-          <div className="ticket__notice ticket__notice--ok">
-            <div className="pickup">
-              <p className="pickup__title">Collect your tickets at the cinema</p>
-              <p className="pickup__label">Your booking number</p>
-              <p className="pickup__ref">{booking.booking_ref}</p>
-              <ol className="pickup__steps">
-                <li>Go to {show.cinema.name} before the show.</li>
-                <li>Tell the staff your name and show them this booking number.</li>
-                <li>They hand you your printed tickets, marked with the same number.</li>
-              </ol>
-              <p className="pickup__warn">Keep this number to yourself: it is how the cinema knows the tickets are yours.</p>
-            </div>
-            <p className="ticket__paid">
-              Paid by {method}
-              {booking.payer_account && ` · ${maskNumber(booking.payer_account)}`}
-              {booking.transaction_id && <> · Transaction ID <span className="ticket__txn">{booking.transaction_id}</span></>}
-            </p>
-          </div>
-        )}
         {booking.status === 'cancelled' && booking.payment_status === 'rejected' && (
           <div className="ticket__notice">
             <p><strong>Payment not verified.</strong> {booking.payment_note}</p>
@@ -240,6 +225,39 @@ export default function BookingDetails() {
           </footer>
         )}
       </article>
+
+      {booking.status === 'confirmed' && (
+        <section className="collect" aria-labelledby="collect-title">
+          <p className="collect__eyebrow">At the cinema</p>
+          <h2 id="collect-title" className="collect__title">Collect your tickets</h2>
+
+          <div className="collect__code">
+            <span className="collect__code-label">Booking number</span>
+            <span className="collect__code-value">{booking.booking_ref}</span>
+          </div>
+
+          <ol className="collect__steps">
+            <li>
+              <span className="collect__num">01</span>
+              <p><strong>Go to {show.cinema.name}</strong> before the show starts.</p>
+            </li>
+            <li>
+              <span className="collect__num">02</span>
+              <p><strong>Tell the staff your name</strong> and show this booking number.</p>
+            </li>
+            <li>
+              <span className="collect__num">03</span>
+              <p><strong>Get your printed tickets</strong>, marked with the same number.</p>
+            </li>
+          </ol>
+
+          <p className="collect__note">
+            <Icon name="alert" className="collect__note-icon" />
+            Keep this number to yourself: it is how the cinema knows the tickets are yours.
+          </p>
+        </section>
+      )}
+      </div>
 
       <Toast message={toast} onClose={closeToast} duration={4000} />
     </div>
