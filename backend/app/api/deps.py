@@ -63,3 +63,13 @@ def require_admin(user: CurrentUser) -> User:
 
 
 AdminUser = Annotated[User, Depends(require_admin)]
+
+
+def require_door_access(user: CurrentUser) -> User:
+    """Door staff or admins: the only people who may check and admit e-tickets."""
+    if not user.can_check_tickets:
+        raise PermissionDeniedError("Only cinema door staff can check tickets.")
+    return user
+
+
+DoorUser = Annotated[User, Depends(require_door_access)]

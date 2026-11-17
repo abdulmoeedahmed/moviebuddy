@@ -47,7 +47,7 @@ CREATE TABLE users (
                  CHECK (phone IS NULL OR phone ~ '^\+?[0-9 \-]{7,20}$'),
   password_hash  VARCHAR(255) NOT NULL,           -- bcrypt/argon2 hash, never plain text
   role           VARCHAR(20)  NOT NULL DEFAULT 'customer'
-                 CHECK (role IN ('customer', 'admin')),
+                 CHECK (role IN ('customer', 'admin', 'staff')),   -- staff: door ticket checks only
   is_active      BOOLEAN      NOT NULL DEFAULT TRUE,
   created_at     TIMESTAMPTZ  NOT NULL DEFAULT now(),
   updated_at     TIMESTAMPTZ  NOT NULL DEFAULT now()

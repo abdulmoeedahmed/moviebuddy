@@ -43,10 +43,12 @@ export default function Login() {
           phone: form.phone || null,
           password: form.password,
         });
+        navigate(next, { replace: true });
       } else {
-        await login(form.email, form.password);
+        const signedIn = await login(form.email, form.password);
+        // door staff go straight to the ticket check unless a QR link sent them here
+        navigate(signedIn?.role === 'staff' && next === '/' ? '/door' : next, { replace: true });
       }
-      navigate(next, { replace: true });
     } catch (err) {
       const fields = err.fieldErrors ?? {};
       if (Object.keys(fields).length) setErrors(fields);

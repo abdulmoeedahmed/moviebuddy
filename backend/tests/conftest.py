@@ -108,6 +108,12 @@ def customer_headers(client, db_conn):
 
 
 @pytest.fixture
+def staff_headers(client, db_conn):
+    _insert_user(db_conn, "door@example.com", "DoorPass1", "staff")
+    return {"Authorization": f"Bearer {_login(client, 'door@example.com', 'DoorPass1')}"}
+
+
+@pytest.fixture
 def customer2_headers(client, db_conn):
     _insert_user(db_conn, "other@example.com", "OtherPass1", "customer")
     return {"Authorization": f"Bearer {_login(client, 'other@example.com', 'OtherPass1')}"}

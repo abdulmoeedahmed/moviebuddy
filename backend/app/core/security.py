@@ -38,7 +38,8 @@ def verify_password(password: str, password_hash: str | None) -> bool:
 def create_access_token(user_id: int, role: str) -> tuple[str, int]:
     """Return (token, lifetime_in_seconds)."""
     settings = get_settings()
-    expires_in = settings.access_token_expire_minutes * 60
+    minutes = settings.staff_token_expire_minutes if role == "staff" else settings.access_token_expire_minutes
+    expires_in = minutes * 60
     now = datetime.now(timezone.utc)
     payload = {
         "sub": str(user_id),

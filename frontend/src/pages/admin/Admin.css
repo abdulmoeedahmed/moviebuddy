@@ -203,3 +203,6 @@
 .tickets-steps { margin: 12px 0 0; padding-left: 1.2em; display: grid; gap: 8px; color: var(--muted); line-height: 1.55; }
 .tickets-steps strong { color: var(--text); }
 .tickets-note { margin-top: 12px; font-size: 0.85rem; color: var(--faint); }
+
+/* /door: the check-tickets page for door staff, outside the dashboard */
+.door-page { max-width: 720px; }

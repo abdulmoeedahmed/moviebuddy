@@ -12,6 +12,7 @@ const SECTIONS = [
   { to: '/admin/bookings', label: 'Bookings', icon: 'ticket' },
   { to: '/admin/payments', label: 'Payments', icon: 'phone' },
   { to: '/admin/tickets', label: 'Check tickets', icon: 'ticket' },
+  { to: '/admin/staff', label: 'Door staff', icon: 'user' },
 ];
 
 /**

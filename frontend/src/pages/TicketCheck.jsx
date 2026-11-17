@@ -5,12 +5,12 @@ import Icon from '../components/Icon.jsx';
 import LoadingState from '../components/LoadingState.jsx';
 import { adminApi } from '../api/admin.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { formatDateTime, hallLabel, seatList } from '../utils/format.js';
+import { formatDateTime } from '../utils/format.js';
 import './TicketCheck.css';
 
 /**
  * Door check: the page a ticket's QR opens (/t/<code>).
- * Staff (admin accounts) see whether the ticket is valid and tap "Admit";
+ * Door staff and admins see whether the ticket is valid and tap "Admit";
  * the first admit marks it used, so a copy of the same QR shows "Already used".
  * Anyone else (e.g. the customer scanning their own QR) gets a short note.
  */
@@ -27,7 +27,7 @@ export default function TicketCheck() {
   const { code } = useParams();
   const location = useLocation();
   const { user, checking } = useAuth();
-  const isStaff = user?.role === 'admin';
+  const isStaff = user?.role === 'admin' || user?.role === 'staff';
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -91,11 +91,11 @@ export default function TicketCheck() {
 
         {b && (
           <dl className="tcheck__details">
-            <div><dt>Film</dt><dd>{b.show.movie.title}</dd></div>
-            <div><dt>Show</dt><dd>{formatDateTime(b.show.starts_at)}</dd></div>
-            <div><dt>Cinema</dt><dd>{b.show.cinema.name} · {hallLabel(b.show.hall)}</dd></div>
-            <div><dt>Seats</dt><dd>{seatList(b.seats)}</dd></div>
-            <div><dt>Name</dt><dd>{b.customer.full_name}</dd></div>
+            <div><dt>Film</dt><dd>{b.movie_title}</dd></div>
+            <div><dt>Show</dt><dd>{formatDateTime(b.starts_at)}</dd></div>
+            <div><dt>Cinema</dt><dd>{b.cinema_name} · {b.hall_name}</dd></div>
+            <div><dt>Seats</dt><dd>{b.seats.join(', ')}</dd></div>
+            <div><dt>Name</dt><dd>{b.customer_name}</dd></div>
             <div><dt>Booking</dt><dd className="tcheck__ref">{b.booking_ref}</dd></div>
           </dl>
         )}
@@ -106,7 +106,7 @@ export default function TicketCheck() {
           </Button>
         )}
         <p className="tcheck__small">
-          <Link to="/admin/tickets">Check another ticket</Link>
+          <Link to="/door">Check another ticket</Link>
         </p>
       </div>
     </section>

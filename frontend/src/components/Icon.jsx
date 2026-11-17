@@ -71,6 +71,12 @@ const PATHS = {
       <path d="M14.5 6.5v11" strokeDasharray="1.6 2" />
     </>
   ),
+  user: (
+    <>
+      <circle cx="12" cy="8.5" r="3.5" />
+      <path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" />
+    </>
+  ),
 };
 
 export default function Icon({ name, label, className = '', size }) {

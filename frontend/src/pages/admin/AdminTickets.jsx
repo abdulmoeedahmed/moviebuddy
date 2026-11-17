@@ -4,8 +4,9 @@ import Button from '../../components/Button.jsx';
 import FormField from '../../components/FormField.jsx';
 
 /**
- * Admin -> Check tickets: how door staff check e-tickets, plus a box to type or
- * paste a code when a QR can't be scanned (cracked screen, low brightness...).
+ * Check tickets (/door for door staff, also Admin -> Check tickets): how to check
+ * e-tickets, plus a box to type or paste a code when a QR can't be scanned
+ * (cracked screen, low brightness...).
  */
 export default function AdminTickets() {
   const navigate = useNavigate();
@@ -37,7 +38,7 @@ export default function AdminTickets() {
       <section className="admin-card">
         <h2>How it works</h2>
         <ol className="tickets-steps">
-          <li>Sign in to MovieBuddy on your phone with a staff (admin) account.</li>
+          <li>Sign in to MovieBuddy on your phone with your door-staff account.</li>
           <li>Point the phone&apos;s normal camera at the customer&apos;s QR code and open the link.</li>
           <li>Green <strong>Valid ticket</strong>: check the film and seats, then tap <strong>Admit</strong>.</li>
           <li>Red <strong>Already used</strong> or <strong>Fake</strong>: do not let them in.</li>

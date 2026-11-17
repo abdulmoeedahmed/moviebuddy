@@ -28,3 +28,8 @@ class User(Base):
     @property
     def is_admin(self) -> bool:
         return self.role == "admin"
+
+    @property
+    def can_check_tickets(self) -> bool:
+        """Door staff and admins may check and admit e-tickets."""
+        return self.role in ("admin", "staff")

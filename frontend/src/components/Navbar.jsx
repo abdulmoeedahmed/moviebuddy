@@ -91,7 +91,14 @@ export default function Navbar() {
               </Link>
             </li>
           ))}
-          {user && (
+          {user?.role === 'staff' && (
+            <li>
+              <NavLink to="/door" className="navbar__link">
+                Check tickets
+              </NavLink>
+            </li>
+          )}
+          {user && user.role !== 'staff' && (
             <li>
               <NavLink to="/bookings" className="navbar__link">
                 My Bookings

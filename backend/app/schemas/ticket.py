@@ -5,8 +5,6 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.schemas.booking import BookingOut
-
 # valid        real, confirmed, not used yet (preview only)
 # admitted     just marked as used by this request
 # already_used scanned before: a copy, or the same person twice
@@ -19,8 +17,21 @@ class TicketScan(BaseModel):
     code: str = Field(min_length=3, max_length=300, description="Code from the QR, or the link it opens")
 
 
+class DoorBooking(BaseModel):
+    """What door staff need to let someone in, and nothing more:
+    no e-mail, phone or payment details."""
+    booking_ref: str
+    status: str
+    customer_name: str
+    movie_title: str
+    starts_at: datetime
+    cinema_name: str
+    hall_name: str
+    seats: list[str]
+
+
 class TicketCheckOut(BaseModel):
     result: TicketResult
     message: str
-    booking: BookingOut | None = Field(description="The booking, unless the code is invalid")
+    booking: DoorBooking | None = Field(description="The booking, unless the code is invalid")
     checked_in_at: datetime | None = Field(description="When the ticket was first scanned in")
