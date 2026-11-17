@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import Button from '../../components/Button.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
@@ -25,7 +25,7 @@ const FILTERS = [
  * Look for the transaction ID in the wallet app, then Approve or Reject.
  */
 export default function AdminBookings() {
-  const { notify } = useOutletContext();
+  const { notify, paymentsVersion } = useOutletContext();
   const [params, setParams] = useSearchParams();
   const filter = params.get('payment') === 'submitted' ? 'payment' : params.get('status') ?? '';
   const [page, setPage] = useState(1);
@@ -35,6 +35,12 @@ export default function AdminBookings() {
     [filter, page]
   );
   const [busyRef, setBusyRef] = useState('');
+
+  // A payment came in or was handled elsewhere: refresh the list by itself
+  useEffect(() => {
+    if (paymentsVersion > 0) reload();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paymentsVersion]);
 
   const setFilter = (value) => {
     setPage(1);

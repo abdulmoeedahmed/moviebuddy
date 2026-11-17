@@ -213,3 +213,16 @@
   color: var(--accent);
   background: var(--accent-soft);
 }
+
+/* count of payments waiting to be checked, on the "Bookings" menu item */
+.admin__badge {
+  margin-left: auto;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-align: center;
+  color: #151515;
+  background: var(--accent);
+}
