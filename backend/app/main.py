@@ -10,7 +10,7 @@ import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
@@ -53,14 +53,47 @@ async def lifespan(_: FastAPI):
             await task
 
 
+# Sent with every response. The website only loads its own code, Google Fonts
+# and poster images; it can't be framed by other sites (clickjacking).
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "Content-Security-Policy": (
+        "default-src 'self'; script-src 'self'; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; "
+        "connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    ),
+}
+
+
 def create_app() -> FastAPI:
     settings = get_settings()
+    production = settings.environment == "production"
     app = FastAPI(
         title=settings.app_name,
         version="0.2.0",
         description="Backend API for MovieBuddy - cinema browsing and ticket booking.",
         lifespan=lifespan,
+        # The interactive API docs are for development only
+        docs_url=None if production else "/docs",
+        redoc_url=None if production else "/redoc",
+        openapi_url=None if production else "/openapi.json",
     )
+
+    @app.middleware("http")
+    async def security_headers(request: Request, call_next):
+        response = await call_next(request)
+        for name, value in SECURITY_HEADERS.items():
+            # /docs (development only) loads Swagger UI from a CDN, so no CSP there
+            if name == "Content-Security-Policy" and request.url.path in ("/docs", "/redoc"):
+                continue
+            response.headers.setdefault(name, value)
+        return response
+
 
     app.add_middleware(
         CORSMiddleware,

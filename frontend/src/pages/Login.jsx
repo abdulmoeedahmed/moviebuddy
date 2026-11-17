@@ -119,5 +119,6 @@ export default function Login() {
 
 /** Only allow same-site paths as redirect targets. */
 function safeNext(value) {
-  return value && value.startsWith('/') && !value.startsWith('//') ? value : '/';
+  // only paths on this site: not //evil.com or /\evil.com (browsers treat \ like /)
+  return value && value.startsWith('/') && !value.startsWith('//') && !value.includes('\\') ? value : '/';
 }

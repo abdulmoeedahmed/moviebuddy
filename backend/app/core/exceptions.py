@@ -51,7 +51,7 @@ class PermissionDeniedError(AppError):
 class BusinessRuleError(AppError):
     """Input is well-formed but breaks a rule that needs other data to check."""
 
-    status_code = status.HTTP_422_UNPROCESSABLE_ENTITY
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
     code = "VALIDATION_ERROR"
 
 
@@ -93,7 +93,7 @@ def register_exception_handlers(app: FastAPI) -> None:
             for err in exc.errors()
         ]
         return JSONResponse(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             content=jsonable_encoder(
                 _error_body("VALIDATION_ERROR", "Request validation failed", details)
             ),

@@ -65,6 +65,14 @@ def clean_tables(test_database):
     yield
 
 
+@pytest.fixture(autouse=True)
+def reset_rate_limits():
+    """Each test starts with fresh sign-in / sign-up counters."""
+    from app.core import rate_limit
+    rate_limit.reset_all()
+    yield
+
+
 @pytest.fixture
 def db_conn():
     """Raw connection for arranging data the API doesn't create yet (cinemas, shows...)."""
