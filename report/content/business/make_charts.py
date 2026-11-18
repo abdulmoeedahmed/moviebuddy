@@ -153,19 +153,34 @@ finish(fig, ax, "chart7_load_test.png", "Still under 1 second with 40 people at 
        "MovieBuddy load test, 15 s per level, 0% errors at every level (backend/benchmarks/load_test.py).")
 print("done")
 
-# 8. Karachi: cinemas closing as audiences fall
+# 8. Karachi: cinemas closing
 fig, ax = plt.subplots(figsize=(9, 4.6))
-rows = [("Capri Cinema", "closed 2023: costs too high"),
-        ("Atrium Cinemas, Saddar", "closed 2024: \"low business\""),
-        ("Universe Cineplex, Seaview", "closed"),
-        ("Bambino Cinema", "not running"),
-        ("Mega Multiplex", "not running")][::-1]
-for y, (name, why) in enumerate(rows):
+rows = [("Capri Cinema", "closed 2023"), ("Atrium Cinemas, Saddar", "closed 2024"),
+        ("Universe Cineplex, Seaview", "closed"), ("Bambino Cinema", "closed"),
+        ("Mega Multiplex", "closed")][::-1]
+for y, (name, when) in enumerate(rows):
     ax.barh(y, 1, color=ORANGE, height=0.6)
     ax.text(0.02, y, name, va="center", color="white", fontsize=11, fontweight="bold")
-    ax.text(1.03, y, why, va="center", color=INK, fontsize=10.5)
-ax.set_xlim(0, 2.0); ax.set_ylim(-0.6, len(rows) - 0.4)
+    ax.text(1.03, y, when, va="center", color=INK, fontsize=10.5)
+ax.set_xlim(0, 1.5); ax.set_ylim(-0.6, len(rows) - 0.4)
 ax.axis("off")
-finish(fig, ax, "chart8_karachi_cinemas_closing.png", "Karachi cinemas shutting down as audiences fall",
+finish(fig, ax, "chart8_karachi_cinemas_closing.png", "Karachi cinemas that have shut down",
        "Sources: Express Tribune, 18 Mar 2025 and 6 Oct 2024; PakistaniCinema.Net, 17 Mar 2025.")
+
+# 9. Karachi: fewer people coming to the cinema
+fig, ax = plt.subplots(figsize=(9, 4.6))
+names = ["Nueplex", "Cinepax"]
+before, after = [100, 100], [50, 77.5]
+w = 0.34
+ax.bar([i - w / 2 - 0.01 for i in range(2)], before, w, color=BLUE, label="2018")
+ax.bar([i + w / 2 + 0.01 for i in range(2)], after, w, color=ORANGE, label="2019")
+for i in range(2):
+    ax.text(i - w / 2, 102, "100", ha="center", color=INK)
+    ax.text(i + w / 2, after[i] + 2, "50 (half)" if i == 0 else "75-80", ha="center", color=INK)
+ax.set_xticks(range(2), names); ax.tick_params(axis="x", length=0)
+ax.set_ylim(0, 120); ax.set_ylabel("Cinema business (2018 = 100)")
+ax.grid(axis="y", color=GRID); ax.set_axisbelow(True)
+ax.legend(frameon=False, loc="upper right")
+finish(fig, ax, "chart9_karachi_audience_falling.png", "Fewer people coming to Karachi's big cinemas",
+       "Source: The News on Sunday (TNS), 2019: Nueplex said business halved vs 2018; Cinepax said it fell 20-25%.")
 print("done 2")
