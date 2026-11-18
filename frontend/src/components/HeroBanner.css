@@ -69,23 +69,31 @@
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
   opacity: 0.75;
+  overflow: hidden;
   animation: hero-fade 1.4s var(--ease-out) 0.4s both;
 }
 .hero__strip-film {
   --frame: calc(var(--disc) * 0.26 * 1.25);
+  --hole: calc(var(--frame) / 4);   /* four sprocket holes per frame, like real 35mm */
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  /* wider than the strip by exactly 8 frames, then slid left by those 8 frames
+     and started again: the patterns repeat every frame, so the loop is seamless */
+  width: calc(100% + var(--frame) * 8);
   background:
     /* sprocket holes, top and bottom */
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0 9px, transparent 9px 20px) 0 7px / 100% 7px no-repeat,
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0 9px, transparent 9px 20px) 0 calc(100% - 7px) / 100% 7px no-repeat,
-    /* frames: lines between them, tinted glass in each */
-    repeating-linear-gradient(90deg, transparent 0 calc(var(--frame) - 4px), #0b0b0b calc(var(--frame) - 4px) var(--frame)) 0 22px / 100% calc(100% - 44px) no-repeat,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0 45%, transparent 45%) 0 7px / var(--hole) 7px repeat-x,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0 45%, transparent 45%) 0 calc(100% - 7px) / var(--hole) 7px repeat-x,
+    /* frames: a dark line between each, tinted glass in each */
+    linear-gradient(90deg, transparent calc(100% - 4px), #0b0b0b calc(100% - 4px)) 0 22px / var(--frame) calc(100% - 44px) repeat-x,
     linear-gradient(180deg, transparent 22px, color-mix(in srgb, var(--tint) 16%, #151515) 22px calc(100% - 22px), transparent calc(100% - 22px)),
     #0e0e0e;
+  will-change: transform;
   animation: strip-run 26s linear infinite;
 }
-@keyframes strip-run { from { background-position-x: 0, 0, 0, 0, 0; } to { background-position-x: -400px, -400px, calc(var(--frame) * -8), 0, 0; } }
+@keyframes strip-run { from { transform: translateX(0); } to { transform: translateX(calc(var(--frame) * -8)); } }
 
 /* ------------------------------------------------------------------ the reel */
 .hero__stage {
