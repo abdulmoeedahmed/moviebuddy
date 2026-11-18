@@ -13,13 +13,14 @@
 | JazzCash monthly users | 21M (Aug 2025) | Profit / Pakistan Today [6] |
 | Online movie ticketing worldwide | US$21.4B (2023) to US$45.8B (2033), 7.9% a year | Market.us [7] |
 | Cinema screens in Pakistan | fell from 150 to 110 (2025); about 500 needed | Dawn [11]; Express Tribune [9] |
-| Cinema audiences in Europe | 959M (2023), 934M (2024), 864M (2025): down two years in a row | UNIC via Filmgrail [12] |
-| Cinema seats filled in Pakistan | only about 20% (2023) | Dawn [13] |
+| Karachi cinemas shut down | Capri (2023), Atrium Saddar (2024, "low business"), Universe Cineplex; Bambino and Mega Multiplex not running | Express Tribune [14][15]; PakistaniCinema.Net [16] |
+| Karachi closures vs other cities | 4 cinemas closed in Karachi in 7 years, 2nd most in Pakistan | Express Tribune, Mar 2025 [14] |
+| Big cinemas still running in Karachi | only 4 (Mar 2025) | PakistaniCinema.Net [16] |
 | New cinemas in Karachi | 3 new cinemas announced in 2026 | Express Tribune, Apr 2026 [10] |
 
 ## Why MovieBuddy is needed
 
-0. **Fewer people are going to the cinema.** Cinema audiences in Europe fell two years in a row (-2.6% in 2024, -5.3% in 2025). In Pakistan, screens fell from 150 to 110 as audiences dropped, and only about 1 seat in 5 is filled (Charts 8-9). Making it easy to find a show and book a seat from your phone helps bring people back.
+0. **Fewer people are going to the cinema in Karachi.** Capri closed in 2023 and Atrium in Saddar in 2024; its owner said it "closed due to low business". Universe Cineplex has also shut, and Bambino and Mega Multiplex are not running. Karachi lost 4 cinemas in 7 years, the second most in Pakistan (Chart 8). Making it easy to find a show and book a seat from your phone helps bring people back.
 1. **People are already online and paying by phone.** Internet users nearly doubled in four years. 92 of every 100 retail payments are now digital, and Easypaisa and JazzCash together have about 40 million monthly users (Charts 1-3).
 2. **Booking a cinema ticket is still scattered.** Every Karachi cinema (Nueplex, Cinepax, CineGold) has its own website. To compare shows you open each one separately, or go to the counter and queue. MovieBuddy puts all of them in one place, with one seat map and one way to pay.
 3. **The world is moving to online tickets.** Online movie ticketing worldwide is forecast to roughly double by 2033 (Chart 4).
@@ -46,8 +47,7 @@
 | chart5_room_to_grow.png | Cinema screens: peak vs needed vs today vs MovieBuddy |
 | chart6_capacity.png | Load needed as MovieBuddy grows vs what one server handled |
 | chart7_load_test.png | Response time as more people use the site at once |
-| chart8_cinema_audience_falling.png | Cinema audiences falling, 2023-2025 (Europe) |
-| chart9_pakistan_screens_falling.png | Screens in Pakistan fell from 150 to 110 |
+| chart8_karachi_cinemas_closing.png | Karachi cinemas that shut down as audiences fell |
 
 Chart 6 is an estimate. It assumes about 25% of seats are sold, 10%, 15% and then 20% of tickets are booked through MovieBuddy, 20 requests per booking, and a busiest hour with 20 times the average load. To change any number, edit `make_charts.py` and run it again.
 
@@ -64,5 +64,6 @@ Chart 6 is an estimate. It assumes about 25% of seats are sold, 10%, 15% and the
 [9] Express Tribune, "Film industry's revival calls for increase in digital cinemas." https://tribune.com.pk/story/1822514/4-film-industrys-revival-calls-increase-digital-cinemas/
 [10] Express Tribune, "Karachi gears up for three new cinema houses," Apr 2026. https://tribune.com.pk/story/2602636/karachi-gears-up-for-three-new-cinema-houses
 [11] Dawn (ICON), "The big film divide," M. K. Jawaid, 29 June 2025. https://www.dawn.com/news/1920760
-[12] Filmgrail, "Cinema Industry Statistics 2026" (UNIC admissions data). https://filmgrail.com/research/cinema-industry-statistics/
-[13] Dawn, "Spotlight: What do cinema audiences want?" 2023. https://www.dawn.com/news/1786292/spotlight-what-do-cinema-audiences-want
+[14] Express Tribune, "Pakistani cinemas shutting down at an alarming rate," 18 Mar 2025. https://tribune.com.pk/story/2534873/pakistani-cinemas-shutting-down-at-an-alarming-rate
+[15] Express Tribune, "Atrium Cinemas shut down due to losses," 6 Oct 2024. https://tribune.com.pk/story/2500909/atrium-cinemas-shut-down-due-to-losses
+[16] Y. Mehmood, "What should Pakistani cinema do to survive and thrive?" PakistaniCinema.Net, 17 Mar 2025. https://pakistanicinema.net/2025/03/17/what-should-pakistani-cinema-do-to-survive-and-thrive/

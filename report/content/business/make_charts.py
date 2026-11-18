@@ -153,30 +153,19 @@ finish(fig, ax, "chart7_load_test.png", "Still under 1 second with 40 people at 
        "MovieBuddy load test, 15 s per level, 0% errors at every level (backend/benchmarks/load_test.py).")
 print("done")
 
-# 8. Fewer people going to the cinema (Europe, UNIC)
+# 8. Karachi: cinemas closing as audiences fall
 fig, ax = plt.subplots(figsize=(9, 4.6))
-yrs = ["2023", "2024", "2025"]
-adm = [934.2 / 0.974, 934.2, 863.6]   # 2023 worked out from "2024 down 2.6% on 2023"
-ax.bar(yrs, adm, color=[BLUE, BLUE, ORANGE], width=0.5)
-for i, v in enumerate(adm):
-    ax.text(i, v + 12, f"{v:,.0f}M", ha="center", color=INK, fontsize=11)
-for i, ch in [(1, "-2.6%"), (2, "-5.3%")]:
-    ax.text(i, adm[i] + 60, ch, ha="center", color=ORANGE, fontsize=11, fontweight="bold")
-ax.set_ylim(0, 1100); ax.tick_params(axis="x", length=0)
-ax.set_ylabel("Cinema tickets sold (millions)")
-ax.grid(axis="y", color=GRID); ax.set_axisbelow(True)
-finish(fig, ax, "chart8_cinema_audience_falling.png", "Fewer people go to the cinema each year (Europe)",
-       "Source: UNIC (cinema admissions in 39 European territories), via Filmgrail 2026. 2023 worked out from the 2.6% fall in 2024.")
-
-# 9. Pakistan: screens closing
-fig, ax = plt.subplots(figsize=(9, 4.2))
-ax.barh(["Screens now (2025)", "Screens before"], [110, 150], color=[ORANGE, BLUE], height=0.5)
-for y, v in enumerate([110, 150]):
-    ax.text(v + 2, y, str(v), va="center", color=INK, fontsize=11)
-ax.set_xlim(0, 185); ax.xaxis.set_visible(False); ax.spines["bottom"].set_visible(False)
-ax.tick_params(axis="y", length=0)
-for tl in ax.get_yticklabels():
-    tl.set_color(INK)
-finish(fig, ax, "chart9_pakistan_screens_falling.png", "Pakistan lost 40 cinema screens as audiences fell",
-       "Source: Dawn, \"The big film divide\", 29 June 2025 (screens in Pakistan fell from 150 to 110).")
+rows = [("Capri Cinema", "closed 2023: costs too high"),
+        ("Atrium Cinemas, Saddar", "closed 2024: \"low business\""),
+        ("Universe Cineplex, Seaview", "closed"),
+        ("Bambino Cinema", "not running"),
+        ("Mega Multiplex", "not running")][::-1]
+for y, (name, why) in enumerate(rows):
+    ax.barh(y, 1, color=ORANGE, height=0.6)
+    ax.text(0.02, y, name, va="center", color="white", fontsize=11, fontweight="bold")
+    ax.text(1.03, y, why, va="center", color=INK, fontsize=10.5)
+ax.set_xlim(0, 2.0); ax.set_ylim(-0.6, len(rows) - 0.4)
+ax.axis("off")
+finish(fig, ax, "chart8_karachi_cinemas_closing.png", "Karachi cinemas shutting down as audiences fall",
+       "Sources: Express Tribune, 18 Mar 2025 and 6 Oct 2024; PakistaniCinema.Net, 17 Mar 2025.")
 print("done 2")
