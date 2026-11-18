@@ -182,13 +182,14 @@ svg .life { stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 4 4; }
       <div class="head"><span class="no">4</span><h2>Solution / Method</h2></div>
 
       <h3>4.1 Possible solutions</h3>
-      <p>We considered two solutions (Table 2). The first was a console program that stores data in text files, as in our proposal. It is easy to build, but only one person can use it at a time and it cannot stop double booking. The second is a web system with a website, a backend and a database. We chose the second because many users can use it at once, the database prevents double booking, and it includes the frontend, backend and DevOps pipeline the CEP requires<sup><a href="#r5">[5]</a></sup>.</p>
+      <p>We considered three ways to solve the problem (Table 2). The first is a listing website that only shows each cinema's films and showtimes and sends the customer to the cinema to book. It is simple, but it does not fix the booking problem: seats are still booked by phone and can still be given to two people. The second is to connect directly to each cinema's own booking system, as large platforms do abroad<sup><a href="#r7">[7]</a></sup>. This would give live seats, but Karachi's cinemas do not offer a public booking system to connect to. The third is our own booking system, with real seat maps, seat holds and payments checked by an admin. We chose the third because it solves both parts of the problem, it can be built without help from the cinemas, and it includes the frontend, backend and DevOps pipeline the CEP requires<sup><a href="#r5">[5]</a></sup>.</p>
       <figure>
         <figcaption><b>Table 2.</b> Possible solutions.</figcaption>
         <div class="table"><table>
           <tr><th>Solution</th><th>Advantages</th><th>Disadvantages</th></tr>
-          <tr><td>1. Console program with text files</td><td>Simple; no server needed</td><td>One user at a time; double booking possible; no website</td></tr>
-          <tr class="chosen"><td>2. Web system (chosen)</td><td>Many users at once; no double booking; can be deployed</td><td>More parts to build</td></tr>
+          <tr><td>1. Listing website only (no booking)</td><td>Simple to build</td><td>Booking still by phone; double booking still possible</td></tr>
+          <tr><td>2. Connect to each cinema's booking system</td><td>Live seat data from the cinema</td><td>Not possible: cinemas offer no public system to connect to</td></tr>
+          <tr class="chosen"><td>3. Our own booking system (chosen)</td><td>Compare and book in one place; no double booking; works without the cinemas' help</td><td>Payments checked by hand; showtimes updated weekly</td></tr>
         </table></div>
       </figure>
 
