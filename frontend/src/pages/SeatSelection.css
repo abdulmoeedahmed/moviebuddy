@@ -72,7 +72,7 @@
 .overlap {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 200;
   display: grid;
   place-items: center;
   padding: 16px;
@@ -94,3 +94,22 @@
 .overlap__text { font-size: 0.9rem; line-height: 1.5; color: var(--muted); }
 .overlap__actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
 @keyframes overlap-fade { from { opacity: 0; } }
+
+/* After holding seats: checkout now, or add another film first */
+.held { text-align: center; justify-items: center; }
+.held__icon { width: 34px; height: 34px; padding: 6px; border-radius: 50%; color: #151515; background: var(--accent); }
+.held__film { font-weight: 700; font-size: 0.95rem; }
+.held__basket {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 10px 12px;
+  border: 1px dashed rgba(255, 91, 31, 0.5);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.held__basket strong { font-family: var(--font-display); font-weight: 900; font-size: 1.15rem; color: var(--accent); }
+.held__actions { width: 100%; display: grid; gap: 8px; margin-top: 10px; }
+.held__actions .btn { width: 100%; justify-content: center; }

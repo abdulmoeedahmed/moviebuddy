@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import SeatMap from '../components/SeatMap.jsx';
 import Button from '../components/Button.jsx';
@@ -43,6 +44,7 @@ export default function SeatSelection() {
   const [submitting, setSubmitting] = useState(false);
   const [toast, setToast] = useState('');
   const [overlap, setOverlap] = useState(''); // "you already have a show then" warning
+  const [held, setHeld] = useState(null); // just booked: { booking, films, total } -> checkout or book more
 
   const { data, error, loading, reload } = useApi(() => showsApi.seatMap(showId), [showId]);
   const closeToast = useCallback(() => setToast(''), []);
@@ -120,7 +122,18 @@ export default function SeatSelection() {
     setSubmitting(true);
     try {
       const booking = await bookingsApi.create(Number(showId), [...selected], { allowOverlap });
-      navigate(`/bookings/${booking.booking_ref}`);
+      // Ask what next: pay now, or add another film and pay for all of them at once
+      let basket = [booking];
+      try {
+        basket = (await bookingsApi.list({ payment: 'unpaid', page_size: 10 })).items;
+      } catch {
+        /* the dialog still works with just this booking */
+      }
+      setHeld({
+        booking,
+        films: basket.length || 1,
+        total: (basket.length ? basket : [booking]).reduce((sum, b) => sum + Number(b.total_amount), 0),
+      });
     } catch (err) {
       if (err.details?.overlap) {
         // They already have a show at this time: fine if the tickets are for someone else.
@@ -209,7 +222,37 @@ export default function SeatSelection() {
         </>
       )}
 
-      {overlap && (
+      {held && createPortal(
+        <div className="overlap" role="alertdialog" aria-labelledby="held-title" aria-describedby="held-text">
+          <div className="overlap__card held">
+            <Icon name="check" className="overlap__icon held__icon" />
+            <h2 id="held-title" className="overlap__title">Seats held</h2>
+            <p className="held__film">
+              {held.booking.show.movie.title} · {held.booking.seats.map((s) => s.label).join(', ')}
+            </p>
+            <p id="held-text" className="overlap__text">
+              Your seats are held for 10 minutes. Watching another film too? Add it now and pay for everything in one go.
+            </p>
+            {held.films > 1 && (
+              <p className="held__basket">
+                <span>In your basket: {held.films} films</span>
+                <strong>{formatMoney(held.total)}</strong>
+              </p>
+            )}
+            <div className="held__actions">
+              <Button size="lg" to={`/bookings/${held.booking.booking_ref}`}>
+                Proceed to checkout
+              </Button>
+              <Button size="lg" variant="secondary" to="/#now-showing">
+                Book another film
+              </Button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {overlap && createPortal(
         <div className="overlap" role="alertdialog" aria-labelledby="overlap-title" aria-describedby="overlap-text">
           <div className="overlap__card">
             <Icon name="clock" className="overlap__icon" />
@@ -229,7 +272,8 @@ export default function SeatSelection() {
               </Button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       <Toast message={toast} onClose={closeToast} duration={4500} />

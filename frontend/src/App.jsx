@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import RequireAuth from './components/RequireAuth.jsx';
+import BasketBar from './components/BasketBar.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import Home from './pages/Home.jsx';
 import MovieDetails from './pages/MovieDetails.jsx';
@@ -64,6 +65,7 @@ export default function App() {
             </Routes>
           </main>
           <Footer />
+          <BasketBar />
         </div>
       </AuthProvider>
     </BrowserRouter>

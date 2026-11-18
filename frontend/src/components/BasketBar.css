@@ -1,0 +1,43 @@
+/* Basket bar: floats at the bottom while seats are held but not paid */
+.basket-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 10px 10px 10px 16px;
+  border: 1px solid rgba(255, 91, 31, 0.45);
+  border-radius: 999px;
+  background: rgba(31, 31, 31, 0.92);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  transform: translateX(-50%);
+  animation: basket-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.basket-bar__icon { flex: none; width: 20px; height: 20px; color: var(--accent); }
+.basket-bar__info { display: grid; line-height: 1.25; }
+.basket-bar__info strong { font-size: 0.9rem; }
+.basket-bar__info span { font-size: 0.74rem; color: var(--faint); font-variant-numeric: tabular-nums; }
+.basket-bar__go {
+  flex: none;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #151515;
+  background: var(--accent);
+}
+.basket-bar__go:hover { background: var(--accent-hover); }
+
+@keyframes basket-in {
+  from { opacity: 0; transform: translate(-50%, 16px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .basket-bar { animation: none; }
+}

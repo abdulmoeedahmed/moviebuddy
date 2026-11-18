@@ -5,6 +5,7 @@ import FormField from '../components/FormField.jsx';
 import Icon from '../components/Icon.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import CinemaTicket from '../components/CinemaTicket.jsx';
+import TicketStack from '../components/TicketStack.jsx';
 import Toast from '../components/Toast.jsx';
 import LoadingState, { ErrorState } from '../components/LoadingState.jsx';
 import useApi from '../hooks/useApi.js';
@@ -58,6 +59,13 @@ export default function BookingDetails() {
   const checking = booking?.status === 'pending' && booking.payment_status === 'submitted';
 
   const secondsLeft = useCountdown(unpaid ? booking.expires_at : null);
+
+  // Other films in the basket (unpaid bookings): shown as a ticket stack and payable together
+  const { data: basket } = useApi(
+    () => (unpaid ? bookingsApi.list({ payment: 'unpaid', page_size: 10 }) : Promise.resolve(null)),
+    [ref, unpaid]
+  );
+  const basketOthers = unpaid ? (basket?.items ?? []).filter((b) => b.booking_ref !== ref) : [];
   const holdExpired = unpaid && secondsLeft === 0;
 
   // When the hold runs out, ask the API: it will report the booking as cancelled.
@@ -139,7 +147,9 @@ export default function BookingDetails() {
     <div className="booking-page container page-top">
       <Link className="back-link" to="/bookings">← My bookings</Link>
 
-      <CinemaTicket booking={booking} />
+      {basketOthers.length > 0
+        ? <TicketStack bookings={[booking, ...basketOthers]} />
+        : <CinemaTicket booking={booking} />}
 
       <div className={`booking-panels ${booking.status === 'confirmed' ? 'is-split' : ''}`}>
       <article className={`ticket ticket--${booking.status}`}>
@@ -186,6 +196,7 @@ export default function BookingDetails() {
             ) : (
               <WalletTransfer
                 booking={booking}
+                others={basketOthers}
                 secondsLeft={secondsLeft}
                 onSubmitted={(b, count = 1) => {
                   setData(b);
@@ -313,14 +324,9 @@ export default function BookingDetails() {
  *   2. send the exact total from your wallet app
  *   3. enter your wallet number and the transaction ID from the SMS
  */
-function WalletTransfer({ booking, secondsLeft, onSubmitted, onError }) {
+function WalletTransfer({ booking, others, secondsLeft, onSubmitted, onError }) {
   const { data: accounts, error, loading, reload } = useApi(() => paymentsApi.accounts(), []);
-  // The customer's other unpaid bookings (other films): they can all be paid with one transfer.
-  const { data: unpaid } = useApi(
-    () => bookingsApi.list({ payment: 'unpaid', page_size: 10 }),
-    [booking.booking_ref]
-  );
-  const others = (unpaid?.items ?? []).filter((b) => b.booking_ref !== booking.booking_ref);
+  // `others`: the customer's other unpaid bookings (other films), payable with one transfer
   const [skipped, setSkipped] = useState(() => new Set()); // others the customer unticked
   const together = [booking, ...others.filter((b) => !skipped.has(b.booking_ref))];
   const [method, setMethod] = useState('');
