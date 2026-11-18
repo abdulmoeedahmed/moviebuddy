@@ -130,6 +130,7 @@ def list_bookings(
     *,
     status: str | None = None,
     payment: str | None = None,
+    group: str | None = None,
     all_users: bool = False,
     page: int = 1,
     page_size: int = 20,
@@ -144,7 +145,9 @@ def list_bookings(
         stmt = stmt.where(Booking.status == status)
     if payment == "submitted":   # admin queue: money sent, waiting to be checked
         stmt = stmt.where(Booking.status == "pending", Booking.payment_submitted_at.is_not(None))
-    elif payment == "unpaid":    # the customer's basket: seats held, not paid yet
+    if group:                    # bookings paid with one transfer
+        stmt = stmt.where(Booking.payment_group == group)
+    if payment == "unpaid":      # the customer's basket: seats held, not paid yet
         stmt = stmt.where(
             Booking.status == "pending", Booking.payment_submitted_at.is_(None), Booking.expires_at > _now()
         )

@@ -107,3 +107,12 @@ def test_paying_one_booking_still_works(client, world, customer_headers):
 def test_same_booking_twice_is_rejected(client, world, customer_headers):
     ref1, _ = _basket(client, world, customer_headers)
     assert _pay_together(client, customer_headers, [ref1, ref1]).status_code == 422
+
+
+def test_bookings_paid_together_can_be_listed(client, world, customer_headers, customer2_headers):
+    ref1, ref2 = _basket(client, world, customer_headers)
+    _pay_together(client, customer_headers, [ref1, ref2])
+    got = client.get(f"{API}/bookings", headers=customer_headers, params={"group": ref1}).json()["items"]
+    assert sorted(b["booking_ref"] for b in got) == sorted([ref1, ref2])
+    # someone else asking for that group sees nothing
+    assert client.get(f"{API}/bookings", headers=customer2_headers, params={"group": ref1}).json()["items"] == []

@@ -50,13 +50,17 @@ def list_bookings(
         Literal["submitted", "unpaid"] | None,
         Query(description="submitted = waiting for an admin to check; unpaid = seats held, not paid yet"),
     ] = None,
+    group: Annotated[
+        str | None,
+        Query(pattern=BOOKING_REF_PATTERN, description="Bookings paid together (their payment_group)"),
+    ] = None,
     all_users: bool = False,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> Page[BookingOut]:
     expire_stale_holds(db)  # so lists never show a hold that has already run out as 'pending'
     items, total, pages = booking_service.list_bookings(
-        db, user, status=status_, payment=payment, all_users=all_users, page=page, page_size=page_size
+        db, user, status=status_, payment=payment, group=group, all_users=all_users, page=page, page_size=page_size
     )
     return Page[BookingOut](items=items, total=total, page=page, page_size=page_size, pages=pages)
 

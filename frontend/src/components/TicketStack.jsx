@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import CinemaTicket from './CinemaTicket.jsx';
-import { formatDateTime, formatMoney } from '../utils/format.js';
 import './TicketStack.css';
 
 /**
- * Several bookings (films) in the basket, shown as a stack of tickets.
- * The list beside it picks which ticket sits in front; the others fan out
- * behind it, and switching slides the chosen one forward.
+ * Several bookings (films) shown as a stack of tickets. Tapping the ticket
+ * (or the one peeking out behind it) brings the next film to the front.
+ * The only hint is subtle: the tickets peeking out behind, and a row of small
+ * dots under the stack (one per film, the current one lit).
  */
 export default function TicketStack({ bookings, front: frontProp, onFront }) {
   // controlled when the page passes `front`/`onFront` (so other parts can follow the pick)
@@ -16,6 +16,7 @@ export default function TicketStack({ bookings, front: frontProp, onFront }) {
   const refs = bookings.map((b) => b.booking_ref);
   const frontRef = refs.includes(front) ? front : refs[0];
   const order = [frontRef, ...refs.filter((r) => r !== frontRef)];
+  const next = () => setFront(order[1]);
 
   return (
     <div className="tstack" style={{ '--count': bookings.length }}>
@@ -28,7 +29,8 @@ export default function TicketStack({ bookings, front: frontProp, onFront }) {
               className={`tstack__card ${depth === 0 ? 'is-front' : ''}`}
               style={{ '--depth': depth }}
               aria-hidden={depth !== 0}
-              onClick={depth ? () => setFront(b.booking_ref) : undefined}
+              title={depth === 0 ? 'Tap to see your next film' : undefined}
+              onClick={depth === 0 ? next : () => setFront(b.booking_ref)}
             >
               <CinemaTicket booking={b} />
             </div>
@@ -36,27 +38,18 @@ export default function TicketStack({ bookings, front: frontProp, onFront }) {
         })}
       </div>
 
-      <div className="tstack__side">
-        <p className="tstack__label">Your films · {bookings.length}</p>
-        <ul className="tstack__list" role="tablist" aria-label="Your films">
-          {bookings.map((b) => (
-            <li key={b.booking_ref}>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={b.booking_ref === frontRef}
-                className={`tstack__item ${b.booking_ref === frontRef ? 'is-active' : ''}`}
-                onClick={() => setFront(b.booking_ref)}
-              >
-                <span className="tstack__film">{b.show.movie.title}</span>
-                <span className="tstack__meta">{formatDateTime(b.show.starts_at)}</span>
-                <span className="tstack__meta">
-                  {b.seats.map((s) => s.label).join(', ')} · {formatMoney(b.total_amount)}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+      <div className="tstack__dots" role="tablist" aria-label="Your films">
+        {bookings.map((b) => (
+          <button
+            key={b.booking_ref}
+            type="button"
+            role="tab"
+            aria-selected={b.booking_ref === frontRef}
+            aria-label={b.show.movie.title}
+            className={b.booking_ref === frontRef ? 'is-active' : ''}
+            onClick={() => setFront(b.booking_ref)}
+          />
+        ))}
       </div>
     </div>
   );

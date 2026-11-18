@@ -60,12 +60,19 @@ export default function BookingDetails() {
 
   const secondsLeft = useCountdown(unpaid ? booking.expires_at : null);
 
-  // Other films in the basket (unpaid bookings): shown as a ticket stack and payable together
-  const { data: basket } = useApi(
-    () => (unpaid ? bookingsApi.list({ payment: 'unpaid', page_size: 10 }) : Promise.resolve(null)),
-    [ref, unpaid]
+  // The other films that go with this booking, shown as a ticket stack:
+  //  - before paying: the rest of the basket (unpaid bookings, payable together)
+  //  - after paying: the bookings paid with the same transfer (same payment_group)
+  const group = booking?.payment_group;
+  const { data: related } = useApi(
+    () =>
+      unpaid ? bookingsApi.list({ payment: 'unpaid', page_size: 10 })
+        : group ? bookingsApi.list({ group, page_size: 20 })
+          : Promise.resolve(null),
+    [ref, unpaid, group, booking?.status]
   );
-  const basketOthers = unpaid ? (basket?.items ?? []).filter((b) => b.booking_ref !== ref) : [];
+  const relatedOthers = (related?.items ?? []).filter((b) => b.booking_ref !== ref);
+  const basketOthers = unpaid ? relatedOthers : [];
   // the film picked in the ticket stack; "Your order" shows that film's seats and total
   const [frontRef, setFrontRef] = useState(null);
   useEffect(() => setFrontRef(null), [ref]);
@@ -144,15 +151,15 @@ export default function BookingDetails() {
   }
 
   const { show } = booking;
-  const shown = basketOthers.find((b) => b.booking_ref === frontRef) ?? booking;
+  const shown = relatedOthers.find((b) => b.booking_ref === frontRef) ?? booking;
   const method = PAYMENT_LABELS[booking.payment_method] ?? booking.payment_method;
 
   return (
     <div className="booking-page container page-top">
       <Link className="back-link" to="/bookings">← My bookings</Link>
 
-      {basketOthers.length > 0
-        ? <TicketStack bookings={[booking, ...basketOthers]} front={frontRef ?? ref} onFront={setFrontRef} />
+      {relatedOthers.length > 0
+        ? <TicketStack bookings={[booking, ...relatedOthers]} front={frontRef ?? ref} onFront={setFrontRef} />
         : <CinemaTicket booking={booking} />}
 
       <div className={`booking-panels ${booking.status === 'confirmed' ? 'is-split' : ''}`}>
@@ -163,10 +170,10 @@ export default function BookingDetails() {
             <h2 className="ticket__order-title">Your order</h2>
             <StatusBadge status={shown.status} payment={shown.payment_status} />
           </div>
-          {basketOthers.length > 0 && (
+          {relatedOthers.length > 0 && (
             <p className="ticket__order-film" key={`film-${shown.booking_ref}`}>
               {shown.show.movie.title} · {formatDateTime(shown.show.starts_at)}
-              <span>{basketOthers.length + 1} films in your basket</span>
+              <span>{relatedOthers.length + 1} films {unpaid ? 'in your basket' : 'paid together'}</span>
             </p>
           )}
 
@@ -296,14 +303,16 @@ export default function BookingDetails() {
           <h2 id="collect-title" className="collect__title">Collect your tickets</h2>
 
           <div className="collect__code">
-            <span className="collect__code-label">Booking number</span>
-            <span className="collect__code-value">{booking.booking_ref}</span>
+            <span className="collect__code-label">
+              Booking number{relatedOthers.length > 0 && ` · ${shown.show.movie.title} (each film has its own)`}
+            </span>
+            <span className="collect__code-value">{shown.booking_ref}</span>
           </div>
 
           <ol className="collect__steps">
             <li>
               <span className="collect__num">01</span>
-              <p><strong>Go to {show.cinema.name}</strong> before the show</p>
+              <p><strong>Go to {shown.show.cinema.name}</strong> before the show</p>
             </li>
             <li>
               <span className="collect__num">02</span>
