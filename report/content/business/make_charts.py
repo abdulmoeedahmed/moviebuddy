@@ -114,9 +114,9 @@ finish(fig, ax, "chart4_online_ticketing_market.png", "Online movie ticketing wo
 
 # 5. Room to grow: screens in Pakistan
 hbar("chart5_room_to_grow.png", "Pakistan has far fewer cinema screens than it needs",
-     "Sources: Wikipedia, Cinema of Pakistan (150 screens, 2024); Express Tribune (about 500 screens needed; nearly 2,500 cinemas at the peak).",
+     "Sources: Dawn, June 2025 (110 screens); Express Tribune (about 500 screens needed; nearly 2,500 cinemas at the peak).",
      [("Cinemas at the peak (1970s-80s)", 2500), ("Screens experts say are needed", 500),
-      ("Screens today", 150), ("Screens MovieBuddy already lists", 22)],
+      ("Screens today (2025)", 110), ("Screens MovieBuddy already lists", 22)],
      [BLUE, BLUE, ORANGE, ORANGE], lambda v: f"{v:,}", 30)
 
 # 6. Capacity: needed vs one server
@@ -152,3 +152,31 @@ ax.legend(frameon=False, loc="upper left")
 finish(fig, ax, "chart7_load_test.png", "Still under 1 second with 40 people at once",
        "MovieBuddy load test, 15 s per level, 0% errors at every level (backend/benchmarks/load_test.py).")
 print("done")
+
+# 8. Fewer people going to the cinema (Europe, UNIC)
+fig, ax = plt.subplots(figsize=(9, 4.6))
+yrs = ["2023", "2024", "2025"]
+adm = [934.2 / 0.974, 934.2, 863.6]   # 2023 worked out from "2024 down 2.6% on 2023"
+ax.bar(yrs, adm, color=[BLUE, BLUE, ORANGE], width=0.5)
+for i, v in enumerate(adm):
+    ax.text(i, v + 12, f"{v:,.0f}M", ha="center", color=INK, fontsize=11)
+for i, ch in [(1, "-2.6%"), (2, "-5.3%")]:
+    ax.text(i, adm[i] + 60, ch, ha="center", color=ORANGE, fontsize=11, fontweight="bold")
+ax.set_ylim(0, 1100); ax.tick_params(axis="x", length=0)
+ax.set_ylabel("Cinema tickets sold (millions)")
+ax.grid(axis="y", color=GRID); ax.set_axisbelow(True)
+finish(fig, ax, "chart8_cinema_audience_falling.png", "Fewer people go to the cinema each year (Europe)",
+       "Source: UNIC (cinema admissions in 39 European territories), via Filmgrail 2026. 2023 worked out from the 2.6% fall in 2024.")
+
+# 9. Pakistan: screens closing
+fig, ax = plt.subplots(figsize=(9, 4.2))
+ax.barh(["Screens now (2025)", "Screens before"], [110, 150], color=[ORANGE, BLUE], height=0.5)
+for y, v in enumerate([110, 150]):
+    ax.text(v + 2, y, str(v), va="center", color=INK, fontsize=11)
+ax.set_xlim(0, 185); ax.xaxis.set_visible(False); ax.spines["bottom"].set_visible(False)
+ax.tick_params(axis="y", length=0)
+for tl in ax.get_yticklabels():
+    tl.set_color(INK)
+finish(fig, ax, "chart9_pakistan_screens_falling.png", "Pakistan lost 40 cinema screens as audiences fell",
+       "Source: Dawn, \"The big film divide\", 29 June 2025 (screens in Pakistan fell from 150 to 110).")
+print("done 2")
