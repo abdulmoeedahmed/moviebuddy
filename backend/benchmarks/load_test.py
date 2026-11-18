@@ -110,7 +110,7 @@ async def main():
     ax2.set_ylabel("throughput (requests / s)")
     lines = ax1.get_legend_handles_labels()
     lines2 = ax2.get_legend_handles_labels()
-    ax1.legend(lines[0] + lines2[0], lines[1] + lines2[1], fontsize=8, loc="upper left")
+    ax1.legend(lines[0] + lines2[0], lines[1] + lines2[1], fontsize=8, loc="center right")
     ax1.set_title(f"Load test of the MovieBuddy API ({BASE.split('//')[1]})", fontsize=11)
     fig.tight_layout()
     fig.savefig(OUT / "load_test.png")

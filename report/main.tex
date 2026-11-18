@@ -276,37 +276,37 @@ The domain layer models the problem's own concepts as classes and contains no we
   comp/.style={{Diamond[length=2.8mm,width=2mm]}-,thick},
   uses/.style={-{Stealth[length=2mm]},thick,dashed}]
 
-  \node[abs] (cat) {\textbf{\textit{SeatCategory}} \{abstract\}
+  \node[abs,anchor=north] (cat) at (8,0) {\textbf{\textit{SeatCategory}} \{abstract\}
     \nodepart{second} code: str
     \nodepart{third} \textit{+multiplier(): Decimal} \{abstract\}\\+price(base): Decimal\\+auto\_assignable(acc): bool};
-  \node[cls, below left=1.2cm and -1.2cm of cat] (std) {\textbf{StandardSeat}\nodepart{second}\nodepart{third}+multiplier() = 1.00};
-  \node[cls, below=1.2cm of cat] (prem) {\textbf{PremiumSeat}\nodepart{second}\nodepart{third}+multiplier() = 1.25};
-  \node[cls, below right=1.2cm and -1.2cm of cat] (rec) {\textbf{ReclinerSeat} / \textbf{WheelchairSeat}\nodepart{second}\nodepart{third}+multiplier()\\+auto\_assignable(acc) (wheelchair: only if asked)};
+  \node[cls,anchor=north] (std) at (0.6,-4.6) {\textbf{StandardSeat}\nodepart{second}\nodepart{third}+multiplier() = 1.00};
+  \node[cls,anchor=north] (prem) at (5.4,-4.6) {\textbf{PremiumSeat}\nodepart{second}\nodepart{third}+multiplier() = 1.25};
+  \node[cls,anchor=north] (rec) at (10.4,-4.6) {\textbf{ReclinerSeat} / \textbf{WheelchairSeat}\nodepart{second}\nodepart{third}+multiplier()\\+auto\_assignable(acc) (wheelchair: only if asked)};
   \draw[inh] (std.north) -- (cat.south);
   \draw[inh] (prem.north) -- (cat.south);
   \draw[inh] (rec.north) -- (cat.south);
 
-  \node[cls, left=1.6cm of cat] (cell) {\textbf{SeatCell} \{frozen\}
+  \node[cls,anchor=north] (cell) at (0,0) {\textbf{SeatCell} \{frozen\}
     \nodepart{second} id, row\_label, seat\_number\\seat\_type, active, col
     \nodepart{third} +label: str\\+category: SeatCategory};
   \draw[uses] (cell.east) -- node[above,font=\tiny]{category\_for()} (cat.west);
 
-  \node[cls, above=1.2cm of cell] (matrix) {\textbf{SeatMatrix}
+  \node[cls,anchor=north] (matrix) at (0,4.8) {\textbf{SeatMatrix}
     \nodepart{second} -\_grid: list[list[SeatCell|None]]\\-\_position: dict[id, (r,c)]\\-\_taken: set[id]
     \nodepart{third} +status(id), +conflicts(ids)\\+hold(ids), +best\_blocks(count)\\+rows(), +cell(r,c)};
   \draw[comp] (matrix.south) -- node[right,font=\tiny]{1..*} (cell.north);
 
-  \node[cls, right=1.6cm of cat] (sched) {\textbf{IntervalSchedule}
+  \node[cls,anchor=north] (sched) at (19,0) {\textbf{IntervalSchedule}
     \nodepart{second} -\_items: list[Interval]\\-\_max\_end: list[datetime]
     \nodepart{third} +find\_conflict(s,e,ignore)\\+add(iv)\\+\textit{conflict\_message(iv)}};
-  \node[cls, below left=1.2cm and -2.4cm of sched] (hall) {\textbf{HallSchedule}\nodepart{second}tz\nodepart{third}+conflict\_message(iv)};
-  \node[cls, below right=1.2cm and -2.4cm of sched] (cust) {\textbf{CustomerTimeline}\nodepart{second}tz\nodepart{third}+conflict\_message(iv)};
+  \node[cls,anchor=north] (hall) at (15.6,-4.6) {\textbf{HallSchedule}\nodepart{second}tz\nodepart{third}+conflict\_message(iv)};
+  \node[cls,anchor=north] (cust) at (20.6,-4.6) {\textbf{CustomerTimeline}\nodepart{second}tz\nodepart{third}+conflict\_message(iv)};
   \draw[inh] (hall.north) -- (sched.south);
   \draw[inh] (cust.north) -- (sched.south);
-  \node[cls, above=1.2cm of sched] (iv) {\textbf{Interval} \{frozen\}\nodepart{second}start, end, ref, title\nodepart{third}+overlaps(s,e): bool};
+  \node[cls,anchor=north] (iv) at (19,4.8) {\textbf{Interval} \{frozen\}\nodepart{second}start, end, ref, title\nodepart{third}+overlaps(s,e): bool};
   \draw[comp] (sched.north) -- node[right,font=\tiny]{0..*} (iv.south);
 
-  \node[cls, above=1.2cm of cat] (idx) {\textbf{MovieTitleIndex}
+  \node[cls,anchor=north] (idx) at (8,4.8) {\textbf{MovieTitleIndex}
     \nodepart{second} -\_entries: sorted list\\-\_keys: list[str]
     \nodepart{third} +search(q, limit): list[TitleMatch]};
 \end{tikzpicture}}
@@ -586,7 +586,7 @@ AI tools were used during development, as stated in our progress report, to expl
 
 \section{Key Code Snippet}\label{app:snippet}
 The clash check from \texttt{backend/app/domain/schedule.py}; the full code is in the repository.
-\begin{small}
+\begin{minipage}{\linewidth}\small
 \begin{verbatim}
 def find_conflict(self, start, end, ignore=None):
     # last interval that starts before `end` (binary search)
@@ -598,6 +598,6 @@ def find_conflict(self, start, end, ignore=None):
         i -= 1
     return None
 \end{verbatim}
-\end{small}
+\end{minipage}
 
 \end{document}
