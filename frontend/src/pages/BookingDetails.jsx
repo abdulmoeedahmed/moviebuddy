@@ -66,6 +66,9 @@ export default function BookingDetails() {
     [ref, unpaid]
   );
   const basketOthers = unpaid ? (basket?.items ?? []).filter((b) => b.booking_ref !== ref) : [];
+  // the film picked in the ticket stack; "Your order" shows that film's seats and total
+  const [frontRef, setFrontRef] = useState(null);
+  useEffect(() => setFrontRef(null), [ref]);
   const holdExpired = unpaid && secondsLeft === 0;
 
   // When the hold runs out, ask the API: it will report the booking as cancelled.
@@ -141,6 +144,7 @@ export default function BookingDetails() {
   }
 
   const { show } = booking;
+  const shown = basketOthers.find((b) => b.booking_ref === frontRef) ?? booking;
   const method = PAYMENT_LABELS[booking.payment_method] ?? booking.payment_method;
 
   return (
@@ -148,7 +152,7 @@ export default function BookingDetails() {
       <Link className="back-link" to="/bookings">← My bookings</Link>
 
       {basketOthers.length > 0
-        ? <TicketStack bookings={[booking, ...basketOthers]} />
+        ? <TicketStack bookings={[booking, ...basketOthers]} front={frontRef ?? ref} onFront={setFrontRef} />
         : <CinemaTicket booking={booking} />}
 
       <div className={`booking-panels ${booking.status === 'confirmed' ? 'is-split' : ''}`}>
@@ -157,12 +161,18 @@ export default function BookingDetails() {
           <p className="collect__eyebrow">Receipt</p>
           <div className="ticket__order-head">
             <h2 className="ticket__order-title">Your order</h2>
-            <StatusBadge status={booking.status} payment={booking.payment_status} />
+            <StatusBadge status={shown.status} payment={shown.payment_status} />
           </div>
+          {basketOthers.length > 0 && (
+            <p className="ticket__order-film" key={`film-${shown.booking_ref}`}>
+              {shown.show.movie.title} · {formatDateTime(shown.show.starts_at)}
+              <span>{basketOthers.length + 1} films in your basket</span>
+            </p>
+          )}
 
-          <table className="ticket__prices">
+          <table className="ticket__prices" key={shown.booking_ref}>
             <tbody>
-              {booking.seats.map((s) => (
+              {shown.seats.map((s) => (
                 <tr key={s.seat_id}>
                   <td>
                     <span className="ticket__seat">{s.label}</span>
@@ -175,7 +185,7 @@ export default function BookingDetails() {
             <tfoot>
               <tr>
                 <td>Total</td>
-                <td>{formatMoney(booking.total_amount)}</td>
+                <td>{formatMoney(shown.total_amount)}</td>
               </tr>
             </tfoot>
           </table>

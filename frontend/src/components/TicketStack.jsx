@@ -8,8 +8,11 @@ import './TicketStack.css';
  * The list beside it picks which ticket sits in front; the others fan out
  * behind it, and switching slides the chosen one forward.
  */
-export default function TicketStack({ bookings }) {
-  const [front, setFront] = useState(bookings[0].booking_ref);
+export default function TicketStack({ bookings, front: frontProp, onFront }) {
+  // controlled when the page passes `front`/`onFront` (so other parts can follow the pick)
+  const [ownFront, setOwnFront] = useState(bookings[0].booking_ref);
+  const front = frontProp ?? ownFront;
+  const setFront = (ref) => (onFront ? onFront(ref) : setOwnFront(ref));
   const refs = bookings.map((b) => b.booking_ref);
   const frontRef = refs.includes(front) ? front : refs[0];
   const order = [frontRef, ...refs.filter((r) => r !== frontRef)];
