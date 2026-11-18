@@ -103,6 +103,46 @@ svg .life { stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 4 4; }
 .refs li { counter-increment: r; display: grid; grid-template-columns: 2.4em 1fr; color: var(--muted); }
 .refs li::before { content: "[" counter(r) "]"; color: var(--faint); }
 .refs a { word-break: break-all; }
+
+/* PDF / print: the CEP format (Times New Roman 12 pt, 1.15 spacing, justified), on white */
+@page { size: A4; margin: 2.2cm 2.2cm; }
+@media print {
+  :root { --bg: #fff; --surface: #f1f0ee; --surface-2: #e9e7e4; --line: #bdbab5; --text: #111; --muted: #222; --faint: #555; --accent: #c2410c; --accent-soft: #fde8dc; color-scheme: light; }
+  body { background: #fff; color: #111; font-family: 'Times New Roman', Times, serif; font-size: 12pt; line-height: 1.15; padding: 0; }
+  .toc { display: none; }
+  .wrap { display: block; max-width: none; padding: 0; }
+  main { display: block; }
+  main > * + * { margin-top: 18pt; }
+  section > * + * { margin-top: 8pt; }
+  p, li { text-align: justify; max-width: none; }
+  .mast { min-height: 24cm; display: flex; flex-direction: column; justify-content: center; text-align: center; gap: 14pt; break-after: page; }
+  .mast .eyebrow { font-family: 'Times New Roman', Times, serif; font-size: 12pt; letter-spacing: 0; text-transform: none; color: #111; }
+  .mast h1 { font-family: 'Times New Roman', Times, serif; font-size: 34pt; text-transform: none; letter-spacing: 0; }
+  .mast h1 em { color: #111; }
+  .mast .lede { margin: 0 auto; font-size: 16pt; color: #111; }
+  .mast .table { max-width: 15cm; margin: 0 auto; text-align: left; }
+  .head { display: flex; gap: 8pt; align-items: baseline; padding-bottom: 4pt; break-after: avoid; }
+  .head .no, .head h2 { font-family: 'Times New Roman', Times, serif; font-size: 16pt; text-transform: none; color: #111; line-height: 1.2; }
+  h3 { font-size: 13pt; break-after: avoid; }
+  code { font-family: 'Courier New', monospace; font-size: 10.5pt; background: none; padding: 0; }
+  table { font-size: 11pt; }
+  th, td { padding: 4pt 8pt; }
+  figure, tr, .diagram, .shots figure { break-inside: avoid; }
+  figcaption { color: #111; font-size: 11pt; text-align: center; }
+  .diagram { background: #fff; padding: 6pt; }
+  .diagram svg { min-width: 0; }
+  svg text { fill: #111; }
+  svg .sub { fill: #444; }
+  svg .box, svg .key { fill: #fff; }
+  svg .key { stroke: #c2410c; }
+  svg .hd { fill: #fde8dc; }
+  svg .ln { stroke: #333; }
+  svg marker path { fill: #333; }
+  .shots { grid-template-columns: 1fr 1fr; }
+  a { color: #111; text-decoration: none; }
+  #references, #contribution { break-before: page; }
+  #contribution { break-before: auto; }
+}
 </style>
 
 <div class="wrap">
