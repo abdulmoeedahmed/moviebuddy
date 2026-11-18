@@ -1,0 +1,564 @@
+% =============================================================================
+% MovieBuddy - CS2021 OODS Complex Engineering Problem: final report
+%
+% Compile on Overleaf (pdfLaTeX + Biber), or locally:  latexmk -pdf main.tex
+%
+% Format required by the CEP brief (Section 8): Times New Roman 12 pt,
+% 1.15 spacing, justified, numbered headings, numbered and captioned figures
+% and tables, IEEE references.
+%
+% WRITE-HERE boxes mark the paragraphs you write yourselves; each lists the
+% points and evidence to cover. Delete the box once its paragraph is written.
+% Everything else (tables, figures, diagrams, results, references) is filled in
+% from the project's own code, tests and measurements.
+% =============================================================================
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}          % Times New Roman
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}\setstretch{1.15}
+\usepackage{microtype}
+\usepackage{ragged2e}                     % \justifying
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs,tabularx,array,longtable,multirow}
+\usepackage{xcolor}
+\usepackage{caption}\captionsetup{font=small,labelfont=bf}
+\usepackage{amsmath}
+\usepackage{enumitem}\setlist{noitemsep,topsep=3pt}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.multipart,fit,calc,backgrounds}
+\usepackage[most]{tcolorbox}
+\usepackage[style=ieee,backend=biber]{biblatex}
+\addbibresource{references.bib}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{mbOrange}{HTML}{FF5B1F}
+\definecolor{mbInk}{HTML}{1F1F1F}
+\definecolor{todo}{HTML}{FFF4E5}
+
+% A box for the prose you write yourselves.
+\newtcolorbox{writehere}[1][]{colback=todo,colframe=mbOrange!70,boxrule=0.6pt,
+  arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,fontupper=\small,
+  title={WRITE HERE #1},fonttitle=\bfseries\small,coltitle=white,colbacktitle=mbOrange}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\justifying
+
+% ============================================================== 0. TITLE PAGE
+\begin{titlepage}
+  \centering
+  {\Large\bfseries National University of Computer and Emerging Sciences, Karachi\par}
+  \vspace{2pt}{\large Department of Electrical Engineering\par}
+  \vspace{1.6cm}
+  % \includegraphics[width=4.2cm]{figures/fast_logo.png}\par\vspace{1.2cm}
+  {\large CS2021 Object Oriented Data Structures\par}
+  {\large Complex Engineering Problem (CEP), Fall 2026\par}
+  \vspace{1.2cm}
+  {\Huge\bfseries MovieBuddy\par}
+  \vspace{6pt}
+  {\LARGE A Centralised Multi-Cinema Seat Booking System for Karachi\par}
+  \vspace{1cm}
+  {\large\textbf{Selected option:} Own Proposal (Section 3.4 of the CEP brief~\cite{cep_brief})\par}
+  \vfill
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Name} & \textbf{Roll number} & \textbf{Section}\\
+    \midrule
+    Ayan Siddiqui & 25K-6066 & BSEE-3A\\
+    Abdul Moeed   & 25K-6045 & BSEE-3A\\
+    \bottomrule
+  \end{tabular}\par
+  \vspace{1cm}
+  {\large \textbf{Instructor:} Dr.\ Burhan Khan\par}
+  \vspace{4pt}
+  {\large \textbf{Live system:} \url{https://moviebuddypk.vercel.app}\par}
+  {\large \textbf{Repository:} \url{https://github.com/abdulmoeedahmed/moviebuddy}\par}
+  \vspace{4pt}
+  {\large \today\par}
+\end{titlepage}
+
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+
+% ======================================================= 1. PROBLEM STATEMENT
+\section{Problem Statement}
+
+\begin{writehere}[(at least 1 page)]
+Write 3--4 paragraphs in your own words. Points to cover, with citations:
+\begin{itemize}
+  \item Karachi's size (cite the 2023 census~\cite{pbs_census}) and how people find films today: each cinema's own site~\cite{nueplex,cinepax,cinegold}, phone calls, paying on WhatsApp, giving a name at the counter.
+  \item The gap: no single place to compare films, times, prices and seats across chains; Bookme~\cite{bookme} lists some cinemas but booking was unreliable in our testing (say what you saw).
+  \item What goes wrong with the manual process: double-sold seats, errors in seat or show details, no confirmation, wasted trips.
+  \item The engineering problem in CEP terms~\cite{cep_brief}: model the domain as objects, choose data structures with the right complexity, guarantee correctness under concurrent bookings, and deliver it as a full-stack, deployed, tested system.
+  \item Our objective and scope: four Karachi cinemas, 22 screens, real seat layouts and showtimes, wallet payments verified by an admin.
+\end{itemize}
+\end{writehere}
+
+\subsection{Problem formulation}
+Table~\ref{tab:formulation} lists the measurable KPIs, constraints and assumptions the design is held to.
+
+\begin{table}[H]
+\centering\small
+\caption{Problem formulation: KPIs, constraints and assumptions.}
+\label{tab:formulation}
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+\textbf{Type} & \textbf{Item} & \textbf{Target / value}\\
+\midrule
+KPI & Double-sold seats & 0 under concurrent requests (enforced by the database, tested with parallel requests)\\
+KPI & Seat-availability check time & Constant per requested seat, independent of the number of seats already sold\\
+KPI & Title search (autocomplete) time & Logarithmic in the number of titles\\
+KPI & Show / booking clash check time & Logarithmic in the number of existing shows\\
+KPI & API latency under load & 95th percentile reported against concurrent users (Section~\ref{sec:load})\\
+KPI & Correctness & All 214 automated tests passing on every push\\
+\midrule
+Constraint & Booking size & 1--10 seats per booking\\
+Constraint & Seat hold & 10 minutes for unpaid bookings; until show time once payment is reported\\
+Constraint & Cleaning time & 20 minutes between shows in a hall\\
+Constraint & Payments & No merchant gateway (needs a registered business); wallet transfer verified by an admin\\
+Constraint & Refunds & Tickets are non-refundable (cinema policy); only an admin can cancel a paid booking\\
+Constraint & Hosting & Free tiers: Render (sleeps after 15 min idle~\cite{render_docs}), Vercel, Neon\\
+\midrule
+Assumption & Showtimes & Taken from the cinemas' published schedules~\cite{nueplex,cinepax,cinegold}, refreshed weekly\\
+Assumption & Seat layouts & Modelled per screen from published counts; CineGold lounges use its published lounge figures\\
+Assumption & Collection & The cinema prints MovieBuddy tickets in advance, like phone bookings, marked with the booking number\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Stakeholders}
+\begin{table}[H]
+\centering\small
+\caption{Stakeholders, their needs and where the system addresses them.}
+\label{tab:stakeholders}
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+\textbf{Stakeholder} & \textbf{Needs} & \textbf{How MovieBuddy addresses them}\\
+\midrule
+Moviegoers & Compare films and times across cinemas; choose exact seats; pay easily; trust the booking & One catalogue for 4 cinemas; live seat map; ``Pick best seats''; wallet payment; ticket page with booking number; several films paid in one transfer\\
+Cinema operators & No double-selling; little extra work at the counter & Database-enforced seat uniqueness; tickets collected like phone bookings (name + booking number)\\
+MovieBuddy admin & Verify money really arrived; manage films and shows & ``Payments to check'' queue refreshing every 10 s; approve/reject a whole payment group; admin dashboard and statistics\\
+Customers booking for others & Book overlapping shows deliberately & Overlap warning with ``Book anyway''\\
+Course / examiners & OOP, data structures, complexity, full-stack, DevOps & Domain layer (Section~\ref{sec:oop}), benchmarks (Section~\ref{sec:results}), CI/CD and deployment (Section~\ref{sec:devops})\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{writehere}[conflicting requirements, WP2]
+One paragraph on the trade-offs and how you resolved each (the rubric rewards this):
+hold length (long enough to pay, short enough to free seats) $\rightarrow$ 10 min; manual payment check (trust) vs speed (auto-refresh admin queue); no refunds (cinema policy) vs customer fairness (clear warning + tick box);
+free hosting cost vs cold-start latency (retry with ``Waking up the server''); strict clash rule vs booking for friends (``Book anyway''); memory vs time (cached title index uses $O(n)$ memory to answer in $O(\log n)$).
+\end{writehere}
+
+% ============================================================== 2. RELATED SDG
+\section{Related SDG}
+\begin{writehere}
+Your justification for \textbf{SDG 9: Industry, Innovation and Infrastructure}~\cite{un_sdg9}, the CEP's primary SDG~\cite{cep_brief}.
+Link to target 9.c (access to ICT) and 9.5 (technological capability): a local digital service replacing a manual, error-prone process; built on open, scalable infrastructure.
+Optionally SDG 8 (decent work and economic growth: more reach for local cinemas) and SDG 11 (sustainable cities: fewer wasted trips across Karachi's traffic). Keep each claim tied to a citation.
+\end{writehere}
+
+% ========================================================== 3. LITERATURE REVIEW
+\section{Related Work / Literature Review}
+\begin{writehere}[(at least 1 page)]
+Write it in two parts, citing each source.
+\textbf{(a) Existing platforms:} BookMyShow~\cite{bookmyshow} and District~\cite{district} in India (centralised, seat maps, integrated with cinema systems), Fandango~\cite{fandango} in the US, Bookme~\cite{bookme} in Pakistan; each chain's own site~\cite{nueplex,cinepax,cinegold}. What they do well, what is missing in Karachi, and why we could not integrate directly (no public cinema APIs; no merchant gateway without a registered business). Mobile wallets are widely used in Pakistan~\cite{sbp_digital}, which is why we pay through them.
+\textbf{(b) Techniques:} interval scheduling and overlap detection~\cite{kleinberg,clrs}; merge sort, binary search and prefix search~\cite{clrs,knuth3,goodrich}; 2-D arrays and hash tables for seat lookup~\cite{goodrich}; database-level guarantees with partial unique indexes and exclusion constraints on time ranges~\cite{pg_partial_index,pg_exclusion,pg_rangetypes,pg_mvcc}; layered/domain-driven design~\cite{fowler_peaa,evans_ddd} and design patterns~\cite{gof}; secure authentication~\cite{bcrypt,owasp_passwords,rfc7519}.
+End with a short paragraph on how MovieBuddy builds on these.
+\end{writehere}
+
+% ============================================================== 4. SOLUTION
+\section{Solution / Method}
+\subsection{Alternative solutions considered}
+\begin{writehere}[at least two solutions, and why we chose ours]
+Describe each alternative below in a short paragraph, then say why the chosen one won. Table~\ref{tab:alternatives} has the facts.
+\end{writehere}
+
+\begin{table}[H]
+\centering\small
+\caption{System-level alternatives considered.}
+\label{tab:alternatives}
+\begin{tabularx}{\linewidth}{@{}L L L@{}}
+\toprule
+\textbf{Alternative} & \textbf{Advantages} & \textbf{Why not chosen / chosen}\\
+\midrule
+A. Console program with text files (as first sketched in the proposal: \texttt{movies.txt}, \texttt{bookings.txt}) & Simple; no server & No concurrent users, no guarantee against two people taking one seat, no web access. Rejected.\\
+B. Seat locking only in application memory & Fast & Lost on restart; breaks with two server processes; cannot stop a race between two requests. Rejected as the only safeguard.\\
+C. Integrate each cinema's booking system & Real-time inventory & No public APIs offered by the chains. Not possible now; listed as future work.\\
+D. Card / wallet payment gateway & Instant confirmation & Requires a registered merchant account. Replaced by wallet transfer + admin verification.\\
+\textbf{E. Chosen:} web app (React) + REST API (FastAPI) + PostgreSQL, with an OOP/DSA domain layer and database constraints & Concurrent-safe, testable, deployable, scales by adding instances & Meets every CEP requirement: frontend, backend, database, DevOps pipeline.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{System architecture}
+Figure~\ref{fig:architecture} shows the deployed architecture.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=mbInk,rounded corners=3pt,thick,align=center,minimum width=3.1cm,minimum height=1.25cm,font=\small,fill=white},
+  key/.style={box,draw=mbOrange,line width=1.1pt},
+  dev/.style={box,dashed,fill=gray!6},
+  arr/.style={-{Stealth[length=2.4mm]},thick},
+  darr/.style={-{Stealth[length=2.2mm]},thick,dashed,gray}]
+  \node[box] (user) {Customer / Admin\\\footnotesize browser, phone};
+  \node[key, right=0.9cm of user] (fe) {\textbf{Frontend}\\React 18 + Vite\\\footnotesize Vercel / Render};
+  \node[key, right=0.9cm of fe] (be) {\textbf{Backend}\\FastAPI (Docker)\\\footnotesize Render};
+  \node[key, right=0.9cm of be] (db) {\textbf{Database}\\PostgreSQL 18\\\footnotesize Neon};
+  \draw[arr] (user) -- node[above,font=\scriptsize]{HTTPS} (fe);
+  \draw[arr] (fe) -- node[above,font=\scriptsize]{/api, JSON} (be);
+  \draw[arr] (be) -- node[above,font=\scriptsize]{SQL} (db);
+  \node[dev, below=1.4cm of fe] (gh) {GitHub\\\footnotesize push to main};
+  \node[dev, left=0.9cm of gh] (laptop) {Developers\\\footnotesize code, local DB};
+  \node[dev, below=1.4cm of be] (ci) {GitHub Actions\\\footnotesize tests + build};
+  \node[dev, below=1.4cm of db] (mig) {Migrations\\\footnotesize applied first};
+  \draw[darr] (laptop) -- (gh);
+  \draw[darr] (gh) -- (ci);
+  \draw[darr] (ci) -- node[right,font=\scriptsize]{deploy} (be);
+  \draw[darr] (gh) -- (fe);
+  \draw[darr] (mig) -- (db);
+\end{tikzpicture}
+\caption{System architecture and deployment. Solid arrows: live requests; dashed: the delivery pipeline.}
+\label{fig:architecture}
+\end{figure}
+
+\begin{writehere}
+Explain Figure~\ref{fig:architecture} in your words: two public addresses share one backend and one database (Vercel forwards \texttt{/api} to Render~\cite{vercel_rewrites}); the backend runs in a Docker image built in two stages~\cite{docker}; Neon hosts PostgreSQL with connection pooling~\cite{neon_docs}; the free tier sleeps and the site retries until it wakes~\cite{render_docs}.
+\end{writehere}
+
+\subsection{Backend layers}
+\begin{table}[H]
+\centering\small
+\caption{Backend layers (FastAPI~\cite{fastapi}, Pydantic~\cite{pydantic}, SQLAlchemy~\cite{sqlalchemy}).}
+\label{tab:layers}
+\begin{tabularx}{\linewidth}{@{}l l L@{}}
+\toprule
+\textbf{Layer} & \textbf{Folder} & \textbf{Responsibility}\\
+\midrule
+Routes & \texttt{app/api/routes} & About 45 REST endpoints; authentication and role checks as dependencies\\
+Schemas & \texttt{app/schemas} & Validate input and shape output (e.g.\ 1--10 distinct seats)\\
+Services & \texttt{app/services} & Business steps: book, pay, approve, schedule shows\\
+Domain & \texttt{app/domain} & Pure OOP classes: \texttt{SeatMatrix}, \texttt{SeatCategory}, \texttt{IntervalSchedule}, \texttt{MovieTitleIndex}\\
+Algorithms & \texttt{app/algorithms} & Our own merge sort, insertion sort, binary search, prefix range\\
+Models & \texttt{app/models} & SQLAlchemy ORM classes for the 9 tables\\
+Core & \texttt{app/core} & Settings, password hashing, JWT, error hierarchy, rate limits\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Object-oriented design}\label{sec:oop}
+Figure~\ref{fig:uml} is the UML class diagram of the domain layer, and Table~\ref{tab:oop} maps each OOP principle to the code.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  cls/.style={draw=mbInk,thick,rectangle split,rectangle split parts=3,rectangle split part fill={mbOrange!18,white,white},
+              align=left,font=\scriptsize,inner sep=3pt,text width=4.4cm},
+  abs/.style={cls,rectangle split part fill={gray!25,white,white}},
+  inh/.style={-{Triangle[open,length=2.6mm,width=2.4mm]},thick},
+  comp/.style={{Diamond[length=2.8mm,width=2mm]}-,thick},
+  uses/.style={-{Stealth[length=2mm]},thick,dashed}]
+
+  \node[abs] (cat) {\textbf{\textit{SeatCategory}} \{abstract\}
+    \nodepart{second} code: str
+    \nodepart{third} \textit{+multiplier(): Decimal} \{abstract\}\\+price(base): Decimal\\+auto\_assignable(acc): bool};
+  \node[cls, below left=1.2cm and -1.2cm of cat] (std) {\textbf{StandardSeat}\nodepart{second}\nodepart{third}+multiplier() = 1.00};
+  \node[cls, below=1.2cm of cat] (prem) {\textbf{PremiumSeat}\nodepart{second}\nodepart{third}+multiplier() = 1.25};
+  \node[cls, below right=1.2cm and -1.2cm of cat] (rec) {\textbf{ReclinerSeat} / \textbf{WheelchairSeat}\nodepart{second}\nodepart{third}+multiplier()\\+auto\_assignable(acc) (wheelchair: only if asked)};
+  \draw[inh] (std.north) -- (cat.south);
+  \draw[inh] (prem.north) -- (cat.south);
+  \draw[inh] (rec.north) -- (cat.south);
+
+  \node[cls, left=1.6cm of cat] (cell) {\textbf{SeatCell} \{frozen\}
+    \nodepart{second} id, row\_label, seat\_number\\seat\_type, active, col
+    \nodepart{third} +label: str\\+category: SeatCategory};
+  \draw[uses] (cell.east) -- node[above,font=\tiny]{category\_for()} (cat.west);
+
+  \node[cls, above=1.2cm of cell] (matrix) {\textbf{SeatMatrix}
+    \nodepart{second} -\_grid: list[list[SeatCell|None]]\\-\_position: dict[id, (r,c)]\\-\_taken: set[id]
+    \nodepart{third} +status(id), +conflicts(ids)\\+hold(ids), +best\_blocks(count)\\+rows(), +cell(r,c)};
+  \draw[comp] (matrix.south) -- node[right,font=\tiny]{1..*} (cell.north);
+
+  \node[cls, right=1.6cm of cat] (sched) {\textbf{IntervalSchedule}
+    \nodepart{second} -\_items: list[Interval]\\-\_max\_end: list[datetime]
+    \nodepart{third} +find\_conflict(s,e,ignore)\\+add(iv)\\+\textit{conflict\_message(iv)}};
+  \node[cls, below left=1.2cm and -2.4cm of sched] (hall) {\textbf{HallSchedule}\nodepart{second}tz\nodepart{third}+conflict\_message(iv)};
+  \node[cls, below right=1.2cm and -2.4cm of sched] (cust) {\textbf{CustomerTimeline}\nodepart{second}tz\nodepart{third}+conflict\_message(iv)};
+  \draw[inh] (hall.north) -- (sched.south);
+  \draw[inh] (cust.north) -- (sched.south);
+  \node[cls, above=1.2cm of sched] (iv) {\textbf{Interval} \{frozen\}\nodepart{second}start, end, ref, title\nodepart{third}+overlaps(s,e): bool};
+  \draw[comp] (sched.north) -- node[right,font=\tiny]{0..*} (iv.south);
+
+  \node[cls, above=1.2cm of cat] (idx) {\textbf{MovieTitleIndex}
+    \nodepart{second} -\_entries: sorted list\\-\_keys: list[str]
+    \nodepart{third} +search(q, limit): list[TitleMatch]};
+\end{tikzpicture}}
+\caption{UML class diagram of the domain layer (\texttt{backend/app/domain}). Open triangles: inheritance; diamonds: composition; dashed: use.}
+\label{fig:uml}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{OOP principles and where they are applied.}
+\label{tab:oop}
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+\textbf{Principle} & \textbf{Implementation}\\
+\midrule
+Encapsulation & \texttt{SeatMatrix} hides \texttt{\_grid}, \texttt{\_taken}, \texttt{\_position}; access only through \texttt{status()}, \texttt{conflicts()}, \texttt{hold()} (all-or-nothing)\\
+Inheritance & \texttt{SeatCategory} $\rightarrow$ 4 seat types; \texttt{IntervalSchedule} $\rightarrow$ \texttt{HallSchedule}, \texttt{CustomerTimeline}; \texttt{AppError} $\rightarrow$ 5 HTTP errors\\
+Polymorphism & \texttt{category.price()}, \texttt{auto\_assignable()}, \texttt{conflict\_message()} behave per subclass; no type switches\\
+Abstraction & \texttt{SeatCategory} is an abstract base class with abstract \texttt{multiplier()}\\
+Immutability & \texttt{SeatCell}, \texttt{Interval}, \texttt{SeatBlock}, \texttt{TitleMatch} are frozen dataclasses\\
+Patterns~\cite{gof} & Factory/registry (\texttt{category\_for}), Template Method (shared \texttt{find\_conflict}, subclass messages), layered architecture~\cite{fowler_peaa}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Booking sequence}
+Figure~\ref{fig:sequence} shows what happens when a customer reserves seats.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize,
+  actor/.style={draw=mbInk,thick,fill=mbOrange!15,rounded corners=2pt,minimum width=2.3cm,minimum height=0.8cm,align=center},
+  msg/.style={-{Stealth[length=2mm]},thick},
+  ret/.style={-{Stealth[length=2mm]},dashed}]
+  \foreach \i/\n/\t in {0/c/Customer\\(React),1/r/BookingsRoute,2/s/BookingService,3/m/SeatMatrix,4/t/CustomerTimeline,5/d/PostgreSQL}{
+    \node[actor] (\n) at (\i*2.9,0) {\t};
+    \draw[gray,dashed] (\n.south) -- ++(0,-10.4);
+  }
+  \def\y{-1.2}
+  \draw[msg] (0,\y) -- node[above]{POST /bookings \{show, seats\}} (2.9,\y);
+  \draw[msg] (2.9,-1.9) -- node[above]{validate JWT + schema} (5.8,-1.9);
+  \draw[msg] (5.8,-2.6) -- node[above]{load show, live seats} (14.5,-2.6);
+  \draw[ret] (14.5,-3.2) -- node[above]{rows} (5.8,-3.2);
+  \draw[msg] (5.8,-3.9) -- node[above]{build; unknown(), out\_of\_service()} (8.7,-3.9);
+  \draw[msg] (5.8,-4.6) -- node[above]{conflicts(ids)\quad O(k)} (8.7,-4.6);
+  \draw[ret] (8.7,-5.2) -- node[above]{[] or taken seats $\rightarrow$ 409} (5.8,-5.2);
+  \draw[msg] (5.8,-5.9) -- node[above]{find\_conflict(start,end)\quad O(log n)} (11.6,-5.9);
+  \draw[ret] (11.6,-6.5) -- node[above]{None, or clash $\rightarrow$ 409 overlap} (5.8,-6.5);
+  \draw[msg] (5.8,-7.2) -- node[above]{INSERT booking (pending, hold 10 min) + seats} (14.5,-7.2);
+  \draw[ret] (14.5,-7.8) -- node[above]{ok, or unique-index violation $\rightarrow$ 409 ``just taken''} (5.8,-7.8);
+  \draw[msg] (5.8,-8.5) -- node[above]{extend other unpaid holds (shared basket timer)} (14.5,-8.5);
+  \draw[ret] (5.8,-9.2) -- node[above]{BookingOut} (2.9,-9.2);
+  \draw[ret] (2.9,-9.9) -- node[above]{201 + booking ref} (0,-9.9);
+\end{tikzpicture}}
+\caption{UML sequence diagram: creating a booking (\texttt{POST /api/v1/bookings}).}
+\label{fig:sequence}
+\end{figure}
+
+\subsection{Data structures and algorithms}
+Table~\ref{tab:ds} justifies each choice against the alternatives, as the CEP requires~\cite{cep_brief}.
+
+\begin{table}[H]
+\centering\small
+\caption{Data-structure justification: alternatives, final choice and complexity.}
+\label{tab:ds}
+\begin{tabularx}{\linewidth}{@{}l L L l@{}}
+\toprule
+\textbf{Component} & \textbf{Alternatives considered} & \textbf{Final choice} & \textbf{Key cost}\\
+\midrule
+Seat map & List of seats scanned each time; dict only & 2-D array (rows $\times$ cols, gaps as \texttt{None}) + hash map id$\rightarrow$(r,c) + hash set of taken ids & $O(1)$ lookup\\
+Seat conflict & Scan taken list per seat ($O(k t)$) & Set intersection & $O(k)$\\
+Best seats & Check every window from scratch ($O(RCk)$) & Sliding window (running run length), then merge sort of $m$ candidates & $O(RC + m\log m)$\\
+Clash detection & Linear scan ($O(n)$); interval tree ($O(\log n + k)$, more code) & Sorted intervals + running max-end array + binary search~\cite{kleinberg,clrs} & $O(\log n + k)$\\
+Title search & Linear scan of titles ($O(n)$); trie ($O(L)$, more memory) & Sorted word-start index + prefix range (two binary searches), cached & $O(\log n + k\log k)$\\
+Sorting & Insertion sort ($O(n^2)$); Python \texttt{sorted} & Own stable merge sort, insertion sort for $\le$16 items~\cite{knuth3} & $O(n\log n)$\\
+Seat uniqueness (DB) & Application lock only & Partial unique index on live booking seats~\cite{pg_partial_index} & $O(\log n)$ insert\\
+Hall overlap (DB) & Trigger with a scan & GiST exclusion constraint on time ranges~\cite{pg_exclusion,pg_rangetypes} & $O(\log n)$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{writehere}[explain the two core algorithms]
+In your own words (with Figure~\ref{fig:uml} and the code as reference): (1) the interval-schedule clash check: sort by start time, keep a running maximum end time, binary-search the last interval that starts before the new one ends, and why the running maximum handles long overlapping shows; (2) the best-seats sliding window and its scoring (ideal row at 60\% depth, row weight 1.5, distance from centre). Use the complexity in Table~\ref{tab:ds}.
+\end{writehere}
+
+\subsection{Database design}
+\begin{table}[H]
+\centering\small
+\caption{Rules guaranteed by the database itself (PostgreSQL~\cite{pg_mvcc}).}
+\label{tab:dbrules}
+\begin{tabularx}{\linewidth}{@{}L L@{}}
+\toprule
+\textbf{Rule} & \textbf{Mechanism}\\
+\midrule
+A seat is sold at most once per show & Partial unique index \texttt{booking\_seats(show\_id, seat\_id) WHERE released\_at IS NULL}\\
+A hall never runs two shows at once & \texttt{EXCLUDE USING gist (hall\_id WITH =, tstzrange(starts\_at, ends\_at) WITH \&\&)}\\
+Booked seat belongs to the show's hall and is in service & Trigger \texttt{check\_booking\_seat\_hall}\\
+Booking total = sum of its seat prices & Trigger \texttt{refresh\_booking\_total}\\
+Cancelling frees seats but keeps history & Trigger \texttt{release\_seats\_on\_cancel} (stamps \texttt{released\_at})\\
+One wallet transaction ID pays one payment group & Exclusion constraint on (method, upper(reference), payment\_group)\\
+Valid statuses, phone and wallet formats & \texttt{CHECK} constraints\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Security}
+Passwords are stored as bcrypt hashes~\cite{bcrypt,owasp_passwords}; sessions use signed JWTs that expire after 60 minutes~\cite{rfc7519}; role checks protect admin endpoints; failed sign-ins (10 per e-mail per 15 min) and sign-ups are rate-limited; every response carries security headers including a Content-Security-Policy~\cite{mdn_csp}; inputs are validated by schemas and queries are parameterised, addressing the main OWASP risks~\cite{owasp_top10}.
+
+\subsection{DevOps pipeline}\label{sec:devops}
+\begin{writehere}
+Describe the pipeline: Git branches $\rightarrow$ GitHub $\rightarrow$ GitHub Actions runs the 214 tests against a PostgreSQL service and builds the website on every push~\cite{gh_actions} $\rightarrow$ Render rebuilds the Docker image and deploys~\cite{docker,render_docs}; Vercel rebuilds the website. Database migrations (14 so far) are applied to Neon before code that needs them. Add the screenshot of a green Actions run as a figure.
+\end{writehere}
+
+\subsection{Tools used}
+\begin{table}[H]
+\centering\small
+\caption{Tools and technologies.}
+\label{tab:tools}
+\begin{tabularx}{\linewidth}{@{}l l L@{}}
+\toprule
+\textbf{Layer} & \textbf{Tool} & \textbf{Purpose}\\
+\midrule
+Frontend & React 18~\cite{react}, Vite 6~\cite{vite}, React Router 6 & Component UI, build, client routing\\
+Backend & Python 3.13, FastAPI~\cite{fastapi}, Pydantic~\cite{pydantic} & REST API, validation\\
+Data & PostgreSQL 18, SQLAlchemy 2~\cite{sqlalchemy}, psycopg 3 & Storage, ORM, driver\\
+Security & bcrypt~\cite{bcrypt}, PyJWT~\cite{rfc7519} & Password hashing, tokens\\
+Testing & pytest, matplotlib & 214 tests; benchmark plots\\
+DevOps & Git, GitHub, GitHub Actions~\cite{gh_actions}, Docker~\cite{docker} & Version control, CI, containers\\
+Hosting & Render~\cite{render_docs}, Vercel~\cite{vercel_rewrites}, Neon~\cite{neon_docs} & Backend, website, cloud database\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ================================================================= 5. RESULTS
+\section{Results}\label{sec:results}
+
+\subsection{Naive baseline versus improved solution}
+All measurements were produced by \texttt{backend/benchmarks/run\_benchmarks.py} (median of repeated runs, Python 3.13, Windows 11). Table~\ref{tab:kpi} summarises them at the largest input size; Figures~\ref{fig:search}--\ref{fig:sorting} show the full curves against the theoretical complexity.
+
+\begin{table}[H]
+\centering\small
+\caption{Baseline vs improved solution at the largest tested input (time per operation).}
+\label{tab:kpi}
+\begin{tabularx}{\linewidth}{@{}L r r r r@{}}
+\toprule
+\textbf{Operation} & \textbf{Input size} & \textbf{Baseline} & \textbf{MovieBuddy} & \textbf{Speed-up}\\
+\midrule
+Title search (autocomplete) & 100\,000 titles & 46\,369 µs & 17.9 µs & $\times$2\,590\\
+Show / booking clash check & 100\,000 shows & 4\,428 µs & 2.0 µs & $\times$2\,209\\
+Seat conflict check (4 seats) & 30\,000 seats taken & 674 µs & 3.7 µs & $\times$181\\
+Best block of 6 seats & 25\,600-seat hall & 14\,351 µs & 10\,064 µs & $\times$1.4\\
+Sorting & 3\,000 items & 191\,416 µs (insertion) & 4\,112 µs (merge) & $\times$47\\
+Double-sold seats under parallel requests & 2 simultaneous requests & possible & 0 (test passes) & --\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]\centering\includegraphics[width=0.86\linewidth]{figures/search.png}
+\caption{Title search: measured time vs titles, with fitted $O(n)$ and $O(\log n)$ curves.}\label{fig:search}\end{figure}
+
+\begin{figure}[H]\centering\includegraphics[width=0.86\linewidth]{figures/overlap.png}
+\caption{Clash detection: linear scan $O(n)$ vs \texttt{IntervalSchedule} $O(\log n)$.}\label{fig:overlap}\end{figure}
+
+\begin{figure}[H]\centering\includegraphics[width=0.86\linewidth]{figures/seat_conflict.png}
+\caption{Seat conflict check: list scan vs hash set inside \texttt{SeatMatrix}.}\label{fig:seats}\end{figure}
+
+\begin{figure}[H]\centering\includegraphics[width=0.86\linewidth]{figures/best_seats.png}
+\caption{Best seats: brute-force windows vs one sliding-window pass.}\label{fig:best}\end{figure}
+
+\begin{figure}[H]\centering\includegraphics[width=0.86\linewidth]{figures/sorting.png}
+\caption{Sorting: insertion sort $O(n^2)$ vs our merge sort $O(n\log n)$, with Python's \texttt{sorted} for reference.}\label{fig:sorting}\end{figure}
+
+\begin{writehere}[interpret the results]
+Discuss each figure: the measured points follow the fitted theoretical curves (the clash check stays near 2 µs from 100 to 100\,000 shows). Be honest about the best-seats result: both approaches are linear in hall size for a fixed block of 6, so the gain is only $\times$1.4; the sliding window's advantage grows with the block size $k$. Explain why Python's built-in \texttt{sorted} is still faster than our merge sort (it is written in C and uses Timsort), and why we implemented our own anyway (the CEP requires it~\cite{cep_brief}).
+\end{writehere}
+
+\subsection{Load testing}\label{sec:load}
+\begin{writehere}
+To be filled with the load-test table and plot (throughput and 95th-percentile latency vs concurrent users) once the load test has been run.
+\end{writehere}
+
+\subsection{Testing}
+The backend has 214 automated tests (pytest) running against a real PostgreSQL test database that is reset before each test (Table~\ref{tab:tests}).
+
+\begin{table}[H]
+\centering\small
+\caption{Automated tests by area.}
+\label{tab:tests}
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+\textbf{Test file} & \textbf{What it verifies}\\
+\midrule
+\texttt{test\_algorithms.py} & Every sort, search and domain class; clash detection vs brute force on 300 random queries\\
+\texttt{test\_bookings.py} & Holds, taken seats, two parallel requests for one seat, payments, approve/reject, no customer refunds, access control\\
+\texttt{test\_pay\_together.py} & One transfer for several films; shared hold timer; group approve/reject; no reused transaction IDs\\
+\texttt{test\_auth.py}, \texttt{test\_security.py} & Sign-up, sign-in, tokens, disabled accounts, rate limits, security headers\\
+\texttt{test\_movies.py}, \texttt{test\_cinemas.py}, \texttt{test\_shows.py} & Catalogue, halls and layouts, scheduling and hall clashes\\
+\texttt{test\_dsa\_endpoints.py}, \texttt{test\_admin.py} & Best seats, autocomplete, overlap warning, admin statistics\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Working frontend}
+\begin{writehere}
+Insert the screenshots from \texttt{figures/screens/} as numbered figures: home page, film page with showtimes, seat map with ``Pick best seats'', ``Seats held'' choice, payment page with the basket, verifying panel, confirmed ticket stack, admin ``Payments to check''. One sentence under each.
+\end{writehere}
+
+\subsection{Trade-offs, limitations and stakeholder impact}
+\begin{writehere}
+Discuss: manual payment verification (trust vs speed); no cinema API (weekly showtimes from their websites); free-tier cold starts; in-memory rate limits only suit one server instance; the title index uses extra memory for speed; no password reset or e-mail yet. Impact on each stakeholder from Table~\ref{tab:stakeholders}.
+\end{writehere}
+
+% ================================================================ 6. CONCLUSION
+\section{Conclusion / Future Direction}
+\begin{writehere}[(at least half a page)]
+Summarise what was built and the measured gains (Table~\ref{tab:kpi}). Future work: signed partnership with a cinema and an official showtime/inventory API; a payment gateway once registered; password reset and e-mail confirmations; shared rate-limit store (e.g.\ Redis) for several instances; paid hosting to remove cold starts; an interval tree if schedules grow much larger.
+\end{writehere}
+
+% ================================================================ 7. REFERENCES
+\printbibliography[heading=bibnumbered,title={References}]
+
+\appendix
+\section{Individual Contribution}
+\begin{writehere}
+Fill in who did what. Note: all 82 commits in the repository are under one shared account (\texttt{MovieBuddy}), so the commit history alone cannot separate your work; say how you shared it (both worked on both machines through one account) and list each person's main tasks.
+\end{writehere}
+\begin{table}[H]
+\centering\small
+\caption{Individual contribution.}
+\label{tab:contrib}
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+\textbf{Area} & \textbf{Ayan Siddiqui} & \textbf{Abdul Moeed}\\
+\midrule
+Domain layer (OOP/DSA) & & \\
+Backend API and database & & \\
+Frontend and UI/UX & & \\
+Testing and benchmarks & & \\
+DevOps and deployment & & \\
+Cinema data collection & & \\
+Report and presentation & & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Key Code Snippet}
+The clash check from \texttt{backend/app/domain/schedule.py}; the full code is in the repository.
+\begin{small}
+\begin{verbatim}
+def find_conflict(self, start, end, ignore=None):
+    # last interval that starts before `end` (binary search)
+    i = lower_bound(self._items, end, key=lambda iv: iv.start) - 1
+    while i >= 0 and self._max_end[i] > start:   # something up to i may still overlap
+        iv = self._items[i]
+        if iv.ref != ignore and iv.overlaps(start, end):
+            return iv
+        i -= 1
+    return None
+\end{verbatim}
+\end{small}
+
+\end{document}

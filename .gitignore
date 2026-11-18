@@ -24,6 +24,8 @@
 !/backend/
 !/frontend/
 !/database/
+# CEP report (LaTeX, compile on Overleaf)
+!/report/
 
 # Never commit secrets, dependencies or build output
 .env
