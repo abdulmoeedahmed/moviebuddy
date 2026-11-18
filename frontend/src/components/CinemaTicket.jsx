@@ -31,7 +31,7 @@ export default function CinemaTicket({ booking }) {
         <div className="cticket__main">
           <div className="cticket__top">
             <span>MovieBuddy presents</span>
-            <span>Admit {seats.length}</span>
+            <span className="cticket__name">{booking.customer?.full_name}</span>
           </div>
 
           <div className="cticket__feature">

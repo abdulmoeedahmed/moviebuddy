@@ -287,3 +287,6 @@
   }
   .cticket__stamp { right: 50%; bottom: 46px; }
 }
+
+/* the customer's name, top right of the ticket */
+.cticket__name { max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
