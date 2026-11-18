@@ -1,0 +1,24 @@
+% Load-test results, produced by backend/benchmarks/load_test.py
+The load test (\texttt{backend/benchmarks/load\_test.py}) simulates visitors who repeat what a real visitor does: open the film list, open a film's showtimes, open a seat map, ask for the best seats and type in the search box. Each level of concurrency ran for 15 seconds with only read requests, so no data was changed. The test was run against a production build of the system (the same Docker configuration, website and API) on a development PC with a local PostgreSQL database, because the free Render instance is limited to a fraction of one CPU and would mainly measure the hosting plan rather than our code. Table~\ref{tab:load} and Figure~\ref{fig:load} show the results.
+
+\begin{table}[H]
+\centering\small
+\caption{Load-test results (15 s per level, read requests only).}
+\label{tab:load}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+\textbf{Concurrent users} & \textbf{Requests} & \textbf{Throughput (req/s)} & \textbf{Median (ms)} & \textbf{p95 (ms)} & \textbf{Errors (\%)}\\
+\midrule
+1  & 1\,727 & 115.1 & 8   & 15  & 0.0\\
+5  & 3\,082 & 205.2 & 22  & 40  & 0.0\\
+10 & 2\,779 & 184.9 & 44  & 121 & 0.0\\
+20 & 2\,163 & 143.3 & 90  & 406 & 0.0\\
+40 & 1\,800 & 118.3 & 237 & 968 & 0.0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering\includegraphics[width=0.84\linewidth]{figures/load_test.png}
+\caption{Throughput and median / 95th-percentile latency against concurrent users.}\label{fig:load}\end{figure}
+
+No request failed at any level. Throughput peaks at about 205 requests per second with five users, when the single server process is fully busy; beyond that point extra users wait in the queue, so latency rises while throughput levels off and falls slightly. Even with 40 users requesting continuously with no pause, which corresponds to several hundred real visitors who pause to read between clicks, 95\% of requests were answered in under one second. The results also show where to scale next: running several server processes, which the stateless JWT design already allows, would raise the throughput ceiling.
