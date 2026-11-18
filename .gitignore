@@ -4,6 +4,7 @@
 /*
 !/.gitignore
 !/.gitattributes
+!/.github/
 !/.dockerignore
 !/Dockerfile
 !/render.yaml
