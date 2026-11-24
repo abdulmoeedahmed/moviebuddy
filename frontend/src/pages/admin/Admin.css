@@ -120,6 +120,11 @@
 .admin-table .wrap { white-space: normal; min-width: 120px; }
 .admin-table .actions { display: flex; gap: 4px; justify-content: flex-end; }
 
+/* payment to check: tick that the seats are reserved with the cinema, then approve */
+.payment-check { display: grid; gap: 6px; justify-items: end; }
+.cinema-check { font-size: 0.78rem; color: var(--muted); white-space: nowrap; cursor: pointer; }
+.cinema-check:has(input:checked) { color: var(--text); }
+
 .pill {
   display: inline-block;
   padding: 2px 9px;

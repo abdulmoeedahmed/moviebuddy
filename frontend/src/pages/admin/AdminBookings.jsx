@@ -22,7 +22,10 @@ const FILTERS = [
 /**
  * Every customer's bookings, newest first.
  * Payments to check: the customer says they sent money to MovieBuddy's wallet.
- * Look for the transaction ID in the wallet app, then Approve or Reject.
+ * Look for the transaction ID in the wallet app, then reserve the exact seats with the cinema
+ * (like a phone booking) and tick "Seats confirmed with cinema" before Approve works.
+ * If a seat was already sold at the cinema's counter: "Sold at cinema" (money goes back,
+ * the customer picks other seats).
  */
 export default function AdminBookings() {
   const { notify, paymentsVersion } = useOutletContext();
@@ -35,6 +38,16 @@ export default function AdminBookings() {
     [filter, page]
   );
   const [busyRef, setBusyRef] = useState('');
+  // payments whose seats the admin has reserved with the cinema (ticked)
+  const [cinemaOk, setCinemaOk] = useState(() => new Set());
+  const keyOf = (b) => b.payment_group || b.booking_ref;
+  const toggleCinemaOk = (b) =>
+    setCinemaOk((prev) => {
+      const next = new Set(prev);
+      if (next.has(keyOf(b))) next.delete(keyOf(b));
+      else next.add(keyOf(b));
+      return next;
+    });
 
   // A payment came in or was handled elsewhere: refresh the list by itself
   useEffect(() => {
@@ -80,6 +93,20 @@ export default function AdminBookings() {
     if (ok) run(b, () => adminApi.approvePayment(b.booking_ref), `${refs} confirmed.`);
   };
 
+  const soldAtCinema = (b) => {
+    const g = groupOf(b);
+    const refs = g.map((x) => x.booking_ref).join(', ');
+    const ok = window.confirm(
+      `A seat in ${refs} was already sold at the cinema?\n\n` +
+      'The booking is cancelled and the customer is asked to choose other seats.\n\n' +
+      `Remember to send ${formatMoney(groupTotal(g))} back to ${spacedNumber(b.payer_account)} ` +
+      `(${PAYMENT_LABELS[b.payment_method]}).`
+    );
+    if (ok) {
+      run(b, () => adminApi.rejectPayment(b.booking_ref, null, true), `${refs}: customer asked to choose other seats.`);
+    }
+  };
+
   const reject = (b) => {
     const refs = groupOf(b).map((x) => x.booking_ref).join(', ');
     const reason = window.prompt(
@@ -107,7 +134,7 @@ export default function AdminBookings() {
           <h1>Bookings</h1>
           <p>
             {filter === 'payment'
-              ? 'Customers say they sent money. Find each transaction ID in the wallet app, then approve or reject.'
+              ? 'Customers say they sent money. Find each transaction ID in the wallet app, reserve the seats with the cinema, then approve.'
               : data ? `${data.total} bookings` : ' '}
           </p>
         </div>
@@ -174,14 +201,34 @@ export default function AdminBookings() {
                           <span className="muted">{b.payment_method ? PAYMENT_LABELS[b.payment_method] : '—'}</span>
                         )}
                       </td>
-                      <td><StatusBadge status={b.status} payment={b.payment_status} /></td>
+                      <td><StatusBadge status={b.status} payment={b.payment_status} sold={b.seats_sold_at_cinema} /></td>
                       <td>
                         <div className="actions">
                           {checking && (
-                            <>
-                              <Button size="sm" onClick={() => approve(b)} disabled={busy}>Approve</Button>
-                              <Button size="sm" variant="ghost" onClick={() => reject(b)} disabled={busy}>Reject</Button>
-                            </>
+                            <div className="payment-check">
+                              <label className="check cinema-check">
+                                <input
+                                  type="checkbox"
+                                  checked={cinemaOk.has(keyOf(b))}
+                                  onChange={() => toggleCinemaOk(b)}
+                                />
+                                Seats confirmed with cinema
+                              </label>
+                              <div className="actions">
+                                <Button
+                                  size="sm"
+                                  onClick={() => approve(b)}
+                                  disabled={busy || !cinemaOk.has(keyOf(b))}
+                                  title={cinemaOk.has(keyOf(b)) ? undefined : 'Reserve these seats with the cinema first, then tick the box'}
+                                >
+                                  Approve
+                                </Button>
+                                <Button size="sm" variant="ghost" onClick={() => soldAtCinema(b)} disabled={busy}>
+                                  Sold at cinema
+                                </Button>
+                                <Button size="sm" variant="ghost" onClick={() => reject(b)} disabled={busy}>Reject</Button>
+                              </div>
+                            </div>
                           )}
                           {canCancel && (
                             <Button size="sm" variant="ghost" onClick={() => cancel(b)} disabled={busy}>

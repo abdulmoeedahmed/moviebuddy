@@ -11,6 +11,7 @@ const STAMPS = {
   pending: 'Awaiting payment',
   checking: 'Checking payment',
   rejected: 'Payment rejected',
+  sold: 'Seat sold at cinema',
   cancelled: 'Cancelled',
   refunded: 'Refunded',
 };
@@ -19,7 +20,8 @@ export default function CinemaTicket({ booking }) {
   const { show } = booking;
   const seats = booking.seats.map((s) => s.label);
   const key =
-    booking.payment_status === 'submitted' ? 'checking'
+    booking.seats_sold_at_cinema ? 'sold'
+      : booking.payment_status === 'submitted' ? 'checking'
       : booking.payment_status === 'rejected' ? 'rejected'
         : booking.status;
   const stamp = STAMPS[key];

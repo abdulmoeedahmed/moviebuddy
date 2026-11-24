@@ -112,6 +112,18 @@
   background: var(--surface-2);
   color: var(--muted);
 }
+.ticket__repick {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #151515;
+  background: var(--accent);
+  text-decoration: none;
+}
+.ticket__repick:hover { background: var(--accent-hover); }
 .ticket__notice--ok { color: #c5f5df; background: rgba(60, 207, 145, 0.1); border: 1px solid rgba(60, 207, 145, 0.3); }
 
 .ticket__footer {

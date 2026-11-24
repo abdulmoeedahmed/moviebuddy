@@ -5,7 +5,7 @@ from datetime import datetime
 
 import pytest
 
-from tests.conftest import API, pay
+from tests.conftest import API, CINEMA_OK, pay
 
 
 def book(client, world, headers, *labels):
@@ -138,24 +138,50 @@ class TestPayment:
         assert [q["booking_ref"] for q in queue["items"]] == [ref]
         assert client.get(f"{API}/admin/stats", headers=world["admin"]).json()["payments_to_check"] == 1
 
-        ok = client.post(f"{API}/bookings/{ref}/approve", headers=world["admin"])
+        ok = client.post(f"{API}/bookings/{ref}/approve", json=CINEMA_OK, headers=world["admin"])
         assert ok.status_code == 200
         b = ok.json()
         assert b["status"] == "confirmed" and b["payment_status"] == "paid" and b["confirmed_at"]
         assert b["transaction_id"] == "TX12345678" and b["expires_at"] is None
-        assert client.post(f"{API}/bookings/{ref}/approve", headers=world["admin"]).status_code == 409
+        assert client.post(f"{API}/bookings/{ref}/approve", json=CINEMA_OK, headers=world["admin"]).status_code == 409
 
     def test_customer_cannot_approve_own_payment(self, client, world, customer_headers):
         set_account(client, world["admin"])
         ref = book(client, world, customer_headers, "B1").json()["booking_ref"]
         submit(client, customer_headers, ref)
-        assert client.post(f"{API}/bookings/{ref}/approve", headers=customer_headers).status_code == 403
+        assert client.post(f"{API}/bookings/{ref}/approve", json=CINEMA_OK, headers=customer_headers).status_code == 403
         assert client.post(f"{API}/bookings/{ref}/confirm", headers=customer_headers,
                            json={"payment_method": "jazzcash"}).status_code in (404, 405)
 
     def test_approve_needs_reported_payment(self, client, world, customer_headers):
         ref = book(client, world, customer_headers, "B1").json()["booking_ref"]
-        assert client.post(f"{API}/bookings/{ref}/approve", headers=world["admin"]).status_code == 409
+        assert client.post(f"{API}/bookings/{ref}/approve", json=CINEMA_OK, headers=world["admin"]).status_code == 409
+
+    def test_approve_needs_seats_confirmed_with_cinema(self, client, world, customer_headers):
+        set_account(client, world["admin"])
+        ref = book(client, world, customer_headers, "B1").json()["booking_ref"]
+        submit(client, customer_headers, ref)
+        # without the cinema check (missing, or not ticked) nothing is approved
+        assert client.post(f"{API}/bookings/{ref}/approve", headers=world["admin"]).status_code == 422
+        res = client.post(f"{API}/bookings/{ref}/approve", headers=world["admin"],
+                          json={"seats_confirmed_with_cinema": False})
+        assert res.status_code == 422
+        b = client.get(f"{API}/bookings/{ref}", headers=customer_headers).json()
+        assert b["status"] == "pending" and b["payment_status"] == "submitted"
+
+    def test_seat_sold_at_cinema(self, client, world, customer_headers):
+        set_account(client, world["admin"])
+        ref = book(client, world, customer_headers, "B1").json()["booking_ref"]
+        submit(client, customer_headers, ref)
+        assert client.post(f"{API}/bookings/{ref}/reject", headers=world["admin"], json={}).status_code == 422
+        res = client.post(f"{API}/bookings/{ref}/reject", headers=world["admin"],
+                          json={"seats_sold_at_cinema": True})
+        assert res.status_code == 200, res.text
+        b = res.json()
+        assert b["status"] == "cancelled" and b["payment_status"] == "rejected"
+        assert b["seats_sold_at_cinema"] is True and "sold at the cinema" in b["payment_note"]
+        # the seat is free on MovieBuddy again, so the customer can pick other seats
+        assert seat_status(client, world)["B1"] == "available"
 
     def test_reject_cancels_and_releases(self, client, world, customer_headers):
         set_account(client, world["admin"])
@@ -167,6 +193,7 @@ class TestPayment:
         b = res.json()
         assert b["status"] == "cancelled" and b["payment_status"] == "rejected"
         assert b["payment_note"] == "No payment with this transaction ID arrived."
+        assert b["seats_sold_at_cinema"] is False
         assert seat_status(client, world)["B1"] == "available"
         # the transaction ID is free again for a new booking
         ref2 = book(client, world, customer_headers, "B2").json()["booking_ref"]

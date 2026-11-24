@@ -2,7 +2,7 @@
 
 from datetime import timedelta
 
-from tests.conftest import API, future
+from tests.conftest import API, CINEMA_OK, future
 
 
 def _second_show(client, world):
@@ -61,7 +61,7 @@ def test_one_transfer_pays_for_several_films(client, world, customer_headers):
     assert client.get(f"{API}/bookings", headers=customer_headers, params={"payment": "unpaid"}).json()["items"] == []
 
     # the admin approves one of them: the whole transfer is confirmed
-    assert client.post(f"{API}/bookings/{ref2}/approve", headers=world["admin"]).json()["status"] == "confirmed"
+    assert client.post(f"{API}/bookings/{ref2}/approve", json=CINEMA_OK, headers=world["admin"]).json()["status"] == "confirmed"
     for ref in (ref1, ref2):
         assert client.get(f"{API}/bookings/{ref}", headers=customer_headers).json()["status"] == "confirmed"
 
@@ -99,7 +99,7 @@ def test_paying_one_booking_still_works(client, world, customer_headers):
     res = client.post(f"{API}/bookings/{ref1}/payment", headers=customer_headers, json={
         "payment_method": "jazzcash", "payer_account": "03001234567", "transaction_id": "SINGLE1234"})
     assert res.status_code == 200 and res.json()["payment_group"] == ref1
-    client.post(f"{API}/bookings/{ref1}/approve", headers=world["admin"])
+    client.post(f"{API}/bookings/{ref1}/approve", json=CINEMA_OK, headers=world["admin"])
     # the other booking was not paid, so it is untouched
     assert client.get(f"{API}/bookings/{ref2}", headers=customer_headers).json()["payment_status"] == "unpaid"
 

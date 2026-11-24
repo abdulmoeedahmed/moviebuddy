@@ -87,6 +87,8 @@ def client():
 
 
 API = "/api/v1"
+# the admin reserved the seats with the cinema before approving
+CINEMA_OK = {"seats_confirmed_with_cinema": True}
 
 
 def _insert_user(conn, email: str, password: str, role: str, is_active: bool = True) -> int:
@@ -176,4 +178,4 @@ def pay(client, admin_headers, headers, ref, method="jazzcash"):
     client.post(f"{API}/bookings/{ref}/payment", headers=headers,
                 json={"payment_method": method, "payer_account": "03001234567",
                       "transaction_id": f"TX{next(_tid_counter)}"})
-    return client.post(f"{API}/bookings/{ref}/approve", headers=admin_headers)
+    return client.post(f"{API}/bookings/{ref}/approve", json=CINEMA_OK, headers=admin_headers)

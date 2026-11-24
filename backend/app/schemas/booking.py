@@ -4,7 +4,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_serializer, field_validator
+from pydantic import BaseModel, Field, field_serializer, field_validator, model_validator
 
 from app.core.config import get_settings
 from app.schemas.cinema import SeatType
@@ -86,8 +86,33 @@ class GroupPaymentSubmit(PaymentSubmit):
         return refs
 
 
+class PaymentApprove(BaseModel):
+    seats_confirmed_with_cinema: bool = Field(
+        description="The admin has reserved these exact seats with the cinema (they weren't sold at its counter)",
+    )
+
+    @field_validator("seats_confirmed_with_cinema")
+    @classmethod
+    def must_be_confirmed(cls, v: bool) -> bool:
+        if not v:
+            raise ValueError("confirm the seats with the cinema before approving")
+        return v
+
+
 class PaymentReject(BaseModel):
-    reason: str = Field(min_length=3, max_length=200, examples=["No payment with this transaction ID was received."])
+    reason: str | None = Field(
+        default=None, min_length=3, max_length=200, examples=["No payment with this transaction ID was received."]
+    )
+    seats_sold_at_cinema: bool = Field(
+        default=False,
+        description="A chosen seat was already sold at the cinema; the customer is asked to choose other seats",
+    )
+
+    @model_validator(mode="after")
+    def need_reason(self):
+        if not self.seats_sold_at_cinema and not (self.reason and self.reason.strip()):
+            raise ValueError("give a reason, or say the seats were sold at the cinema")
+        return self
 
 
 class BookedSeat(BaseModel):
@@ -118,6 +143,9 @@ class BookingOut(BaseModel):
     payer_account: str | None = Field(description="Wallet number the customer paid from")
     payment_submitted_at: datetime | None
     payment_note: str | None = Field(description="Message from MovieBuddy, e.g. why a payment was rejected")
+    seats_sold_at_cinema: bool = Field(
+        default=False, description="Rejected because a seat was already sold at the cinema; choose other seats"
+    )
     payment_group: str | None = Field(
         default=None, description="Bookings paid with one transfer share this value"
     )

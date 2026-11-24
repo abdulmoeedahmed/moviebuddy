@@ -232,7 +232,8 @@
 }
 .cticket__stamp--cancelled,
 .cticket__stamp--refunded,
-.cticket__stamp--rejected { color: #e05a4f; }
+.cticket__stamp--rejected,
+.cticket__stamp--sold { color: #e05a4f; }
 
 .cticket-wrap.is-void .cticket__main,
 .cticket-wrap.is-void .cticket__stub { filter: grayscale(1); opacity: 0.6; }

@@ -55,6 +55,12 @@ def _new_ref() -> str:
     return "MB" + "".join(secrets.choice(_REF_ALPHABET) for _ in range(8))
 
 
+# What the customer reads when a seat they paid for was already sold at the cinema's counter
+SOLD_AT_CINEMA_NOTE = (
+    "A seat you chose was already sold at the cinema. Your money will be sent back; please choose other seats."
+)
+
+
 # ---------------------------------------------------------------- read model --
 def payment_status(booking: Booking) -> str:
     if booking.status == "confirmed":
@@ -90,6 +96,7 @@ def to_booking_out(booking: Booking, show_counts: tuple[int, int]) -> BookingOut
         payer_account=booking.payer_account,
         payment_submitted_at=booking.payment_submitted_at,
         payment_note=booking.payment_note,
+        seats_sold_at_cinema=booking.status == "cancelled" and booking.payment_note == SOLD_AT_CINEMA_NOTE,
         payment_group=booking.payment_group,
         seats=[
             BookedSeat(seat_id=bs.seat_id, label=bs.seat.label, seat_type=bs.seat.seat_type, price=bs.price)
@@ -372,8 +379,11 @@ def approve_payment(db: Session, ref: str, admin: User) -> Booking:
     return booking
 
 
-def reject_payment(db: Session, ref: str, admin: User, reason: str) -> Booking:
-    """Admin found no matching payment: the booking is cancelled and the seats released."""
+def reject_payment(db: Session, ref: str, admin: User, reason: str | None, *, sold_at_cinema: bool = False) -> Booking:
+    """Admin found no matching payment, or a seat was already sold at the cinema's counter:
+    the booking is cancelled and the seats released."""
+    if sold_at_cinema:
+        reason = SOLD_AT_CINEMA_NOTE
     booking = get_booking(db, ref, admin, lock=True)
     if booking.status != "pending" or booking.payment_submitted_at is None:
         raise ConflictError("Only a payment waiting to be checked can be rejected.")

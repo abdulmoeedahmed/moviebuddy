@@ -168,7 +168,7 @@ export default function BookingDetails() {
           <p className="collect__eyebrow">Receipt</p>
           <div className="ticket__order-head">
             <h2 className="ticket__order-title">Your order</h2>
-            <StatusBadge status={shown.status} payment={shown.payment_status} />
+            <StatusBadge status={shown.status} payment={shown.payment_status} sold={shown.seats_sold_at_cinema} />
           </div>
           {relatedOthers.length > 0 && (
             <p className="ticket__order-film" key={`film-${shown.booking_ref}`}>
@@ -267,7 +267,20 @@ export default function BookingDetails() {
           </div>
         )}
 
-        {booking.status === 'cancelled' && booking.payment_status === 'rejected' && (
+        {booking.seats_sold_at_cinema && (
+          <div className="ticket__notice">
+            <p><strong>Seat sold at the cinema.</strong> {booking.payment_note}</p>
+            <p className="ticket__paid">
+              MovieBuddy sends the {formatMoney(booking.total_amount)} back to {maskNumber(booking.payer_account)}.
+            </p>
+            {booking.show.status === 'scheduled' && new Date(booking.show.starts_at) > Date.now() && (
+              <p>
+                <Link className="ticket__repick" to={`/shows/${booking.show.id}`}>Choose other seats</Link>
+              </p>
+            )}
+          </div>
+        )}
+        {booking.status === 'cancelled' && booking.payment_status === 'rejected' && !booking.seats_sold_at_cinema && (
           <div className="ticket__notice">
             <p><strong>Payment not verified.</strong> {booking.payment_note}</p>
             <p className="ticket__paid">

@@ -13,4 +13,5 @@
 .status-badge--cancelled { color: var(--muted); background: rgba(154, 154, 171, 0.08); }
 .status-badge--refunded { color: #7fb4ff; background: rgba(127, 180, 255, 0.1); }
 .status-badge--checking { color: var(--accent); background: rgba(255, 91, 31, 0.1); }
-.status-badge--rejected { color: var(--muted); background: rgba(154, 154, 171, 0.08); }
+.status-badge--rejected,
+.status-badge--sold { color: var(--muted); background: rgba(154, 154, 171, 0.08); }

@@ -11,6 +11,7 @@ from app.schemas.booking import (
     BookingCreate,
     BookingOut,
     BookingStatus,
+    PaymentApprove,
     PaymentReject,
     GroupPaymentSubmit,
     PaymentSubmit,
@@ -101,9 +102,11 @@ def submit_payment(ref: Ref, data: PaymentSubmit, db: DbSession, user: CurrentUs
     "/{ref}/approve",
     response_model=BookingOut,
     responses={**_AUTH, **_404, **_409},
-    summary="Admin: the payment arrived in MovieBuddy's wallet -> confirmed",
+    summary="Admin: the payment arrived and the seats are reserved with the cinema -> confirmed",
 )
-def approve_payment(ref: Ref, db: DbSession, admin: AdminUser):
+def approve_payment(ref: Ref, data: PaymentApprove, db: DbSession, admin: AdminUser):
+    """Before approving, the admin reserves these exact seats with the cinema (like a phone booking),
+    so a seat sold at the cinema's own counter is caught before a ticket is issued."""
     return booking_service.booking_out(db, booking_service.approve_payment(db, ref, admin))
 
 
@@ -111,10 +114,13 @@ def approve_payment(ref: Ref, db: DbSession, admin: AdminUser):
     "/{ref}/reject",
     response_model=BookingOut,
     responses={**_AUTH, **_404, **_409},
-    summary="Admin: no matching payment -> cancelled, seats released",
+    summary="Admin: no matching payment, or a seat was sold at the cinema -> cancelled, seats released",
 )
 def reject_payment(ref: Ref, data: PaymentReject, db: DbSession, admin: AdminUser):
-    return booking_service.booking_out(db, booking_service.reject_payment(db, ref, admin, data.reason))
+    booking = booking_service.reject_payment(
+        db, ref, admin, data.reason, sold_at_cinema=data.seats_sold_at_cinema
+    )
+    return booking_service.booking_out(db, booking)
 
 
 @router.post(
