@@ -14,6 +14,7 @@ BEGIN;
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
 DROP VIEW  IF EXISTS v_show_seat_availability;
+DROP TABLE IF EXISTS cinema_sold_seats CASCADE;
 DROP TABLE IF EXISTS booking_seats CASCADE;
 DROP TABLE IF EXISTS payment_accounts CASCADE;
 DROP TABLE IF EXISTS bookings      CASCADE;
@@ -335,6 +336,39 @@ $$;
 CREATE TRIGGER trg_bookings_release_seats
   AFTER UPDATE OF status ON bookings
   FOR EACH ROW EXECUTE FUNCTION release_seats_on_cancel();
+
+-- =============================================================================
+-- CINEMA_SOLD_SEATS - seats sold at the cinema's own counter (migration 015).
+-- MovieBuddy can't see those sales; when the admin finds out, the seats are
+-- recorded here so the seat map shows them taken and they can't be booked.
+-- =============================================================================
+CREATE TABLE cinema_sold_seats (
+  show_id     BIGINT      NOT NULL REFERENCES shows(id) ON DELETE CASCADE,
+  seat_id     BIGINT      NOT NULL REFERENCES seats(id) ON DELETE CASCADE,
+  booking_id  BIGINT      REFERENCES bookings(id) ON DELETE SET NULL,  -- the MovieBuddy booking that found out
+  marked_by   BIGINT      REFERENCES users(id) ON DELETE SET NULL,     -- the admin
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (show_id, seat_id)
+);
+
+-- Final guard: a seat sold at the cinema can't be put in a live booking.
+-- Reported like the live-seat unique index, so the API says "Just taken".
+CREATE OR REPLACE FUNCTION check_seat_not_sold_at_cinema() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.released_at IS NULL AND EXISTS (
+    SELECT 1 FROM cinema_sold_seats WHERE show_id = NEW.show_id AND seat_id = NEW.seat_id
+  ) THEN
+    RAISE EXCEPTION 'Seat % was sold at the cinema for show %', NEW.seat_id, NEW.show_id
+      USING ERRCODE = 'unique_violation', CONSTRAINT = 'uq_booking_seats_show_seat_live';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_booking_seats_not_sold_at_cinema
+  BEFORE INSERT OR UPDATE OF seat_id, show_id ON booking_seats
+  FOR EACH ROW EXECUTE FUNCTION check_seat_not_sold_at_cinema();
 
 -- =============================================================================
 -- VIEW: seat map for a show - which seats are free/taken.

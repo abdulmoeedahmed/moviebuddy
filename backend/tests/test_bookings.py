@@ -169,19 +169,29 @@ class TestPayment:
         b = client.get(f"{API}/bookings/{ref}", headers=customer_headers).json()
         assert b["status"] == "pending" and b["payment_status"] == "submitted"
 
-    def test_seat_sold_at_cinema(self, client, world, customer_headers):
+    def test_seat_sold_at_cinema(self, client, world, customer_headers, customer2_headers):
         set_account(client, world["admin"])
-        ref = book(client, world, customer_headers, "B1").json()["booking_ref"]
+        ref = book(client, world, customer_headers, "B1", "B2").json()["booking_ref"]
         submit(client, customer_headers, ref)
-        assert client.post(f"{API}/bookings/{ref}/reject", headers=world["admin"], json={}).status_code == 422
-        res = client.post(f"{API}/bookings/{ref}/reject", headers=world["admin"],
-                          json={"seats_sold_at_cinema": True})
+        reject = lambda body: client.post(f"{API}/bookings/{ref}/reject", headers=world["admin"], json=body)
+        assert reject({}).status_code == 422
+        # the admin must say which seats the cinema sold
+        assert reject({"seats_sold_at_cinema": True}).status_code == 422
+        # only seats in this booking
+        assert reject({"seats_sold_at_cinema": True, "sold_seat_ids": [world["seats"]["C1"]]}).status_code == 422
+        left = client.get(f"{API}/shows/{world['show']['id']}").json()["seats_left"]
+
+        res = reject({"seats_sold_at_cinema": True, "sold_seat_ids": [world["seats"]["B1"]]})
         assert res.status_code == 200, res.text
         b = res.json()
         assert b["status"] == "cancelled" and b["payment_status"] == "rejected"
         assert b["seats_sold_at_cinema"] is True and "sold at the cinema" in b["payment_note"]
-        # the seat is free on MovieBuddy again, so the customer can pick other seats
-        assert seat_status(client, world)["B1"] == "available"
+        # B1 was sold at the cinema: shown as taken and can't be booked; B2 is free again
+        seats = seat_status(client, world)
+        assert seats["B1"] == "taken" and seats["B2"] == "available"
+        assert client.get(f"{API}/shows/{world['show']['id']}").json()["seats_left"] == left + 1
+        assert book(client, world, customer2_headers, "B1").status_code == 409
+        assert book(client, world, customer2_headers, "B2").status_code == 201
 
     def test_reject_cancels_and_releases(self, client, world, customer_headers):
         set_account(client, world["admin"])

@@ -93,17 +93,31 @@ export default function AdminBookings() {
     if (ok) run(b, () => adminApi.approvePayment(b.booking_ref), `${refs} confirmed.`);
   };
 
+  // The cinema says some of these seats were sold at its counter: they show as taken from now on
   const soldAtCinema = (b) => {
     const g = groupOf(b);
     const refs = g.map((x) => x.booking_ref).join(', ');
+    const seats = g.flatMap((x) => x.seats);          // every seat in this payment, with its id
+    const answer = window.prompt(
+      `Which seats in ${refs} did the cinema already sell?\n` +
+      'Separate them with commas. They will show as taken on the seat map.',
+      seats.map((s) => s.label).join(', ')
+    );
+    if (answer === null) return;
+    const wanted = new Set(answer.split(/[\s,]+/).filter(Boolean).map((l) => l.toUpperCase()));
+    const ids = seats.filter((s) => wanted.has(s.label.toUpperCase())).map((s) => s.seat_id);
+    if (ids.length === 0) {
+      notify(`None of those are seats in ${refs}.`);
+      return;
+    }
     const ok = window.confirm(
-      `A seat in ${refs} was already sold at the cinema?\n\n` +
+      `Mark ${seats.filter((s) => ids.includes(s.seat_id)).map((s) => s.label).join(', ')} as sold at the cinema?\n\n` +
       'The booking is cancelled and the customer is asked to choose other seats.\n\n' +
       `Remember to send ${formatMoney(groupTotal(g))} back to ${spacedNumber(b.payer_account)} ` +
       `(${PAYMENT_LABELS[b.payment_method]}).`
     );
     if (ok) {
-      run(b, () => adminApi.rejectPayment(b.booking_ref, null, true), `${refs}: customer asked to choose other seats.`);
+      run(b, () => adminApi.rejectPayment(b.booking_ref, null, ids), `${refs}: customer asked to choose other seats.`);
     }
   };
 

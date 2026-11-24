@@ -105,11 +105,21 @@ class PaymentReject(BaseModel):
     )
     seats_sold_at_cinema: bool = Field(
         default=False,
-        description="A chosen seat was already sold at the cinema; the customer is asked to choose other seats",
+        description="Seats were already sold at the cinema; the customer is asked to choose other seats",
+    )
+    sold_seat_ids: list[int] = Field(
+        default_factory=list,
+        max_length=50,
+        description="With seats_sold_at_cinema: which of the booking's seats the cinema sold. "
+        "They show as taken on the seat map from now on.",
     )
 
     @model_validator(mode="after")
     def need_reason(self):
+        if self.seats_sold_at_cinema and not self.sold_seat_ids:
+            raise ValueError("say which seats were sold at the cinema")
+        if not self.seats_sold_at_cinema and self.sold_seat_ids:
+            raise ValueError("sold_seat_ids needs seats_sold_at_cinema")
         if not self.seats_sold_at_cinema and not (self.reason and self.reason.strip()):
             raise ValueError("give a reason, or say the seats were sold at the cinema")
         return self

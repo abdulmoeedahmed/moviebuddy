@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.exceptions import BusinessRuleError, ConflictError, NotFoundError
 from app.db.errors import EXCLUSION_VIOLATION, is_reference_violation, sqlstate
-from app.models.booking import Booking, BookingSeat
+from app.models.booking import Booking, BookingSeat, CinemaSoldSeat
 from app.models.cinema import Cinema, Hall, Seat
 from app.models.movie import Movie
 from app.models.show import Show
@@ -58,7 +58,16 @@ def seat_counts(db: Session, shows: list[Show]) -> dict[int, tuple[int, int]]:
             .group_by(BookingSeat.show_id)
         ).all()
     )
-    return {s.id: (capacity.get(s.hall_id, 0), booked.get(s.id, 0)) for s in shows}
+    sold_at_cinema = dict(
+        db.execute(
+            select(CinemaSoldSeat.show_id, func.count())
+            .where(CinemaSoldSeat.show_id.in_([s.id for s in shows]))
+            .group_by(CinemaSoldSeat.show_id)
+        ).all()
+    )
+    return {
+        s.id: (capacity.get(s.hall_id, 0), booked.get(s.id, 0) + sold_at_cinema.get(s.id, 0)) for s in shows
+    }
 
 
 def to_show_out(show: Show, counts: tuple[int, int]) -> ShowOut:
@@ -138,7 +147,8 @@ def get_show(db: Session, show_id: int) -> Show:
 
 
 def build_seat_matrix(db: Session, show: Show) -> SeatMatrix:
-    """Load the hall's seats and this show's live holds into a 2D SeatMatrix."""
+    """Load the hall's seats, this show's live holds and the seats sold at the cinema's
+    own counter into a 2D SeatMatrix (both kinds count as taken)."""
     # Retired seats (col NULL, kept for old bookings) are not part of the layout.
     seats = db.scalars(
         select(Seat).where(Seat.hall_id == show.hall_id, ~(Seat.col.is_(None) & Seat.is_active.is_(False)))
@@ -146,9 +156,10 @@ def build_seat_matrix(db: Session, show: Show) -> SeatMatrix:
     taken = db.scalars(
         select(BookingSeat.seat_id).where(BookingSeat.show_id == show.id, BookingSeat.released_at.is_(None))
     ).all()
+    sold_at_cinema = db.scalars(select(CinemaSoldSeat.seat_id).where(CinemaSoldSeat.show_id == show.id)).all()
     return SeatMatrix(
         (SeatCell(s.id, s.row_label, s.seat_number, s.seat_type, s.is_active, s.col) for s in seats),
-        taken_ids=taken,
+        taken_ids=[*taken, *sold_at_cinema],
     )
 
 

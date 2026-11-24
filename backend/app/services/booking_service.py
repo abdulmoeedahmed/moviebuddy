@@ -32,7 +32,7 @@ from app.core.exceptions import (
     PermissionDeniedError,
 )
 from app.db.errors import constraint_name
-from app.models.booking import Booking, BookingSeat
+from app.models.booking import Booking, BookingSeat, CinemaSoldSeat
 from app.domain.schedule import CustomerTimeline, Interval
 from app.models.movie import Movie
 from app.models.payment import PaymentAccount
@@ -379,20 +379,37 @@ def approve_payment(db: Session, ref: str, admin: User) -> Booking:
     return booking
 
 
-def reject_payment(db: Session, ref: str, admin: User, reason: str | None, *, sold_at_cinema: bool = False) -> Booking:
-    """Admin found no matching payment, or a seat was already sold at the cinema's counter:
-    the booking is cancelled and the seats released."""
+def reject_payment(
+    db: Session, ref: str, admin: User, reason: str | None, *, sold_seat_ids: list[int] | None = None
+) -> Booking:
+    """Admin found no matching payment, or seats were already sold at the cinema's counter:
+    the booking is cancelled and its seats released. Seats sold at the cinema (`sold_seat_ids`)
+    are recorded for their show, so the seat map shows them taken and nobody can book them."""
+    sold_at_cinema = bool(sold_seat_ids)
     if sold_at_cinema:
         reason = SOLD_AT_CINEMA_NOTE
     booking = get_booking(db, ref, admin, lock=True)
     if booking.status != "pending" or booking.payment_submitted_at is None:
         raise ConflictError("Only a payment waiting to be checked can be rejected.")
     now = _now()
-    for b in _payment_group(db, booking):   # the whole transfer was not found
+    group = _payment_group(db, booking)
+    sold = []
+    if sold_at_cinema:
+        # which booking (and so which show) each chosen seat belongs to
+        owner = {bs.seat_id: b for b in group for bs in b.seats if bs.released_at is None}
+        unknown = [s for s in sold_seat_ids if s not in owner]
+        if unknown:
+            raise BusinessRuleError("Only seats in this booking can be marked as sold at the cinema.")
+        sold = [(owner[s], s) for s in dict.fromkeys(sold_seat_ids)]
+    for b in group:   # the whole transfer is settled together
         b.status = "cancelled"
         b.cancelled_at = now
         b.payment_note = reason.strip()
-    db.commit()       # DB trigger releases the seats
+    db.flush()        # DB trigger releases the seats
+    for b, seat_id in sold:
+        if db.get(CinemaSoldSeat, (b.show_id, seat_id)) is None:
+            db.add(CinemaSoldSeat(show_id=b.show_id, seat_id=seat_id, booking_id=b.id, marked_by=admin.id))
+    db.commit()
     db.refresh(booking)
     return booking
 

@@ -68,3 +68,16 @@ class BookingSeat(Base):
 
     booking: Mapped[Booking] = relationship(back_populates="seats")
     seat: Mapped[Seat] = relationship(lazy="joined")
+
+
+class CinemaSoldSeat(Base):
+    """A seat sold at the cinema's own counter for one show (migration 015).
+    The seat map shows it as taken and it can't be booked on MovieBuddy."""
+
+    __tablename__ = "cinema_sold_seats"
+
+    show_id: Mapped[int] = mapped_column(ForeignKey("shows.id", ondelete="CASCADE"), primary_key=True)
+    seat_id: Mapped[int] = mapped_column(ForeignKey("seats.id", ondelete="CASCADE"), primary_key=True)
+    booking_id: Mapped[int | None] = mapped_column(ForeignKey("bookings.id", ondelete="SET NULL"))
+    marked_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

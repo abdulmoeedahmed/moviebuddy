@@ -34,11 +34,12 @@ export const adminApi = {
   // the admin has reserved these exact seats with the cinema before approving
   approvePayment: (ref) =>
     api(`/bookings/${ref}/approve`, { method: 'POST', body: { seats_confirmed_with_cinema: true } }),
-  // soldAtCinema: a seat was already sold at the cinema's counter; the customer picks other seats
-  rejectPayment: (ref, reason, soldAtCinema = false) =>
+  // soldSeatIds: seats the cinema already sold at its counter (shown as taken from now on);
+  // the customer picks other seats
+  rejectPayment: (ref, reason, soldSeatIds = null) =>
     api(`/bookings/${ref}/reject`, {
       method: 'POST',
-      body: soldAtCinema ? { seats_sold_at_cinema: true } : { reason },
+      body: soldSeatIds ? { seats_sold_at_cinema: true, sold_seat_ids: soldSeatIds } : { reason },
     }),
 
   // MovieBuddy's wallets (where customers send money)

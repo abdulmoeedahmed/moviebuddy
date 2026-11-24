@@ -118,7 +118,7 @@ def approve_payment(ref: Ref, data: PaymentApprove, db: DbSession, admin: AdminU
 )
 def reject_payment(ref: Ref, data: PaymentReject, db: DbSession, admin: AdminUser):
     booking = booking_service.reject_payment(
-        db, ref, admin, data.reason, sold_at_cinema=data.seats_sold_at_cinema
+        db, ref, admin, data.reason, sold_seat_ids=data.sold_seat_ids if data.seats_sold_at_cinema else None
     )
     return booking_service.booking_out(db, booking)
 
