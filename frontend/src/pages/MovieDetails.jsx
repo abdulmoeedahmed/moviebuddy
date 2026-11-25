@@ -59,6 +59,21 @@ export default function MovieDetails() {
   const day = days.find((d) => d.key === activeDay);
   const byCinema = groupBy(day?.shows ?? [], (s) => String(s.cinema.id));
 
+  // Cinemas playing this film that have nothing on the chosen day (e.g. tonight's
+  // late shows are only at one cinema): say when each one's shows are, so it doesn't
+  // look as if they aren't showing it at all.
+  const elsewhere = [];
+  for (const d of days) {
+    if (d.key === activeDay) continue;
+    for (const show of d.shows) {
+      const id = String(show.cinema.id);
+      if (byCinema[id] || elsewhere.some((e) => e.id === id)) continue;
+      elsewhere.push({ id, name: show.cinema.name, day: d });
+    }
+  }
+  // the nearest day after the chosen one first
+  elsewhere.sort((a, b) => days.indexOf(a.day) - days.indexOf(b.day));
+
   return (
     <div className="movie-page">
       <div
@@ -155,6 +170,19 @@ export default function MovieDetails() {
                   </article>
                 ))}
               </div>
+
+              {elsewhere.length > 0 && (
+                <ul className="showtimes__elsewhere">
+                  {elsewhere.map((e) => (
+                    <li key={e.id}>
+                      <span>Also at <strong>{e.name}</strong></span>
+                      <button type="button" className="day-chip" onClick={() => setActiveDay(e.day.key)}>
+                        See {e.day.label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </>
           )}
         </section>
