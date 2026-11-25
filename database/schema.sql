@@ -141,7 +141,7 @@ CREATE TABLE seats (
   row_label    VARCHAR(2)  NOT NULL CHECK (row_label ~ '^[A-Z]{1,2}$'),
   seat_number  SMALLINT    NOT NULL CHECK (seat_number BETWEEN 1 AND 100),
   seat_type    VARCHAR(20) NOT NULL DEFAULT 'standard'
-               CHECK (seat_type IN ('standard', 'premium', 'recliner', 'wheelchair')),
+               CHECK (seat_type IN ('standard', 'premium', 'recliner', 'gallery', 'wheelchair')),
   is_active    BOOLEAN     NOT NULL DEFAULT TRUE,   -- FALSE = broken/removed, not bookable
   col          SMALLINT    CHECK (col BETWEEN 1 AND 100),  -- grid column on the seat map (aisles = gaps);
                                                           -- NULL = retired seat kept for old bookings

@@ -97,6 +97,7 @@ button.seat:hover:not(:disabled) {
   color: #ffb08a;
   border-radius: 12px 12px 6px 6px;
 }
+.seat--gallery { background: #241a2b; border-color: rgba(196, 140, 255, 0.55); color: #d4b4f5; }
 .seat--wheelchair { background: #182329; border-color: #4b7d92; color: #9cc6d6; }
 
 .seat.is-selected,

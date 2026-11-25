@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_vali
 from app.schemas.user import PHONE_RE
 
 HallType = Literal["standard", "imax", "3d", "vip"]
-SeatType = Literal["standard", "premium", "recliner", "wheelchair"]
+SeatType = Literal["standard", "premium", "recliner", "gallery", "wheelchair"]
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=150)]
 RowLabel = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True, pattern=r"^[A-Z]$")]

@@ -28,8 +28,8 @@ class TestCreate:
         b = res.json()
         assert b["booking_ref"].startswith("MB") and len(b["booking_ref"]) == 10
         assert b["status"] == "pending" and b["expires_at"] is not None and b["can_cancel"] is True
-        assert sorted((s["label"], s["price"]) for s in b["seats"]) == [("B1", 1000), ("C1", 1250)]
-        assert b["total_amount"] == 2250                      # computed by DB trigger
+        assert sorted((s["label"], s["price"]) for s in b["seats"]) == [("B1", 1000), ("C1", 1000)]
+        assert b["total_amount"] == 2000                      # computed by DB trigger
         assert b["show"]["seats_left"] == 10
         assert res.headers["Location"] == f"/api/v1/bookings/{b['booking_ref']}"
         status = seat_status(client, world)

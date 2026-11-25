@@ -91,7 +91,7 @@ class TestRead:
         rows = {r["row_label"]: {s["label"]: s for s in r["seats"]} for r in res.json()["rows"]}
         assert list(rows) == ["A", "B", "C"]
         assert rows["A"]["A1"]["seat_type"] == "wheelchair" and rows["A"]["A1"]["price"] == 1000
-        assert rows["C"]["C1"]["seat_type"] == "premium" and rows["C"]["C1"]["price"] == 1250
+        assert rows["C"]["C1"]["seat_type"] == "premium" and rows["C"]["C1"]["price"] == 1000
         assert rows["B"]["B4"]["status"] == "unavailable"
         assert rows["A"]["A2"]["status"] == "available"
 

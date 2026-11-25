@@ -244,7 +244,7 @@ function ShowForm({ show, open, cinemas, onClose, onSaved }) {
         <FormField label={`Starts (${CINEMA_TIME_ZONE})`} error={errors.starts_at} hint="End time = runtime + 20 min cleaning">
           <input type="datetime-local" value={form.starts_at} onChange={set('starts_at')} />
         </FormField>
-        <FormField label="Base price (Rs)" error={errors.base_price} hint="Premium seats cost 1.25×">
+        <FormField label="Base price (Rs)" error={errors.base_price} hint="Gallery seats cost 2×; other seats cost this">
           <input type="number" min="0" step="50" value={form.base_price} onChange={set('base_price')} />
         </FormField>
         <button type="submit" hidden />

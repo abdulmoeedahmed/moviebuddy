@@ -6,6 +6,7 @@ const LEGEND = [
   { type: 'standard', label: 'Available' },
   { type: 'premium', label: 'Premium' },
   { type: 'recliner', label: 'Recliner' },
+  { type: 'gallery', label: 'Gallery' },
   { type: 'wheelchair', label: 'Wheelchair' },
 ];
 
@@ -76,6 +77,9 @@ export default function SeatMap({ rows, colCount, selected, onToggle, maxReached
         ))}
         <li><span className="seat is-selected" /> Selected</li>
         <li><span className="seat seat--taken" /> Taken</li>
+        {seats.some((s) => s.status === 'unavailable') && (
+          <li><span className="seat seat--unavailable" /> Not sold online (e.g. VIP boxes)</li>
+        )}
       </ul>
     </div>
   );

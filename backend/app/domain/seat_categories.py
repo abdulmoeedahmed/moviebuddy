@@ -2,8 +2,9 @@
 
     SeatCategory (abstract base)
       ├── StandardSeat
-      ├── PremiumSeat      price × 1.25
+      ├── PremiumSeat      better rows, same price (cinemas charge one price per hall)
       ├── ReclinerSeat     VIP halls; base price is already high
+      ├── GallerySeat      price × 2 (e.g. CineGold's Red Lounge gallery)
       └── WheelchairSeat   never auto-assigned unless asked for
 
 Callers only ever talk to the SeatCategory interface:
@@ -57,7 +58,8 @@ class PremiumSeat(SeatCategory):
     display_name = "Premium"
 
     def multiplier(self) -> Decimal:
-        return Decimal("1.25")
+        # Karachi cinemas charge one price per hall (Nueplex: Rs 1,200 for every seat)
+        return Decimal("1.00")
 
 
 class ReclinerSeat(SeatCategory):
@@ -80,9 +82,19 @@ class WheelchairSeat(SeatCategory):
         return accessible
 
 
+class GallerySeat(SeatCategory):
+    """A gallery seat sold at twice the hall's ticket (CineGold Red Lounge: Rs 2,000 vs Rs 1,000)."""
+
+    code = "gallery"
+    display_name = "Gallery"
+
+    def multiplier(self) -> Decimal:
+        return Decimal("2.00")
+
+
 # Registry: one shared (stateless) instance per category.
 _REGISTRY: dict[str, SeatCategory] = {
-    cls.code: cls() for cls in (StandardSeat, PremiumSeat, ReclinerSeat, WheelchairSeat)
+    cls.code: cls() for cls in (StandardSeat, PremiumSeat, ReclinerSeat, GallerySeat, WheelchairSeat)
 }
 
 

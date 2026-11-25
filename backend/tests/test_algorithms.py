@@ -10,6 +10,7 @@ from app.algorithms.searching import binary_search, lower_bound, prefix_range, u
 from app.algorithms.sorting import insertion_sort, merge_sort
 from app.domain.schedule import CustomerTimeline, HallSchedule, Interval, IntervalSchedule
 from app.domain.seat_categories import (
+    GallerySeat,
     PremiumSeat,
     SeatCategory,
     StandardSeat,
@@ -87,8 +88,9 @@ class TestSeatCategories:
     def test_polymorphic_pricing(self):
         base = Decimal("1000")
         prices = {c.code: c.price(base) for c in all_categories()}
-        assert prices == {"standard": 1000, "premium": 1250, "recliner": 1000, "wheelchair": 1000}
-        assert PremiumSeat().price(Decimal("999")) == Decimal("1248.75")
+        assert prices == {"standard": 1000, "premium": 1000, "recliner": 1000, "gallery": 2000,
+                          "wheelchair": 1000}
+        assert GallerySeat().price(Decimal("999.50")) == Decimal("1999.00")
 
     def test_polymorphic_auto_assign(self):
         assert StandardSeat().auto_assignable() is True

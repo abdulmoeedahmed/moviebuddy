@@ -24,18 +24,18 @@ def test_stats_empty_database(client, admin_headers):
 
 
 def test_stats_counts_confirmed_only(client, world, customer_headers, customer2_headers):
-    book_and_pay(client, world, customer_headers, "B1", "C1")          # 1000 + 1250
+    book_and_pay(client, world, customer_headers, "B1", "C1")          # 1000 + 1000 (premium rows cost the same)
     client.post(f"{API}/bookings", headers=customer2_headers,          # pending: not revenue
                 json={"show_id": world["show"]["id"], "seat_ids": [world["seats"]["B2"]]})
     refunded = book_and_pay(client, world, customer2_headers, "B3")
     client.post(f"{API}/bookings/{refunded}/cancel", headers=world["admin"])  # only admins can refund
 
     s = client.get(f"{API}/admin/stats", headers=world["admin"]).json()
-    assert s["revenue_total"] == 2250 and s["tickets_sold"] == 2
+    assert s["revenue_total"] == 2000 and s["tickets_sold"] == 2
     assert s["bookings_confirmed"] == 1 and s["bookings_pending"] == 1 and s["bookings_refunded"] == 1
-    assert s["daily_revenue"][-1]["revenue"] == 2250 and s["daily_revenue"][-1]["tickets"] == 2
-    assert s["revenue_last_7_days"] == 2250
-    assert s["top_movies"] == [{"slug": "dune-part-two", "title": "Dune: Part Two", "tickets": 2, "revenue": 2250}]
+    assert s["daily_revenue"][-1]["revenue"] == 2000 and s["daily_revenue"][-1]["tickets"] == 2
+    assert s["revenue_last_7_days"] == 2000
+    assert s["top_movies"] == [{"slug": "dune-part-two", "title": "Dune: Part Two", "tickets": 2, "revenue": 2000}]
     assert s["movies_now_showing"] == 1 and s["cinemas"] == 1 and s["halls"] == 1 and s["upcoming_shows"] == 1
     assert s["customers"] == 2
 
