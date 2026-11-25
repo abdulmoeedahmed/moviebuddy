@@ -22,7 +22,19 @@ export default function MovieDetails() {
   const [area, setArea] = usePreferredArea();
 
   const movieReq = useApi(() => moviesApi.get(slug), [slug]);
-  const showsReq = useApi(() => showsApi.listAll({ movie: slug, area }), [slug, area]);
+  // Upcoming shows, plus today's shows that have already started: a day's list shows
+  // every cinema playing the film that day, not just the ones still to come.
+  const showsReq = useApi(async () => {
+    const today = dayKey(new Date().toISOString());
+    const [upcoming, todayAll] = await Promise.all([
+      showsApi.listAll({ movie: slug, area }),
+      showsApi.listAll({ movie: slug, area, date: today, include_past: true, status: 'all' }),
+    ]);
+    const seen = new Set(upcoming.items.map((s) => s.id));
+    const earlier = todayAll.items.filter((s) => !seen.has(s.id) && s.status !== 'cancelled');
+    const items = [...earlier, ...upcoming.items].sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+    return { ...upcoming, items };
+  }, [slug, area]);
   const data = movieReq.data && showsReq.data ? { movie: movieReq.data, shows: showsReq.data.items } : null;
   const error = movieReq.error ?? showsReq.error;
   const loading = movieReq.loading || showsReq.loading;
@@ -133,20 +145,21 @@ export default function MovieDetails() {
                     </h3>
                     <div className="cinema-times__list">
                       {shows.map((show) => {
+                        const started = new Date(show.starts_at) <= new Date();
                         const soldOut = show.seats_left === 0;
                         return (
                           <button
                             key={show.id}
                             type="button"
                             className="time-chip"
-                            disabled={soldOut}
+                            disabled={soldOut || started}
                             onClick={() => navigate(`/shows/${show.id}`)}
-                            aria-label={`${formatTime(show.starts_at)} in ${show.hall.name}, from ${formatMoney(show.base_price)}, ${soldOut ? 'sold out' : `${show.seats_left} seats left`}`}
+                            aria-label={`${formatTime(show.starts_at)} in ${show.hall.name}, ${started ? 'already started' : `from ${formatMoney(show.base_price)}, ${soldOut ? 'sold out' : `${show.seats_left} seats left`}`}`}
                           >
                             <strong>{formatTime(show.starts_at)}</strong>
                             <span>{hallLabel(show.hall)}</span>
-                            <span className={show.seats_left < 20 ? 'is-low' : ''}>
-                              {soldOut ? 'Sold out' : `${formatMoney(show.base_price)} · ${show.seats_left} left`}
+                            <span className={!started && show.seats_left < 20 ? 'is-low' : ''}>
+                              {started ? 'Already started' : soldOut ? 'Sold out' : `${formatMoney(show.base_price)} · ${show.seats_left} left`}
                             </span>
                           </button>
                         );
