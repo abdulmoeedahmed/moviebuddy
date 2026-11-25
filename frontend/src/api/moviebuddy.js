@@ -80,6 +80,17 @@ export const showsApi = {
     const page = await api('/shows', { query });
     return { ...page, items: page.items.map(toShow) };
   },
+  // Every page of shows for a query: the API returns at most 100 per request, and a
+  // busy film or cinema can have more than that in a week (cutting off the last days).
+  listAll: async (query) => {
+    const first = await api('/shows', { query: { ...query, page: 1, page_size: 100 } });
+    const rest = await Promise.all(
+      Array.from({ length: Math.max(0, first.pages - 1) }, (_, i) =>
+        api('/shows', { query: { ...query, page: i + 2, page_size: 100 } }))
+    );
+    const items = [first, ...rest].flatMap((p) => p.items).map(toShow);
+    return { ...first, items, page: 1, pages: 1, page_size: items.length };
+  },
   get: async (id) => toShow(await api(`/shows/${id}`)),
   seatMap: async (id) => {
     const map = await api(`/shows/${id}/seats`);

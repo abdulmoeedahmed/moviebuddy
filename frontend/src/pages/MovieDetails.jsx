@@ -22,7 +22,7 @@ export default function MovieDetails() {
   const [area, setArea] = usePreferredArea();
 
   const movieReq = useApi(() => moviesApi.get(slug), [slug]);
-  const showsReq = useApi(() => showsApi.list({ movie: slug, area, page_size: 100 }), [slug, area]);
+  const showsReq = useApi(() => showsApi.listAll({ movie: slug, area }), [slug, area]);
   const data = movieReq.data && showsReq.data ? { movie: movieReq.data, shows: showsReq.data.items } : null;
   const error = movieReq.error ?? showsReq.error;
   const loading = movieReq.loading || showsReq.loading;

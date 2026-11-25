@@ -17,7 +17,7 @@ export default function CinemaDetails() {
   const { data, error, loading, reload } = useApi(async () => {
     const [cinema, shows] = await Promise.all([
       cinemasApi.get(cinemaId),
-      showsApi.list({ cinema_id: cinemaId, page_size: 100 }),
+      showsApi.listAll({ cinema_id: cinemaId }),
     ]);
     return { cinema, shows: shows.items };
   }, [cinemaId]);
