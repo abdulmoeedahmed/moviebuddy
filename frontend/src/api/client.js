@@ -8,7 +8,14 @@
 //   server answers (the owner never wants a "Request failed (502)" error), and the
 //   "waking up" state is shared so the loading spinner can explain the wait.
 
-const BASE_URL = `${import.meta.env.VITE_API_URL ?? ''}/api/v1`;
+// On the Vercel copy of the site the browser calls the Render API directly:
+// Render's Cloudflare shields started blocking Vercel's forwarding servers
+// ("Just a moment..." challenge, HTTP 429), so the /api rewrite can't be relied on.
+const RENDER_API = 'https://moviebuddy-q17t.onrender.com';
+const API_ORIGIN =
+  import.meta.env.VITE_API_URL ??
+  (typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app') ? RENDER_API : '');
+const BASE_URL = `${API_ORIGIN}/api/v1`;
 
 let authToken = null;
 let onUnauthorized = null;

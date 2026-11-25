@@ -5,6 +5,8 @@ from functools import lru_cache
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# The website's copy on Vercel; it calls this API directly, so CORS always allows it
+VERCEL_SITE = "https://moviebuddypk.vercel.app"
 
 def _sqlalchemy_url(url: str | None) -> str | None:
     """Accept the plain URLs hosting providers hand out (postgres://, postgresql://)
@@ -56,7 +58,11 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> list[str]:
-        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+        origins = [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+        # The Vercel copy of the website calls this API straight from the browser
+        if VERCEL_SITE not in origins:
+            origins.append(VERCEL_SITE)
+        return origins
 
 
 @lru_cache
