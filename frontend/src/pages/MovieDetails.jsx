@@ -22,19 +22,20 @@ export default function MovieDetails() {
   const [area, setArea] = usePreferredArea();
 
   const movieReq = useApi(() => moviesApi.get(slug), [slug]);
-  // Upcoming shows, plus today's shows that have already started: a day's list shows
-  // every cinema playing the film that day, not just the ones still to come.
+  // All of the film's shows in Karachi, loaded once: upcoming shows plus today's shows
+  // that have already started (so a day lists every cinema playing it that day).
+  // Switching area or day then just filters these on the device, with no wait.
   const showsReq = useApi(async () => {
     const today = dayKey(new Date().toISOString());
     const [upcoming, todayAll] = await Promise.all([
-      showsApi.listAll({ movie: slug, area }),
-      showsApi.listAll({ movie: slug, area, date: today, include_past: true, status: 'all' }),
+      showsApi.listAll({ movie: slug }),
+      showsApi.listAll({ movie: slug, date: today, include_past: true, status: 'all' }),
     ]);
     const seen = new Set(upcoming.items.map((s) => s.id));
     const earlier = todayAll.items.filter((s) => !seen.has(s.id) && s.status !== 'cancelled');
     const items = [...earlier, ...upcoming.items].sort((a, b) => a.starts_at.localeCompare(b.starts_at));
     return { ...upcoming, items };
-  }, [slug, area]);
+  }, [slug]);
   const data = movieReq.data && showsReq.data ? { movie: movieReq.data, shows: showsReq.data.items } : null;
   const error = movieReq.error ?? showsReq.error;
   const loading = movieReq.loading || showsReq.loading;
@@ -42,16 +43,21 @@ export default function MovieDetails() {
 
   const days = useMemo(() => {
     const byDay = new Map();
+    const wanted = area.trim().toLowerCase();
     for (const show of showsReq.data?.items ?? []) {
+      if (wanted && (show.cinema.area ?? '').trim().toLowerCase() !== wanted) continue;
       const key = dayKey(show.starts_at);
       if (!byDay.has(key)) byDay.set(key, { key, label: formatDay(show.starts_at), shows: [] });
       byDay.get(key).shows.push(show);
     }
     return [...byDay.values()];
-  }, [showsReq.data]);
+  }, [showsReq.data, area]);
 
+  // Keep the chosen day when the area changes, if that area has shows that day
   const [activeDay, setActiveDay] = useState(null);
-  useEffect(() => setActiveDay(days[0]?.key ?? null), [days]);
+  useEffect(() => {
+    setActiveDay((current) => (days.some((d) => d.key === current) ? current : days[0]?.key ?? null));
+  }, [days]);
 
   if (loading && !data) return <div className="container page-top"><LoadingState label="Loading movie…" /></div>;
   if (error) {
