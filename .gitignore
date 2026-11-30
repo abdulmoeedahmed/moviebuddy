@@ -14,22 +14,13 @@
 !/README.md
 !/DEPLOY.md
 !/start-moviebuddy.cmd
-# Notes for Claude Code + one-command setup for a new machine
-!/CLAUDE.md
-!/setup-laptop.ps1
-# Claude Code browser-preview config (no secrets); personal settings stay local
-!/.claude/
-/.claude/settings.local.json
-# Neon project link and config (no secrets; connection strings live in .env.local)
-!/neon.ts
-!/.neon
-!/package.json
-!/package-lock.json
 !/backend/
 !/frontend/
 !/database/
-# CEP report (LaTeX, compile on Overleaf)
+# CEP report: only the final PDF is published
 !/report/
+/report/*
+!/report/MovieBuddy-CEP-Final-Report.pdf
 
 # Never commit secrets, dependencies or build output
 .env
