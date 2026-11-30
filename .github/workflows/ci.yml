@@ -91,6 +91,13 @@ jobs:
           } > .env
       - name: Build and start all three containers
         run: docker compose up -d --build --wait --wait-timeout 300
+      - name: Show the running containers and their networks
+        run: |
+          docker compose ps --format 'table {{.Service}}	{{.Image}}	{{.Status}}	{{.Ports}}'
+          echo
+          for n in $(docker network ls --filter label=com.docker.compose.project=moviebuddy --format '{{.Name}}'); do
+            echo "$n  internal=$(docker network inspect -f '{{.Internal}}' "$n")  containers=$(docker network inspect -f '{{range .Containers}}{{.Name}} {{end}}' "$n")"
+          done
       - name: The website and the API work through the web container
         run: |
           curl -fsS http://localhost:8080/ | grep -q '<div id="root">'
