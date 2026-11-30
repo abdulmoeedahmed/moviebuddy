@@ -44,7 +44,7 @@ export default function ForgotPassword() {
           <>
             <p className="auth__subtitle">
               If <strong>{sentTo}</strong> has a MovieBuddy account, we've sent it a link to choose a
-              new password. The link works once, for 30 minutes.
+              new password. The link works once, for 15 minutes.
             </p>
             <p className="auth__note">Not in your inbox? Check spam or junk, or ask again in a minute.</p>
             <div className="auth__form">

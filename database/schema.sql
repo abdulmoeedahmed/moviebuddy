@@ -62,7 +62,7 @@ CREATE TRIGGER trg_users_updated_at
   BEFORE UPDATE ON users FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 -- "Forgot password" links (migration 019): only a hash of the token is stored;
--- a link works once, for 30 minutes, and a newer link cancels older ones.
+-- a link works once, for 15 minutes, and a newer link cancels older ones.
 CREATE TABLE password_resets (
   id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   user_id     BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,

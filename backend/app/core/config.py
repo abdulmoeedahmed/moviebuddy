@@ -51,7 +51,7 @@ class Settings(BaseSettings):
 
     # "Forgot password": where the reset link points, and how long it works
     site_url: str = "http://localhost:5173"
-    password_reset_minutes: int = 30
+    password_reset_minutes: int = 15
 
     # Outgoing e-mail (password reset links). With no SMTP host set (development,
     # tests) messages are only logged, never sent. On the live site use e.g. Gmail:

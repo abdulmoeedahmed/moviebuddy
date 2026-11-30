@@ -46,7 +46,7 @@ def test_reset_with_the_emailed_link(client, sara):
     assert len(email.outbox) == 1
     mail = email.outbox[0]
     assert mail.to == "sara@example.com" and "Reset your MovieBuddy password" in mail.subject
-    assert "30 minutes" in mail.text
+    assert "15 minutes" in mail.text
 
     res = reset(client, token_from_last_email())
     assert res.status_code == 200, res.text

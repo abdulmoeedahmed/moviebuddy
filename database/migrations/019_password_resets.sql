@@ -2,7 +2,7 @@
 -- Migration 019: "Forgot password" links.
 --
 -- A customer asks for a reset link; MovieBuddy e-mails a one-time link that
--- works for 30 minutes. Only a SHA-256 hash of the link's token is stored, so
+-- works for 15 minutes. Only a SHA-256 hash of the link's token is stored, so
 -- someone who reads this table still can't use a link. A link is marked used
 -- as soon as it changes the password, and asking for a new one cancels older
 -- ones. Safe to run again.

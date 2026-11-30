@@ -2,7 +2,7 @@
 
 * The link carries a random token (256 bits). Only its SHA-256 hash is stored, so
   the table alone can't be used to reset anyone's password.
-* A link works once and for `password_reset_minutes` (30); asking for a new link
+* A link works once and for `password_reset_minutes` (15); asking for a new link
   cancels older ones, and using one cancels the rest.
 * Asking for a link always gets the same answer, whether or not the e-mail has an
   account, so the form can't be used to find out who is registered.
