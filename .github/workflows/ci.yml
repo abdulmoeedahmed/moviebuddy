@@ -101,8 +101,8 @@ jobs:
         run: |
           if curl -s -m 3 http://localhost:8000/health; then echo "API is exposed"; exit 1; fi
           if (exec 3<>/dev/tcp/127.0.0.1/5432) 2>/dev/null; then echo "database is exposed"; exit 1; fi
-          if docker compose port db 5432 2>/dev/null | grep -q ':'; then echo "database port published"; exit 1; fi
-          if docker compose port api 8000 2>/dev/null | grep -q ':'; then echo "API port published"; exit 1; fi
+          if docker compose port db 5432 2>/dev/null | grep -Eq ':[1-9][0-9]*$'; then echo "database port published"; exit 1; fi  # unpublished = ':0'
+          if docker compose port api 8000 2>/dev/null | grep -Eq ':[1-9][0-9]*$'; then echo "API port published"; exit 1; fi  # unpublished = ':0'
           echo "only the web container is reachable"
       - name: The API's database login can't change the schema
         run: |
