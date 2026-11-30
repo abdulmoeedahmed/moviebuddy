@@ -17,7 +17,7 @@
 \usepackage{array}
 \usepackage{tabularx}
 \usepackage{needspace}
-\usepackage[section]{placeins}     % figures stay inside their own section
+\usepackage[section]{placeins}            % figures stay inside their own section
 \usepackage[labelfont=bf,font=small]{caption}
 \usepackage{xcolor}
 \usepackage{xurl}                         % long links break inside the margin
@@ -39,33 +39,32 @@
 % ------------------------------------------------------------- 0 Title page --
 \begin{titlepage}
   \centering
-  {\Large\bfseries National University of Computer and Emerging Sciences, Karachi\par}
+  {\LARGE\bfseries National University of Computer and Emerging Sciences, Karachi\par}
   \vspace{0.4cm}
   {\large Department of Electrical Engineering\par}
   \vspace{1cm}
-  \IfFileExists{figures/nu_logo.png}{\includegraphics[width=0.32\textwidth]{nu_logo.png}\par}{}
+  \IfFileExists{figures/nu_logo.png}{\includegraphics[width=0.3\textwidth]{nu_logo.png}\par}{}
   \vspace{1cm}
-  {\Large Complex Engineering Problem (CEP) --- Final Report\par}
+  {\Large\bfseries CEP FINAL REPORT\par}
   \vspace{0.3cm}
   {\large\itshape Data-Structure-Driven Smart Systems for Karachi\par}
-  \vspace{0.8cm}
+  \vspace{0.6cm}
   {\Huge\bfseries MovieBuddy\par}
-  \vspace{0.2cm}
-  {\large Cinema discovery and seat booking for Karachi\par}
+  \vspace{0.6cm}
+  {\large \textbf{Selected option:} Own Proposal\par}
   \vspace{0.8cm}
-  {\large \textbf{Selected option:} Own Proposal (Section 3.4 of the CEP brief)\par}
-  \vspace{1cm}
   \begin{tabular}{ll}
     \textbf{Team members} & \textbf{Roll number} \\
     Ayan Siddiqui & 25K-6066 \\
     Abdul Moeed   & 25K-6045 \\
   \end{tabular}
   \vfill
-  \begin{tabular}{rl}
-    \textbf{Course:}     & CS2021 Object Oriented Data Structures \\
-    \textbf{Section:}    & BSEE-3A \\
-    \textbf{Instructor:} & Muhammad Burhan \\
-  \end{tabular}
+  {\large Course Code: (CS2021)\par}
+  {\large Class Section: BSEE-3A\par}
+  {\large Instructor: Muhammad Burhan\par}
+  \vspace{0.6cm}
+  {\small Repository: \url{https://github.com/abdulmoeedahmed/moviebuddy}\\
+  Live website: \url{https://moviebuddy-q17t.onrender.com}\par}
 \end{titlepage}
 
 \tableofcontents
@@ -74,10 +73,10 @@
 % ----------------------------------------------------- 1 Problem Statement --
 \section{Problem Statement}
 
-The movie-going experience in Pakistan, particularly in Karachi, a city of more than
-20 million people \cite{census}, has become increasingly inconvenient, fragmented and
-time-consuming. Despite the availability of cinema websites, the process of discovering
-movies, comparing showtimes and booking tickets remains inefficient and outdated.
+The movie-going experience in Pakistan, particularly in Karachi, has become increasingly
+inconvenient, fragmented and time-consuming. Despite the availability of cinema websites,
+the process of discovering movies, comparing showtimes and booking tickets remains
+inefficient and outdated.
 
 Currently, individuals looking to watch a movie have to visit multiple cinema websites
 separately just to explore available movies and showtimes across Karachi. These platforms
@@ -103,65 +102,10 @@ tickets are sold out or their preferred seats are unavailable.
 With movie tickets becoming an increasingly significant expense, customers expect a
 convenient and reliable experience that allows them to make informed decisions before
 spending their money. However, the existing process offers little transparency,
-convenience or certainty. This inconvenient and disorganized system makes it difficult
-for people to enjoy a smooth movie-going experience and may discourage them from visiting
-cinemas.
+convenience or certainty.
 
-\keep
-\subsection{Background: Karachi's Digital Landscape and Cinema Industry}
-
-Pakistan has experienced significant growth in internet usage over the past few years.
-According to DataReportal, the number of internet users increased from 61.3 million in
-January 2021 to 116 million in January 2025, an increase of approximately 89\%
-\cite{datareportal2021, datareportal2025}, as shown in Figure~\ref{fig:internet}.
-With more people online, the potential audience for digital services keeps growing.
-
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=0.85\textwidth]{fig_internet_users.png}
-  \caption{Internet users in Pakistan, 2021--2025 \cite{datareportal2021, datareportal2025}.}
-  \label{fig:internet}
-\end{figure}
-
-The growth in internet usage is accompanied by a shift towards digital payments. Digital
-payments grew by about 65\% between FY2025 and FY2026 \cite{sbp2026}, mobile banking
-users grew by 33\% in the year to March 2025 \cite{cwpakistan2025}, and Easypaisa's
-monthly users grew by 24\% in 2025 \cite{propakistani2026}
-(Figure~\ref{fig:payments}). Customers are therefore increasingly used to paying from
-their phones, which suits online ticket booking.
-
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=0.85\textwidth]{fig_digital_growth.png}
-  \caption{Growth of digital payments and mobile banking in Pakistan
-  \cite{datareportal2025, sbp2026, cwpakistan2025, propakistani2026}.}
-  \label{fig:payments}
-\end{figure}
-
-While Pakistan's digital landscape continues to expand, its cinemas face the opposite
-trend. In 2019 Nueplex reported that its business had halved compared with 2018, while
-Cinepax reported a fall of 20--25\% \cite{tns2019} (Figure~\ref{fig:audience}). Several
-Karachi cinemas have since closed or stopped operating, including Capri Cinema, Atrium
-Cinemas in Saddar, Universe Cineplex at Seaview, Bambino Cinema and Mega Multiplex
-\cite{tribune2025, tribune2024, pakcinema2025} (Figure~\ref{fig:closing}).
-
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=0.8\textwidth]{fig_audience_falling.png}
-  \caption{Reported fall in business at Karachi's major cinema chains, 2018--2019 \cite{tns2019}.}
-  \label{fig:audience}
-\end{figure}
-
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=0.8\textwidth]{fig_cinemas_closing.png}
-  \caption{Cinema houses in Karachi that have shut down \cite{tribune2025, tribune2024, pakcinema2025}.}
-  \label{fig:closing}
-\end{figure}
-
-The gap between growing digital adoption and the traditional, phone-based cinema-booking
-experience presents an opportunity for a centralized digital platform that makes cinema
-easier to choose and book.
+This inconvenient and disorganized system makes it difficult for people to enjoy a smooth
+movie-going experience and may discourage them from visiting cinemas.
 
 \keep
 \subsection{Problem Formulation}
@@ -177,11 +121,11 @@ system must work within (constraints) and what we take as given (assumptions).
   \begin{tabularx}{\textwidth}{|L{2.6cm}|X|}
     \hline
     \textbf{Type} & \textbf{Description} \\ \hline
-    KPI & No seat is ever sold to more than one customer for the same show (0 double bookings) \\ \hline
-    KPI & Every seat's availability is shown on the seat map before the customer books \\ \hline
+    KPI & No seat is confirmed for more than one customer (0 double bookings) \\ \hline
+    KPI & Customers can view available seats and select preferred seats before booking (every seat's status shown on the seat map) \\ \hline
     KPI & Seat check, title search and show-clash check each take under 0.1 ms with 100,000 items \\ \hline
-    KPI & 95\% of requests are answered in under 1 second with 40 users at once, with no failed requests \\ \hline
-    Constraint & 1 to 10 seats per booking; unpaid seats are held for 10 minutes \\ \hline
+    KPI & 95\% of requests answered in under 1 second with 40 users at once, with no failed requests \\ \hline
+    Constraint & 1 to 10 seats per booking; unpaid seats held for 10 minutes \\ \hline
     Constraint & 20-minute gap between shows in one hall \\ \hline
     Constraint & No online payment gateway, so wallet payments are checked by an admin \\ \hline
     Assumption & Showtimes are taken from the cinemas' websites every week \\ \hline
@@ -189,13 +133,71 @@ system must work within (constraints) and what we take as given (assumptions).
   \end{tabularx}
 \end{table}
 
+\keep
+\subsection{Possible Solutions}
+\label{sec:solutions}
+
+We considered three possible approaches to address the difficulties customers face when
+discovering movies, comparing cinemas and booking tickets (Table~\ref{tab:solutions}):
+
+\begin{enumerate}
+  \item \textbf{A movie listing website:} Our initial idea was to develop a website that
+        brings movie listings from different cinemas together in one place. It would allow
+        users to browse movies, compare cinema options and check showtimes without having
+        to visit multiple websites. However, it would only provide information, meaning
+        customers would still need to contact cinemas or visit their individual websites to
+        book tickets.
+  \item \textbf{An enhanced cinema listing and reminder website:} We then considered
+        expanding the initial idea by introducing additional features beyond movie
+        listings. This would include reminders for upcoming movies and screenings, helping
+        users keep track of movies they are interested in and their showtimes. Although
+        this would improve the overall user experience, it would still not solve the
+        problem of booking tickets and securing seats through the same platform.
+  \item \textbf{Our own booking system (MovieBuddy):} Our final approach was to develop an
+        independent movie booking platform that brings movie discovery, cinema comparison
+        and ticket booking together. MovieBuddy would allow customers to view movie
+        listings and showtimes, check seat availability through interactive seat maps,
+        select their preferred seats and temporarily reserve them while their payment is
+        verified by an administrator. This approach would allow us to provide a complete
+        booking experience without depending on direct integration with cinema systems.
+\end{enumerate}
+
+We chose the third approach because it addresses both the difficulty of comparing cinema
+options and the uncertainty involved in selecting and securing seats. Rather than limiting
+the platform to movie listings and reminders, MovieBuddy provides customers with a
+complete journey from discovering a movie to selecting and securing their seats. It can
+operate independently of cinema booking systems while providing a centralised platform for
+customers. The system also includes the frontend, backend and DevOps pipeline required for
+the CEP project \cite{cepbrief}.
+
+\begin{table}[H]
+  \centering
+  \caption{Possible solutions}
+  \label{tab:solutions}
+  \small
+  \begin{tabularx}{\textwidth}{|L{3.4cm}|X|X|}
+    \hline
+    \textbf{Solution} & \textbf{Advantages} & \textbf{Disadvantages} \\ \hline
+    1. Movie listing website & Simple to develop; allows users to compare movies, cinemas and
+      showtimes in one place & No direct ticket booking; customers must visit cinema websites
+      or contact cinemas separately \\ \hline
+    2. Enhanced listing and reminder website & Improves user experience; provides movie
+      information and screening reminders & Still does not support ticket booking or seat
+      selection \\ \hline
+    3. Our own booking system (MovieBuddy) (chosen) & Movie discovery and booking in one
+      place; interactive seat selection; temporary seat holds; works independently of cinema
+      booking systems & Payments require manual verification; showtimes and seat
+      availability require regular updates \\ \hline
+  \end{tabularx}
+\end{table}
+
 % -------------------------------------------------------------- 2 Related SDG --
 \section{Related SDG}
 
 The project is linked to \textbf{SDG 9: Industry, Innovation and Infrastructure}
-\cite{sdg9}. It replaces a manual, phone-based booking process with a digital system.
-This brings new technology to Karachi's entertainment industry, gives cinemas a modern
-sales channel and makes the service more reliable for the public.
+\cite{sdg9}. It replaces a manual, phone-based booking process with a digital system. This
+brings new technology to Karachi's entertainment industry and makes the service more
+reliable for the public.
 
 % ----------------------------------------------- 3 Related Work / Literature --
 \section{Related Work / Literature Review}
@@ -208,21 +210,22 @@ In Pakistan, each cinema chain shows its own films \cite{nueplex, cinepax, cineg
 while Bookme \cite{bookme} covers only some cinemas. Customers may therefore need to
 compare several sources and may not have one consistent place to view seat availability
 across cinemas. When seat availability is handled through calls or manual confirmation,
-customers can also discover late in the process that a seat has already been taken.
-MovieBuddy addresses this gap by bringing cinema listings, seat maps and booking into one
-platform. Mobile wallets are widely used in Pakistan \cite{sbp2026}, so wallet payment is a
-practical choice for the project's manual-verification workflow.
+customers can also discover late in the process that a seat has already been taken or that
+their preferred seats are no longer available. MovieBuddy addresses this gap by bringing
+cinema listings, seat maps and booking into one platform. Mobile wallets are widely used
+in Pakistan \cite{sbppsr}, so wallet payment is a practical choice for the project's
+manual-verification workflow.
 
 For the data structures we followed standard textbooks:
 \begin{itemize}
-  \item \textbf{Show clashes:} checking whether two shows overlap is an interval
+  \item \textbf{Show clashes:} Checking whether two shows overlap is an interval
         scheduling problem. Keeping shows sorted by start time lets a clash be found with
         binary search instead of checking every show \cite{kleinberg, cormen}.
-  \item \textbf{Title search:} a sorted list with binary search, or a trie, can be used
+  \item \textbf{Title search:} A sorted list with binary search, or a trie, can be used
         \cite{knuth, goodrich}.
-  \item \textbf{Seat check:} hash tables give $O(1)$ lookup, which suits checking whether
+  \item \textbf{Seat check:} Hash tables give $O(1)$ lookup, which suits checking whether
         a seat is taken \cite{goodrich}.
-  \item \textbf{Sorting:} merge sort takes $O(n \log n)$ time, while insertion sort takes
+  \item \textbf{Sorting:} Merge sort takes $O(n \log n)$ time, while insertion sort takes
         $O(n^2)$ \cite{cormen}.
 \end{itemize}
 
@@ -230,79 +233,170 @@ Checks in the program alone cannot stop two people booking the same seat at the 
 moment. PostgreSQL provides unique indexes and exclusion constraints that the database
 enforces itself \cite{postgres}. Our system uses them as a final safety check.
 
+For deployment and account security we followed the official guidance. Docker runs each
+part of an application in its own container \cite{docker}, and Docker Compose can connect
+containers through separate networks so that a service is reachable only by the services
+that need it \cite{compose}; a web server such as nginx \cite{nginx} can then be the only
+part exposed to the outside. For resetting a forgotten password, the OWASP Forgot Password
+Cheat Sheet \cite{owasp} recommends sending a random, single-use link that expires
+quickly, storing it securely, giving the same answer whether or not an account exists, and
+limiting how often a reset can be requested. MovieBuddy follows both approaches
+(Sections~\ref{sec:containers} and~\ref{sec:forgot}).
+
 % --------------------------------------------------------- 4 Solution / Method --
 \section{Solution / Method}
 
-\subsection{Possible Solutions}
+The possible solutions and the reason for choosing MovieBuddy are given in
+Section~\ref{sec:solutions} (Table~\ref{tab:solutions}). This section explains why the
+chosen solution is needed and how it is designed and built.
 
-We considered three possible approaches to the difficulties customers face when
-discovering movies, comparing cinemas and booking tickets (Table~\ref{tab:solutions}):
+\subsection{Pakistan's Growing Digital Landscape}
 
-\begin{enumerate}
-  \item \textbf{A movie listing website:} a website that brings movie listings from
-        different cinemas together in one place. Users could browse movies, compare
-        cinemas and check showtimes without visiting several websites. However, it would
-        only provide information: customers would still need to contact cinemas or visit
-        their individual websites to book tickets.
-  \item \textbf{An enhanced listing and reminder website:} the first idea plus reminders
-        for upcoming movies and screenings. This would improve the user experience, but
-        would still not solve the problem of booking tickets and securing seats.
-  \item \textbf{Our own booking system (MovieBuddy):} an independent platform that brings
-        movie discovery, cinema comparison and ticket booking together. Customers view
-        listings and showtimes, check seat availability on interactive seat maps, select
-        their preferred seats and hold them while their payment is verified by an
-        administrator.
-\end{enumerate}
+Pakistan has experienced significant growth in internet usage over the past few years.
+According to DataReportal, the number of internet users increased from 61.3 million in
+January 2021 to 116 million in January 2025, representing an increase of approximately
+89\% \cite{datareportal2021, datareportal2025} (Figure~\ref{fig:internet}).
 
-\begin{table}[H]
+This growth reflects the rapid expansion of Pakistan's digital population and the
+increasing role of internet-based platforms in everyday activities. With more people
+gaining access to the internet, the potential audience for digital services and online
+platforms continues to expand.
+
+\begin{figure}[!htbp]
   \centering
-  \caption{Possible solutions}
-  \label{tab:solutions}
-  \small
-  \begin{tabularx}{\textwidth}{|L{3.4cm}|X|X|}
-    \hline
-    \textbf{Solution} & \textbf{Advantages} & \textbf{Disadvantages} \\ \hline
-    1. Movie listing website & Simple to develop; compares movies, cinemas and showtimes in one place
-      & No ticket booking; customers must still contact each cinema \\ \hline
-    2. Listing and reminder website & Better user experience; movie information and screening reminders
-      & Still no ticket booking or seat selection \\ \hline
-    3. Own booking system (MovieBuddy, chosen) & Discovery and booking in one place; interactive seat
-      selection; temporary seat holds; works independently of cinema systems
-      & Payments need manual verification; showtimes and seats need regular updates \\ \hline
-  \end{tabularx}
-\end{table}
+  \includegraphics[width=0.85\textwidth]{fig_internet_users.png}
+  \caption{Growth in Internet Users in Pakistan (2021--2025) \cite{datareportal2021, datareportal2025}.}
+  \label{fig:internet}
+\end{figure}
 
-We chose the third approach because it addresses both the difficulty of comparing cinema
-options and the uncertainty in selecting and securing seats. It gives customers a complete
-journey from discovering a movie to securing their seats, and it can operate
-independently of cinema booking systems. It also includes the frontend, backend and
-DevOps pipeline required by the CEP brief \cite{cepbrief}.
+The growth in internet usage is accompanied by a shift towards digital financial
+transactions. Pakistan has witnessed increasing adoption of digital payment methods, with
+digital payments recording approximately 65\% growth between FY2025 and FY2026, according
+to the State Bank of Pakistan \cite{sbp2026} (Figure~\ref{fig:payments}).
+
+Furthermore, platforms such as Easypaisa and JazzCash have gained considerable user bases
+\cite{propakistani2026, profit2025}, reflecting the growing acceptance of mobile-based
+financial services. This indicates that consumers are becoming increasingly familiar with
+using digital platforms not only to access information but also to complete financial
+transactions.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{fig_digital_growth.png}
+  \caption{Growth in Digital Payments and Mobile Banking Adoption in Pakistan
+  \cite{sbp2026, propakistani2026, profit2025}.}
+  \label{fig:payments}
+\end{figure}
 
 \keep
-\subsection{Value for Stakeholders and Scalability}
+\subsection{Challenges in Pakistan's Cinema Industry}
 
-MovieBuddy brings moviegoers and cinema operators together on one platform:
+While Pakistan's digital landscape continues to expand, the cinema industry has
+experienced a contrasting trend. Despite the growing availability of digital services, the
+traditional cinema-going experience continues to face several challenges.
+
+According to a 2019 report by The News on Sunday, Nueplex reported that its business had
+declined by approximately 50\% compared to 2018, while Cinepax reported a decline of around
+20--25\% \cite{tns2019} (Figure~\ref{fig:audience}).
+
+These figures indicate the difficulties faced by major cinema operators in maintaining
+their business and attracting audiences.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{fig_audience_falling.png}
+  \caption{Reported Decline in Business at Major Cinema Operators (2018--2019) \cite{tns2019}.}
+  \label{fig:audience}
+\end{figure}
+
+The situation is also reflected in the closure of several cinema houses across Karachi,
+including Capri Cinema, Atrium Cinemas Saddar, Universe Cineplex Seaview, Bambino Cinema
+and Mega Multiplex \cite{tribune2025, tribune2024, pakcinema2025, wikipedia}
+(Figure~\ref{fig:closing}).
+
+Although cinema closures and declining attendance can be influenced by several economic
+and industry-related factors, these developments highlight the challenges faced by cinema
+businesses and the importance of adapting to changing consumer expectations.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{fig_cinemas_closing.png}
+  \caption{Cinema Houses That Have Closed in Karachi \cite{tribune2025, tribune2024, pakcinema2025, wikipedia}.}
+  \label{fig:closing}
+\end{figure}
+
+\keep
+\subsection{The Market Opportunity}
+
+The trends presented above highlight a contrast within Pakistan's digital and
+entertainment landscape. On one hand, internet penetration and digital payment adoption are
+increasing, demonstrating the growing acceptance of technology in everyday activities. On
+the other hand, the cinema industry continues to face challenges in attracting audiences
+and sustaining its operations.
+
+This creates an opportunity to introduce digital solutions that can make cinema services
+more accessible and convenient for customers \cite{marketus}.
+
+Currently, moviegoers often have to visit multiple cinema websites to compare available
+movies and showtimes. Booking tickets can involve phone calls, manual seat selection and
+physical visits to cinemas. These processes create unnecessary inconvenience and
+uncertainty for customers.
+
+The gap between increasing digital adoption and the traditional cinema-booking experience
+presents an opportunity for a centralized digital platform.
+
+\keep
+\subsection{MovieBuddyPK: Addressing the Market Opportunity}
+
+MovieBuddyPK aims to bridge this gap by bringing moviegoers and cinema operators together
+through a single platform. It provides customers with the ability to explore movies,
+compare showtimes across different cinemas, view available seats and book tickets
+conveniently from one place.
+
+This creates value for all stakeholders involved:
 \begin{itemize}
-  \item \textbf{Moviegoers} discover movies, compare showtimes, choose their exact seats
-        and book without visiting several websites or calling cinemas.
-  \item \textbf{Cinema operators} gain an extra digital channel to reach customers and
-        rely less on phone enquiries.
-  \item \textbf{MovieBuddy} can grow through cinema partnerships and booking services as
-        more cinemas and customers join.
+  \item \textbf{Moviegoers:} Customers can discover movies, compare showtimes, select their
+        preferred seats and book tickets without having to visit multiple websites or
+        contact cinemas individually.
+  \item \textbf{Cinema Operators:} Cinemas gain an additional digital channel through which
+        they can showcase their movies, reach potential customers and potentially increase
+        ticket sales. A more accessible booking process can also help reduce dependence on
+        manual phone-based inquiries.
+  \item \textbf{MovieBuddyPK:} As more cinemas join the platform and customer adoption
+        increases, MovieBuddyPK can generate revenue through its cinema partnerships and
+        booking-related services, creating opportunities for sustainable business growth.
 \end{itemize}
 
-MovieBuddy starts with Karachi, where several cinema chains can be brought together, but
-the model is not limited to one city: other cities can be added by onboarding more
-cinemas, without any change to the code. The growth of internet use and digital payments
-(Figures~\ref{fig:internet} and~\ref{fig:payments}) provides a favourable environment
-for this expansion.
+\keep
+\subsection{Scalability and Expansion Potential}
+
+MovieBuddyPK is initially focused on the Karachi market, where multiple cinema operators
+can be brought together under one platform. However, its business model is not limited to
+a single city.
+
+Once established in Karachi, the platform can expand to other major cities across Pakistan
+by onboarding additional cinema operators. As the number of participating cinemas
+increases, customers gain access to a wider selection of movies, locations and showtimes.
+At the same time, participating cinemas gain exposure to a larger audience through a
+centralized platform.
+
+The growing number of internet users and increasing acceptance of digital payments
+(Figures~\ref{fig:internet} and~\ref{fig:payments}) provide a favourable environment for
+this expansion. Furthermore, the platform's digital nature allows it to reach customers
+across different geographical locations without requiring a separate physical presence in
+each city.
+
+In the long term, MovieBuddyPK aims to establish a mutually beneficial ecosystem in which
+customers enjoy a more convenient movie-booking experience, cinema operators gain an
+additional channel to attract audiences, and the platform expands its user base and revenue
+opportunities as its network grows.
 
 \keep
 \subsection{Architecture}
 
 Figure~\ref{fig:architecture} shows the system and how it is deployed. The website sends
-requests to the backend, which stores data in the database. Every update pushed to GitHub
-is tested automatically by GitHub Actions \cite{ghactions} and then deployed.
+requests to the backend, which saves data in the database. Every update pushed to GitHub is
+tested automatically and then deployed \cite{ghactions}.
 
 \begin{figure}[!htbp]
   \centering
@@ -313,47 +407,15 @@ is tested automatically by GitHub Actions \cite{ghactions} and then deployed.
 \end{figure}
 
 \keep
-\subsection{Containerised Deployment}
-
-For security, MovieBuddy can also run as three separate Docker containers
-\cite{docker}, defined together in one Docker Compose file \cite{compose}
-(Figure~\ref{fig:containers}):
-\begin{itemize}
-  \item \textbf{web:} an nginx server \cite{nginx} that serves the website and forwards
-        API requests. It is the only container with a port open to the outside (8080).
-  \item \textbf{api:} the FastAPI backend. It has no open port and can only be reached by
-        the web container.
-  \item \textbf{db:} the PostgreSQL database. It has no open port and can only be reached
-        by the api container.
-\end{itemize}
-
-The containers are connected by separate networks: the web and api containers share one
-internal network, and the api and database containers share another, so the database can
-never be reached directly from outside. Every container runs as an unprivileged user; the
-web and api containers have read-only file systems and no extra Linux permissions; and the
-backend connects to the database with its own restricted account that can read and save
-bookings but cannot create, change or delete tables. Passwords are kept in a private
-settings file that is never uploaded to GitHub. Containerisation changes how the system is
-packaged and isolated, not how it is used: the website works exactly as before.
-
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=0.95\textwidth]{figure4_containers.png}
-  \caption{The three containers and their networks. Only the web container can be
-  reached from outside.}
-  \label{fig:containers}
-\end{figure}
-
-\keep
 \subsection{Object-Oriented Design}
 
 Figure~\ref{fig:uml} is the UML class diagram.
 \begin{itemize}
   \item \textbf{Encapsulation:} \texttt{SeatMatrix} keeps its seats private, and they can
         only be changed through its methods.
-  \item \textbf{Inheritance:} \texttt{SeatCategory} is an abstract class with several
-        seat types under it, and \texttt{IntervalSchedule} has two subclasses.
-  \item \textbf{Polymorphism:} each seat type works out its own price, and each schedule
+  \item \textbf{Inheritance:} \texttt{SeatCategory} is an abstract class with four seat
+        types under it, and \texttt{IntervalSchedule} has two subclasses.
+  \item \textbf{Polymorphism:} Each seat type works out its own price, and each schedule
         gives its own clash message.
 \end{itemize}
 
@@ -379,8 +441,7 @@ checked first, then the customer's other bookings, and then the booking is saved
 \subsection{Data Structures}
 
 Table~\ref{tab:ds} shows the main data structures, the alternatives we compared and the
-Big-O of each. All of them are implemented in MovieBuddy's own code rather than taken from
-a library.
+Big-O of each. We wrote all of them ourselves.
 
 \begin{table}[H]
   \centering
@@ -389,7 +450,7 @@ a library.
   \small
   \begin{tabularx}{\textwidth}{|L{2.4cm}|X|X|L{2.3cm}|}
     \hline
-    \textbf{Component} & \textbf{Alternative} & \textbf{Final choice} & \textbf{Big-O} \\ \hline
+    \textbf{Component} & \textbf{Alternative} & \textbf{Final Choice} & \textbf{Big-O} \\ \hline
     Seat check & Search a list of taken seats, $O(n)$ & Hash set of taken seats & $O(1)$ \\ \hline
     Show clash check & Compare with every show, $O(n)$ & Sorted list + binary search & $O(\log n)$ \\ \hline
     Title search & Check every title, $O(n)$ & Sorted index + binary search & $O(\log n)$ \\ \hline
@@ -397,23 +458,6 @@ a library.
     Sorting & Insertion sort, $O(n^2)$ & Merge sort & $O(n \log n)$ \\ \hline
   \end{tabularx}
 \end{table}
-
-\keep
-\subsection{Account Security: Forgot Password}
-
-Customers who forget their password can reset it themselves. The sign-in page has a
-\emph{Forgot password?} link; the customer enters their e-mail address and receives a
-one-time link to choose a new password. The design follows the OWASP guidance for password
-reset \cite{owasp}:
-\begin{itemize}
-  \item the link contains a long random token and works only once, for 15 minutes; asking
-        for a new link cancels the old one;
-  \item only a hash of the token is stored in the database, so the stored value cannot be
-        used to reset a password;
-  \item the page gives the same answer whether or not the e-mail address has an account,
-        so it cannot be used to find out who is registered;
-  \item the number of requests is limited per e-mail address and per device.
-\end{itemize}
 
 \keep
 \subsection{Tools Used}
@@ -431,39 +475,62 @@ Table~\ref{tab:tools} lists the tools used to build and run MovieBuddy.
     Frontend & React, Vite \cite{react} \\ \hline
     Backend & Python, FastAPI \cite{fastapi} \\ \hline
     Database & PostgreSQL \cite{postgres} \\ \hline
-    DevOps & Git, GitHub Actions \cite{ghactions}, Docker, Docker Compose \cite{docker, compose}, nginx \cite{nginx} \\ \hline
+    DevOps & Git, GitHub Actions, Docker, Docker Compose, nginx \cite{ghactions, docker, compose, nginx} \\ \hline
     Hosting & Render, Vercel, Neon \\ \hline
   \end{tabularx}
 \end{table}
 
+\keep
+\subsection{Containerised Deployment}
+\label{sec:containers}
+
+For security, MovieBuddy can also run as three separate Docker containers \cite{docker},
+defined together in one Docker Compose file \cite{compose} (Figure~\ref{fig:containers}):
+\begin{itemize}
+  \item \textbf{web:} an nginx server \cite{nginx} that serves the website and forwards
+        requests to the backend. It is the only container with a port open to the outside.
+  \item \textbf{api:} the FastAPI backend. It has no open port and can only be reached by
+        the web container.
+  \item \textbf{db:} the PostgreSQL database. It has no open port and can only be reached
+        by the api container.
+\end{itemize}
+
+The containers are connected by separate networks: the web and api containers share one
+internal network, and the api and database containers share another, so the database can
+never be reached directly from outside. Every container runs as an unprivileged user, and
+the backend connects to the database with its own restricted account that can read and
+save bookings but cannot create, change or delete tables. Passwords are kept in a private
+settings file that is never uploaded to GitHub. Containerisation changes how the system is
+packaged and isolated, not how it is used: the website works exactly as before.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figure4_containers.png}
+  \caption{The three containers and their networks. Only the web container can be reached
+  from outside.}
+  \label{fig:containers}
+\end{figure}
+
+\keep
+\subsection{Forgot Password}
+\label{sec:forgot}
+
+Customers who forget their password can reset it themselves. The sign-in page has a
+\emph{Forgot password?} link; the customer enters their e-mail address and receives a
+one-time link to choose a new password. Following the OWASP guidance \cite{owasp}:
+\begin{itemize}
+  \item the link works only once, for 15 minutes, and asking for a new link cancels the
+        old one;
+  \item only a scrambled (hashed) copy of the link is stored in the database, so the
+        stored value cannot be used to reset a password;
+  \item the page gives the same answer whether or not the e-mail address has an account,
+        so it cannot be used to find out who is registered;
+  \item the number of requests is limited per e-mail address and per device.
+\end{itemize}
+
 % ------------------------------------------------------------------ 5 Results --
 \section{Results}
 
-\subsection{KPI Results}
-
-Table~\ref{tab:kpi} compares each KPI from Table~\ref{tab:problem} with what was measured.
-The measurements are explained in the following subsections.
-
-\begin{table}[H]
-  \centering
-  \caption{KPI targets and measured results}
-  \label{tab:kpi}
-  \small
-  \begin{tabularx}{\textwidth}{|X|X|L{1.6cm}|}
-    \hline
-    \textbf{KPI target} & \textbf{Measured} & \textbf{Met?} \\ \hline
-    0 double bookings & Database rejects a second booking of a live seat; automated tests
-      book the same seat at the same moment and only one succeeds & Yes \\ \hline
-    Availability shown before booking & Every seat of every show is drawn as available,
-      taken or not sold online (Figure~\ref{fig:seatmap}) & Yes \\ \hline
-    Under 0.1 ms at 100,000 items & Title search 0.018 ms, clash check 0.002 ms,
-      seat check 0.004 ms (Table~\ref{tab:baseline}) & Yes \\ \hline
-    95\% under 1 s with 40 users, no errors & 968 ms at 40 users, 0\% failed requests
-      (Table~\ref{tab:load}) & Yes \\ \hline
-  \end{tabularx}
-\end{table}
-
-\keep
 \subsection{Naive Baseline vs Improved Solution}
 
 Each data structure was compared with its simple alternative on the same data.
@@ -476,7 +543,7 @@ Table~\ref{tab:baseline} shows the time per operation at the largest input size.
   \small
   \begin{tabular}{|l|c|c|c|c|}
     \hline
-    \textbf{Operation} & \textbf{Input size} & \textbf{Baseline} & \textbf{Improved} & \textbf{Faster by} \\ \hline
+    \textbf{Operation} & \textbf{Input Size} & \textbf{Baseline} & \textbf{Improved} & \textbf{Faster By} \\ \hline
     Title search & 100,000 titles & 46.37 ms & 0.018 ms & 2,590$\times$ \\ \hline
     Show clash check & 100,000 shows & 4.43 ms & 0.002 ms & 2,209$\times$ \\ \hline
     Seat check & 30,000 seats & 0.674 ms & 0.004 ms & 181$\times$ \\ \hline
@@ -487,9 +554,9 @@ Table~\ref{tab:baseline} shows the time per operation at the largest input size.
 \keep
 \subsection{Runtime vs Input Size}
 
-Table~\ref{tab:runtime} shows how the time changes as the input grows. The baseline time
-grows in step with the input, as $O(n)$ predicts, while the improved method barely
-changes, as $O(\log n)$ predicts.
+Table~\ref{tab:runtime} and Figure~\ref{fig:runtime} show how the time changes as the
+input grows. The baseline time grows in step with the input, as $O(n)$ predicts, while the
+improved method barely changes, as $O(\log n)$ predicts.
 
 \begin{table}[H]
   \centering
@@ -498,8 +565,8 @@ changes, as $O(\log n)$ predicts.
   \small
   \begin{tabularx}{\textwidth}{|*{5}{>{\centering\arraybackslash}X|}}
     \hline
-    \textbf{Input size ($n$)} & \textbf{Title search: scan} & \textbf{Title search: index}
-      & \textbf{Clash check: scan} & \textbf{Clash check: schedule} \\ \hline
+    \textbf{Input Size ($n$)} & \textbf{Title Search: Scan} & \textbf{Title Search: Index}
+      & \textbf{Clash Check: Scan} & \textbf{Clash Check: Schedule} \\ \hline
     100 & 27.5 & 3.7 & 4.1 & 0.9 \\ \hline
     1,000 & 279.5 & 4.7 & 41.6 & 1.3 \\ \hline
     10,000 & 2,817.1 & 6.6 & 303.6 & 1.6 \\ \hline
@@ -507,11 +574,19 @@ changes, as $O(\log n)$ predicts.
   \end{tabularx}
 \end{table}
 
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{plot_runtime.png}
+  \caption{Runtime against input size (both axes logarithmic). Solid lines: simple scan;
+  dashed lines: MovieBuddy's data structures.}
+  \label{fig:runtime}
+\end{figure}
+
 \keep
 \subsection{Load Test}
 
-Table~\ref{tab:load} shows the throughput and 95th-percentile response time as more users
-use the system at the same time. No request failed.
+Table~\ref{tab:load} and Figure~\ref{fig:load} show the throughput and 95th-percentile
+response time as more users use the system at the same time. No request failed.
 
 \begin{table}[H]
   \centering
@@ -520,7 +595,7 @@ use the system at the same time. No request failed.
   \small
   \begin{tabular}{|c|c|c|}
     \hline
-    \textbf{Concurrent users} & \textbf{Throughput (requests/s)} & \textbf{95th-percentile latency (ms)} \\ \hline
+    \textbf{Concurrent Users} & \textbf{Throughput (requests/s)} & \textbf{95th-percentile Latency (ms)} \\ \hline
     1 & 115 & 15 \\ \hline
     5 & 205 & 40 \\ \hline
     10 & 185 & 121 \\ \hline
@@ -529,27 +604,19 @@ use the system at the same time. No request failed.
   \end{tabular}
 \end{table}
 
-\keep
-\subsection{Containerised Deployment}
-
-GitHub Actions builds and starts the three containers on every update and checks the
-security rules automatically. Figure~\ref{fig:containersrun} shows the containers running
-in one of these runs: all three are healthy, only the web container has a published port,
-and the two networks between them are internal. The same run confirms that the API and the
-database cannot be reached from outside, and that the backend's database account is refused
-when it tries to create, change or delete a table.
-
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=\textwidth]{containers_running.png}
-  \caption{The web, api and db containers running in GitHub Actions, with their networks.}
-  \label{fig:containersrun}
+  \includegraphics[width=0.85\textwidth]{plot_load.png}
+  \caption{Load test: throughput and 95th-percentile latency against concurrent users.}
+  \label{fig:load}
 \end{figure}
 
+\FloatBarrier
+\keep
 \subsection{Frontend Screenshots}
 
-Figures~\ref{fig:home}--\ref{fig:admin} show the main pages of the MovieBuddy website, and
-Figure~\ref{fig:forgot} shows the forgot-password feature.
+Figures~\ref{fig:home}--\ref{fig:admin} show the main interfaces of the MovieBuddy website,
+and Figure~\ref{fig:forgot} shows the forgot-password feature.
 
 \begin{figure}[!htbp]
   \centering
@@ -560,15 +627,8 @@ Figure~\ref{fig:forgot} shows the forgot-password feature.
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.85\textwidth]{screen_movie.png}
-  \caption{Film page with showtimes at each cinema.}
-  \label{fig:movie}
-\end{figure}
-
-\begin{figure}[!htbp]
-  \centering
   \includegraphics[width=0.85\textwidth]{screen_seat_map.png}
-  \caption{Seat selection on the hall's real seat map.}
+  \caption{Seat selection.}
   \label{fig:seatmap}
 \end{figure}
 
@@ -582,14 +642,21 @@ Figure~\ref{fig:forgot} shows the forgot-password feature.
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.85\textwidth]{screen_ticket.png}
-  \caption{Ticket page with the booking number used to collect the tickets.}
+  \caption{Ticket page.}
   \label{fig:ticket}
 \end{figure}
 
 \begin{figure}[!htbp]
   \centering
+  \includegraphics[width=0.85\textwidth]{screen_movie.png}
+  \caption{Film page with showtimes.}
+  \label{fig:movie}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
   \includegraphics[width=0.85\textwidth]{screen_admin_payments.png}
-  \caption{Admin page for checking payments.}
+  \caption{Admin payment verification page.}
   \label{fig:admin}
 \end{figure}
 
@@ -615,73 +682,95 @@ Figure~\ref{fig:forgot} shows the forgot-password feature.
   \label{fig:forgot}
 \end{figure}
 
-\FloatBarrier   % all screenshots come before this subsection
+\FloatBarrier
+\keep
+\subsection{Containerised Deployment}
+
+GitHub Actions builds and starts the three containers on every update and checks the
+security rules automatically. Figure~\ref{fig:containersrun} shows the containers running
+in one of these runs: all three are healthy, only the web container has a published port,
+and the two networks between them are internal. The same run confirms that the backend and
+the database cannot be reached from outside, and that the backend's database account is
+refused when it tries to create, change or delete a table.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{containers_running.png}
+  \caption{The web, api and db containers running in GitHub Actions, with their networks.}
+  \label{fig:containersrun}
+\end{figure}
+
+\keep
+\subsection{KPI Results}
+
+Table~\ref{tab:kpi} compares each KPI from Table~\ref{tab:problem} with what was measured.
+All four were met.
+
+\begin{table}[H]
+  \centering
+  \caption{KPI targets and measured results}
+  \label{tab:kpi}
+  \small
+  \begin{tabularx}{\textwidth}{|X|X|L{1.4cm}|}
+    \hline
+    \textbf{KPI target} & \textbf{Measured} & \textbf{Met?} \\ \hline
+    0 double bookings & The database rejects a second booking of a held or sold seat;
+      automated tests book the same seat at the same moment and only one succeeds & Yes \\ \hline
+    Every seat's status shown before booking & Every seat is shown as available, taken or not
+      sold online (Figure~\ref{fig:seatmap}) & Yes \\ \hline
+    Under 0.1 ms with 100,000 items & Title search 0.018 ms, clash check 0.002 ms, seat check
+      0.004 ms (Table~\ref{tab:baseline}) & Yes \\ \hline
+    95\% under 1 s with 40 users, no failed requests & 968 ms with 40 users, no failed requests
+      (Table~\ref{tab:load}) & Yes \\ \hline
+  \end{tabularx}
+\end{table}
+
 \keep
 \subsection{Trade-offs, Limitations and Stakeholder Impact}
 
 \begin{itemize}
-  \item Payments are checked by an admin because there is no payment gateway, so
-        customers wait a little for their ticket.
+  \item Payments are checked by an admin because there is no payment gateway, so customers
+        wait a little for their ticket.
   \item Showtimes are updated weekly, so last-minute changes at a cinema may not show
         straight away.
-  \item MovieBuddy cannot see seats sold at a cinema's own counter, so the admin confirms
-        the seats with the cinema before approving a payment.
   \item The free hosting sleeps when not used, so the first visit can be slow.
   \item Customers get one place to compare cinemas, view available seats and select their
-        preferred options. Temporary holds and database constraints prevent booking
-        conflicts, and cinemas benefit from a more organised booking process.
+        preferred options. Temporary holds and database constraints help prevent booking
+        conflicts; cinemas benefit from a more organised booking process.
 \end{itemize}
 
 % ----------------------------------------------------- 6 Conclusion / Future --
 \section{Conclusion / Future Direction}
 
 MovieBuddy brings the films, showtimes and seat maps of four Karachi cinemas into one
-website. Customers can compare their options, check which seats are available, select
-their preferred seats and submit a booking through one platform. This directly addresses
-the frustration of having to contact different cinemas, discovering that a seat has
-already been booked, or being unable to get the desired seats because availability was
-not visible during the booking process.
+website. Customers can compare their options, check which seats are available, select their
+preferred seats and submit a booking through one platform. This directly addresses the
+frustration of having to contact different cinemas, discovering that a seat has already
+been booked, or being unable to get the desired seats because availability was not visible
+during the booking process.
 
 The problem was modelled with classes that use encapsulation, inheritance and
-polymorphism, and the main operations use dedicated data structures. Compared with the
-naive baselines they were up to about 2,500 times faster, and the measured times matched
-the expected Big-O. All four KPIs set in the problem formulation were met.
+polymorphism, and the main operations use data structures we implemented ourselves.
+Compared with the naive baselines they were up to about 2,500 times faster, and the
+measured times matched the expected Big-O. All four KPIs set in the problem formulation
+were met.
 
-The database makes sure no seat is sold twice, the system is tested and deployed
-automatically on every update, and it can run as three isolated containers in which only
-the website is exposed. Customers can also reset a forgotten password securely with a
+The database makes sure no seat is sold twice, and the system is tested and deployed
+automatically on every update. It can also run as three separate containers in which only
+the website is exposed, and customers can reset a forgotten password securely with a
 one-time link.
 
 In the future, working directly with cinemas would give live seat data instead of weekly
-updates, and a payment gateway would let tickets be confirmed instantly, without an admin.
+updates. A payment gateway would let tickets be confirmed instantly, without an admin.
 
 % ------------------------------------------------------------- 7 References --
-\renewcommand{\refname}{References}
 \section{References}
 \begingroup
 \renewcommand{\section}[2]{}   % the heading is the numbered section above
 \begin{thebibliography}{99}
 \small
 
-\bibitem{census} Pakistan Bureau of Statistics, ``7th Population and Housing Census 2023.'' [Online]. Available: \url{https://www.pbs.gov.pk/}
-
-\bibitem{datareportal2021} DataReportal, ``Digital 2021: Pakistan.'' [Online]. Available: \url{https://datareportal.com/reports/digital-2021-pakistan}
-
-\bibitem{datareportal2025} DataReportal, ``Digital 2025: Pakistan.'' [Online]. Available: \url{https://datareportal.com/reports/digital-2025-pakistan}
-
-\bibitem{sbp2026} State Bank of Pakistan, ``Annual Payment Systems Review, FY2025--26,'' 2026. [Online]. Available: \url{https://www.sbp.org.pk/psd/}
-
-\bibitem{cwpakistan2025} CW Pakistan, ``Pakistan sees record mobile banking users as digital adoption surges,'' 2025. [Online]. Available: \url{https://cwpakistan.com/pakistan-sees-record-22-million-mobile-banking-users-as-digital-adoption-surges/}
-
-\bibitem{propakistani2026} ProPakistani, ``Easypaisa Digital Bank reports profit after tax of Rs. 17.04 billion for 2025,'' Mar. 2026. [Online]. Available: \url{https://propakistani.pk/2026/03/10/easypaisa-digital-bank-reports-profit-after-tax-of-rs-17-04-billion-for-2025/}
-
-\bibitem{tns2019} The News on Sunday, ``Will Pakistan's cinema houses stand the test of hard times as business dropped 50\% in 2019,'' 2019. [Online]. Available: \url{https://www.thenews.com.pk/tns/detail/621721-will-pakistans-cinema-houses-stand-the-test-of-hard-times}
-
-\bibitem{tribune2025} The Express Tribune, ``Pakistani cinemas shutting down at an alarming rate,'' Mar. 2025. [Online]. Available: \url{https://tribune.com.pk/story/2534873/pakistani-cinemas-shutting-down-at-an-alarming-rate}
-
-\bibitem{tribune2024} The Express Tribune, ``Atrium Cinemas shut down due to losses,'' Oct. 2024. [Online]. Available: \url{https://tribune.com.pk/story/2500909/atrium-cinemas-shut-down-due-to-losses}
-
-\bibitem{pakcinema2025} Y. Mehmood, ``What should Pakistani cinema do to survive and thrive?'' PakistaniCinema.Net, Mar. 2025. [Online]. Available: \url{https://pakistanicinema.net/2025/03/17/what-should-pakistani-cinema-do-to-survive-and-thrive/}
+\bibitem{cepbrief} FAST-NUCES Karachi, Electrical Engineering Dept., ``Complex Engineering Problem, CS2021 Object Oriented Data Structures,'' Sept. 2026.
 
 \bibitem{sdg9} United Nations, ``Goal 9: Industry, Innovation and Infrastructure.'' [Online]. Available: \url{https://sdgs.un.org/goals/goal9}
 
@@ -699,19 +788,17 @@ updates, and a payment gateway would let tickets be confirmed instantly, without
 
 \bibitem{bookme} Bookme.pk, ``Movie Tickets.'' [Online]. Available: \url{https://bookme.pk/cinema}
 
-\bibitem{kleinberg} J. Kleinberg and \'E. Tardos, \emph{Algorithm Design}. Boston, MA, USA: Pearson, 2006.
+\bibitem{sbppsr} State Bank of Pakistan, ``Payment Systems Review.'' [Online]. Available: \url{https://www.sbp.org.pk/psd/}
 
-\bibitem{cormen} T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein, \emph{Introduction to Algorithms}, 4th ed. Cambridge, MA, USA: MIT Press, 2022.
+\bibitem{kleinberg} J. Kleinberg and \'E. Tardos, \emph{Algorithm Design}. Boston, MA: Pearson, 2006.
 
-\bibitem{knuth} D. E. Knuth, \emph{The Art of Computer Programming, Vol. 3: Sorting and Searching}, 2nd ed. Reading, MA, USA: Addison-Wesley, 1998.
+\bibitem{cormen} T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein, \emph{Introduction to Algorithms}, 4th ed. Cambridge, MA: MIT Press, 2022.
 
-\bibitem{goodrich} M. T. Goodrich, R. Tamassia and M. H. Goldwasser, \emph{Data Structures and Algorithms in Python}. Hoboken, NJ, USA: Wiley, 2013.
+\bibitem{knuth} D. E. Knuth, \emph{The Art of Computer Programming, Vol. 3: Sorting and Searching}, 2nd ed. Addison-Wesley, 1998.
+
+\bibitem{goodrich} M. T. Goodrich, R. Tamassia and M. H. Goldwasser, \emph{Data Structures and Algorithms in Python}. Hoboken, NJ: Wiley, 2013.
 
 \bibitem{postgres} PostgreSQL Global Development Group, ``PostgreSQL Documentation: Constraints.'' [Online]. Available: \url{https://www.postgresql.org/docs/current/ddl-constraints.html}
-
-\bibitem{cepbrief} FAST-NUCES Karachi, Electrical Engineering Dept., ``Complex Engineering Problem, CS2021 Object Oriented Data Structures,'' Sept. 2026.
-
-\bibitem{ghactions} GitHub, ``GitHub Actions Documentation.'' [Online]. Available: \url{https://docs.github.com/en/actions}
 
 \bibitem{docker} Docker Inc., ``Docker Documentation.'' [Online]. Available: \url{https://docs.docker.com/}
 
@@ -720,6 +807,30 @@ updates, and a payment gateway would let tickets be confirmed instantly, without
 \bibitem{nginx} NGINX, ``nginx documentation.'' [Online]. Available: \url{https://nginx.org/en/docs/}
 
 \bibitem{owasp} OWASP Foundation, ``Forgot Password Cheat Sheet.'' [Online]. Available: \url{https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html}
+
+\bibitem{datareportal2021} DataReportal, ``Digital 2021: Pakistan.'' [Online]. Available: \url{https://datareportal.com/reports/digital-2021-pakistan}
+
+\bibitem{datareportal2025} DataReportal, ``Digital 2025: Pakistan.'' [Online]. Available: \url{https://datareportal.com/reports/digital-2025-pakistan}
+
+\bibitem{sbp2026} State Bank of Pakistan, ``Annual Payment Systems Review, FY2025--26,'' 2026. [Online]. Available: \url{https://www.sbp.org.pk/}
+
+\bibitem{propakistani2026} ProPakistani, ``Easypaisa Digital Bank Reports Profit After Tax of Rs. 17.04 Billion for 2025,'' March 2026. [Online]. Available: \url{https://propakistani.pk/2026/03/10/easypaisa-digital-bank-reports-profit-after-tax-of-rs-17-04-billion-for-2025/}
+
+\bibitem{profit2025} Profit / Pakistan Today, ``Pakistan Targets 2 Million Digital Merchants,'' August 2025. [Online]. Available: \url{https://profit.pakistantoday.com.pk/2025/08/16/pakistan-targets-2-million-digital-merchants-120-million-online-banking-users-15-billion-digital-transactions-by-fy26/}
+
+\bibitem{tns2019} The News on Sunday, ``Will Pakistan's cinema houses stand the test of hard times as business dropped 50\% in 2019,'' 2019. [Online]. Available: \url{https://www.thenews.com.pk/tns/detail/621721-will-pakistans-cinema-houses-stand-the-test-of-hard-times}
+
+\bibitem{tribune2025} The Express Tribune, ``Pakistani cinemas shutting down at an alarming rate,'' March 2025. [Online]. Available: \url{https://tribune.com.pk/story/2534873/pakistani-cinemas-shutting-down-at-an-alarming-rate}
+
+\bibitem{tribune2024} The Express Tribune, ``Atrium Cinemas shut down due to losses,'' October 2024. [Online]. Available: \url{https://tribune.com.pk/story/2500909/atrium-cinemas-shut-down-due-to-losses}
+
+\bibitem{pakcinema2025} Y. Mehmood, ``What should Pakistani cinema do to survive and thrive?'' PakistaniCinema.Net, March 2025. [Online]. Available: \url{https://pakistanicinema.net/2025/03/17/what-should-pakistani-cinema-do-to-survive-and-thrive/}
+
+\bibitem{wikipedia} Wikipedia, ``Cinema of Pakistan.'' [Online]. Available: \url{https://en.wikipedia.org/wiki/Cinema_of_Pakistan}
+
+\bibitem{marketus} Market.us, ``Online Movie Ticketing Services Market.'' [Online]. Available: \url{https://market.us/report/online-movie-ticketing-services-market}
+
+\bibitem{ghactions} GitHub, ``GitHub Actions Documentation.'' [Online]. Available: \url{https://docs.github.com/en/actions}
 
 \bibitem{react} Meta Platforms, ``React Documentation.'' [Online]. Available: \url{https://react.dev/}
 
@@ -733,7 +844,7 @@ updates, and a payment gateway would let tickets be confirmed instantly, without
 \section*{Individual Contribution}
 \addcontentsline{toc}{section}{Individual Contribution}
 
-Table~\ref{tab:contribution} lists each member's contribution.
+Table~\ref{tab:contribution} shows each member's contribution.
 
 \begin{table}[H]
   \centering
