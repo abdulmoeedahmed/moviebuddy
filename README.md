@@ -20,3 +20,27 @@ after that can take up to a minute.
 
 - **Run on this PC:** double-click `start-moviebuddy.cmd`, then open <http://localhost:5173>.
 - **Put it online:** see [DEPLOY.md](DEPLOY.md) (GitHub + Neon + Render). Vercel builds the `frontend/` folder (settings in `frontend/vercel.json`).
+
+## Running it as separate containers
+
+`docker-compose.yml` runs MovieBuddy as three containers, each with one job:
+
+| Container | What it does | Who can reach it |
+|---|---|---|
+| `web` | nginx serving the website, forwarding `/api` to the API | anyone, on port 8080 (the only open port) |
+| `api` | the FastAPI server | only `web`, on a private network |
+| `db` | PostgreSQL | only `api`, on a second private network |
+
+Every container runs as an unprivileged user; `web` and `api` have read-only
+filesystems and no extra Linux permissions; the API logs in to the database with
+its own account that can read and write rows but not change or drop tables.
+Secrets live in a `.env` file that is never committed.
+
+```
+copy .env.example .env        # then put your own long random secrets in .env
+docker compose up --build     # then open http://localhost:8080
+```
+
+CI builds all three on every push and checks that only `web` is reachable and
+that the API's database account can't change the schema. The live site on
+Render still uses the single root `Dockerfile`.

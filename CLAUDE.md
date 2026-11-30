@@ -18,6 +18,7 @@ Cinema browsing and ticket booking for Karachi. Owners: Ayan Siddiqui and Abdul 
 | `backend/` | FastAPI + SQLAlchemy 2 + psycopg 3. `app/domain/` is the OOP/DSA layer (seat matrix, schedule, sorting) |
 | `database/` | `schema.sql` (final state), `seed.sql`, `migrations/00N_*.sql`, `setup.sql` (all of it, one step), `*-cloud.cmd` (apply one migration to Neon) |
 | `CLAUDE.md`, `setup-laptop.ps1` | these notes; one-command setup for a new machine |
+| `docker-compose.yml` | three separate containers (web nginx :8080 / api / db) on private networks, secrets in a root `.env` (copy `.env.example`); `backend/Dockerfile`, `frontend/Dockerfile` + `nginx.conf`, `database/docker-init/` (builds the DB, creates the limited `moviebuddy_app` login). Render still uses the root `Dockerfile`. A new migration also needs `GRANT`s for `moviebuddy_app` if it adds tables. |
 
 ## Run, test, build
 

@@ -7,6 +7,9 @@
 !/.github/
 !/.dockerignore
 !/Dockerfile
+# Three separate containers (website, API, database) + example secrets file
+!/docker-compose.yml
+!/.env.example
 !/render.yaml
 !/README.md
 !/DEPLOY.md

@@ -1,0 +1,84 @@
+# MovieBuddy as three separate containers, each with one job:
+#
+#   web  - nginx serving the website; forwards /api to the API.
+#          The ONLY container reachable from outside (http://localhost:8080).
+#   api  - FastAPI server. Reachable only by `web`, on the private "app" network.
+#   db   - PostgreSQL. Reachable only by `api`, on the private "data" network;
+#          no port is published, so nothing outside Docker can connect to it.
+#
+#   internet --> [web] --app network--> [api] --data network--> [db]
+#
+# Hardening: every container runs as an unprivileged user; web and api have a
+# read-only filesystem, no Linux capabilities and can't gain privileges; the API
+# uses its own database login that can read and write rows but not change the
+# schema; passwords and the JWT key come from a .env file that is never committed.
+#
+#   copy .env.example .env      (then put your own secrets in .env)
+#   docker compose up --build   (then open http://localhost:8080)
+#
+# The live site on Render still uses the single root Dockerfile.
+
+name: moviebuddy
+
+services:
+  web:
+    build: ./frontend
+    ports:
+      - "8080:8080"
+    networks: [edge, app]
+    depends_on:
+      api:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://moviebuddy_app:${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}@db:5432/moviebuddy
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?set JWT_SECRET_KEY in .env}
+      ENVIRONMENT: production
+    networks: [app, data]
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./database:/moviebuddy-db:ro
+      - ./database/docker-init:/docker-entrypoint-initdb.d:ro
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d moviebuddy"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+networks:
+  edge: {}                 # the only network with a published port
+  app:
+    internal: true         # web <-> api, no internet access
+  data:
+    internal: true         # api <-> db, no internet access
+
+volumes:
+  db-data: {}
