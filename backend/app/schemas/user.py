@@ -54,6 +54,29 @@ class UserRegister(BaseModel):
         return _validate_password(v)
 
 
+class ForgotPassword(BaseModel):
+    email: EmailStr = Field(examples=["ayesha@example.com"])
+
+    @field_validator("email")
+    @classmethod
+    def lower_email(cls, v: str) -> str:
+        return v.lower()
+
+
+class ResetPassword(BaseModel):
+    token: str = Field(min_length=20, max_length=200, description="The token from the e-mailed link")
+    new_password: str = Field(min_length=8, examples=["NewSecret123"])
+
+    @field_validator("new_password")
+    @classmethod
+    def check_password(cls, v: str) -> str:
+        return _validate_password(v)
+
+
+class MessageOut(BaseModel):
+    message: str
+
+
 class UserLogin(BaseModel):
     email: EmailStr
     password: str = Field(min_length=1, max_length=128)

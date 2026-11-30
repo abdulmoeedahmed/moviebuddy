@@ -7,6 +7,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # The website's copy on Vercel; it calls this API directly, so CORS always allows it
 VERCEL_SITE = "https://moviebuddypk.vercel.app"
+# The live site on Render (also serves the website)
+RENDER_SITE = "https://moviebuddy-q17t.onrender.com"
 
 def _sqlalchemy_url(url: str | None) -> str | None:
     """Accept the plain URLs hosting providers hand out (postgres://, postgresql://)
@@ -46,6 +48,19 @@ class Settings(BaseSettings):
     # Comma-separated list of allowed frontend origins (only needed when the website
     # is hosted on a different domain than the API)
     cors_origins: str = "http://localhost:5173"
+
+    # "Forgot password": where the reset link points, and how long it works
+    site_url: str = "http://localhost:5173"
+    password_reset_minutes: int = 30
+
+    # Outgoing e-mail (password reset links). With no SMTP host set (development,
+    # tests) messages are only logged, never sent. On the live site use e.g. Gmail:
+    # SMTP_HOST=smtp.gmail.com, SMTP_USER=the address, SMTP_PASSWORD=an app password.
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_user: str | None = None
+    smtp_password: str | None = None
+    mail_from: str | None = None              # defaults to smtp_user
 
     # Folder with the built React site (frontend/dist). When set and present, the API
     # also serves the website, so one service = one link. Set in the Docker image.

@@ -42,6 +42,13 @@ services:
       DATABASE_URL: postgresql+psycopg://moviebuddy_app:${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}@db:5432/moviebuddy
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?set JWT_SECRET_KEY in .env}
       ENVIRONMENT: production
+      SITE_URL: http://localhost:8080
+      # optional e-mail for "forgot password" links; without it the link is only written to
+      # the api log (`docker compose logs api`). Note the api has no internet here (its
+      # networks are internal), so real sending would also need an outbound network.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
     networks: [app, data]
     depends_on:
       db:

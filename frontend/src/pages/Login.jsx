@@ -100,6 +100,12 @@ export default function Login() {
             />
           </Field>
 
+          {!isRegister && (
+            <Link className="auth__forgot" to={`/forgot-password${form.email ? `?email=${encodeURIComponent(form.email)}` : ''}`}>
+              Forgot password?
+            </Link>
+          )}
+
           {(formError || errors._form) && (
             <p className="auth__error" role="alert">{formError || errors._form}</p>
           )}

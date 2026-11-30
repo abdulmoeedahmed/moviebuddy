@@ -23,6 +23,7 @@ DROP TABLE IF EXISTS seats         CASCADE;
 DROP TABLE IF EXISTS halls         CASCADE;
 DROP TABLE IF EXISTS cinemas       CASCADE;
 DROP TABLE IF EXISTS movies        CASCADE;
+DROP TABLE IF EXISTS password_resets CASCADE;
 DROP TABLE IF EXISTS users         CASCADE;
 
 -- -----------------------------------------------------------------------------
@@ -59,6 +60,18 @@ CREATE UNIQUE INDEX uq_users_email_lower ON users (lower(email));
 
 CREATE TRIGGER trg_users_updated_at
   BEFORE UPDATE ON users FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+-- "Forgot password" links (migration 019): only a hash of the token is stored;
+-- a link works once, for 30 minutes, and a newer link cancels older ones.
+CREATE TABLE password_resets (
+  id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id     BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash  CHAR(64)    NOT NULL UNIQUE,          -- sha256 hex of the token in the link
+  expires_at  TIMESTAMPTZ NOT NULL,
+  used_at     TIMESTAMPTZ,                          -- set when used, or cancelled by a newer link
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_password_resets_user ON password_resets (user_id);
 
 -- =============================================================================
 -- MOVIES - the catalogue (fields match the frontend's sample data)

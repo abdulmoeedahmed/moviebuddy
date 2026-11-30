@@ -46,7 +46,10 @@ export default function Navbar() {
     navigate('/');
   };
 
-  const loginTo = `/login?next=${encodeURIComponent(location.pathname + location.search)}`;
+  // Come back here after signing in - but never to the password pages (and never
+  // carry a reset link's token around in another address)
+  const passwordPage = ['/login', '/forgot-password', '/reset-password'].includes(location.pathname);
+  const loginTo = passwordPage ? '/login' : `/login?next=${encodeURIComponent(location.pathname + location.search)}`;
   const firstName = user?.full_name.split(' ')[0];
 
   return (

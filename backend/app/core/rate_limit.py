@@ -55,6 +55,11 @@ class SlidingWindow:
         with self._lock:
             self._events.clear()
 
+    def events_clear(self, key: str) -> None:
+        """Forget one key's events (e.g. failed logins after a password reset)."""
+        with self._lock:
+            self._events.pop(key, None)
+
 
 # Failed logins: 10 per e-mail and 30 per address in 15 minutes.
 failed_login_by_email = SlidingWindow(10, 15 * 60)
@@ -86,6 +91,29 @@ def check_signup_allowed(request: Request) -> None:
     signup_by_ip.hit(ip)
 
 
+# "Forgot password" e-mails: 3 per e-mail and 10 per address per hour;
+# trying reset links: 20 per address in 15 minutes.
+reset_request_by_email = SlidingWindow(3, 60 * 60)
+reset_request_by_ip = SlidingWindow(10, 60 * 60)
+reset_attempt_by_ip = SlidingWindow(20, 15 * 60)
+
+
+def check_reset_request_allowed(request: Request, email: str) -> None:
+    ip = client_ip(request)
+    if reset_request_by_email.blocked(email.lower()) or reset_request_by_ip.blocked(ip):
+        raise TooManyRequestsError(_WAIT)
+    reset_request_by_email.hit(email.lower())
+    reset_request_by_ip.hit(ip)
+
+
+def check_reset_attempt_allowed(request: Request) -> None:
+    ip = client_ip(request)
+    if reset_attempt_by_ip.blocked(ip):
+        raise TooManyRequestsError(_WAIT)
+    reset_attempt_by_ip.hit(ip)
+
+
 def reset_all() -> None:
-    for limiter in (failed_login_by_email, failed_login_by_ip, signup_by_ip):
+    for limiter in (failed_login_by_email, failed_login_by_ip, signup_by_ip,
+                    reset_request_by_email, reset_request_by_ip, reset_attempt_by_ip):
         limiter.reset()

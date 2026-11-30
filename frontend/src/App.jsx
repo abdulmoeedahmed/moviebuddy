@@ -13,6 +13,8 @@ import SeatSelection from './pages/SeatSelection.jsx';
 import BookingDetails from './pages/BookingDetails.jsx';
 import MyBookings from './pages/MyBookings.jsx';
 import Login from './pages/Login.jsx';
+import ForgotPassword from './pages/ForgotPassword.jsx';
+import ResetPassword from './pages/ResetPassword.jsx';
 import NotFound from './pages/NotFound.jsx';
 import RequireAdmin from './components/RequireAdmin.jsx';
 import AdminLayout from './pages/admin/AdminLayout.jsx';
@@ -53,6 +55,8 @@ export default function App() {
               <Route path="/bookings" element={<RequireAuth><MyBookings /></RequireAuth>} />
               <Route path="/bookings/:ref" element={<RequireAuth><BookingDetails /></RequireAuth>} />
               <Route path="/login" element={<Login />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/admin" element={<RequireAdmin><AdminLayout /></RequireAdmin>}>
                 <Route index element={<AdminOverview />} />
                 <Route path="movies" element={<AdminMovies />} />
