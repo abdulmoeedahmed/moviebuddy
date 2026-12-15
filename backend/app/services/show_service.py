@@ -13,7 +13,7 @@ from app.core.config import get_settings
 from app.core.exceptions import BusinessRuleError, ConflictError, NotFoundError
 from app.db.errors import EXCLUSION_VIOLATION, is_reference_violation, sqlstate
 from app.models.booking import Booking, BookingSeat, CinemaSoldSeat
-from app.models.cinema import Cinema, Hall, Seat
+from app.models.cinema import Cinema, Hall, HallOnlineSeat, Seat
 from app.models.movie import Movie
 from app.models.show import Show
 from app.schemas.cinema import CinemaBrief
@@ -31,6 +31,7 @@ from app.schemas.show import (
     ShowOut,
     ShowUpdate,
 )
+from app.services import cinema_link
 from app.services.booking_holds import expire_stale_holds
 
 
@@ -65,6 +66,16 @@ def seat_counts(db: Session, shows: list[Show]) -> dict[int, tuple[int, int]]:
             .group_by(CinemaSoldSeat.show_id)
         ).all()
     )
+    # halls with a seat block (migration 021) only sell the block
+    block = dict(
+        db.execute(
+            select(HallOnlineSeat.hall_id, func.count())
+            .join(Seat, Seat.id == HallOnlineSeat.seat_id)
+            .where(HallOnlineSeat.hall_id.in_(hall_ids), Seat.is_active.is_(True))
+            .group_by(HallOnlineSeat.hall_id)
+        ).all()
+    )
+    capacity.update(block)
     return {
         s.id: (capacity.get(s.hall_id, 0), booked.get(s.id, 0) + sold_at_cinema.get(s.id, 0)) for s in shows
     }
@@ -156,10 +167,17 @@ def build_seat_matrix(db: Session, show: Show) -> SeatMatrix:
     taken = db.scalars(
         select(BookingSeat.seat_id).where(BookingSeat.show_id == show.id, BookingSeat.released_at.is_(None))
     ).all()
-    sold_at_cinema = db.scalars(select(CinemaSoldSeat.seat_id).where(CinemaSoldSeat.show_id == show.id)).all()
+    # The cinema link says which seats are gone at the cinema and which MovieBuddy may sell
+    # (seat block: seats outside it show as "Not sold online").
+    link = cinema_link.link_for(db, show)
+    sellable = link.sellable_seat_ids(show)
     return SeatMatrix(
-        (SeatCell(s.id, s.row_label, s.seat_number, s.seat_type, s.is_active, s.col) for s in seats),
-        taken_ids=[*taken, *sold_at_cinema],
+        (
+            SeatCell(s.id, s.row_label, s.seat_number, s.seat_type,
+                     s.is_active and (sellable is None or s.id in sellable), s.col)
+            for s in seats
+        ),
+        taken_ids=[*taken, *link.taken_seat_ids(db, show)],
     )
 
 

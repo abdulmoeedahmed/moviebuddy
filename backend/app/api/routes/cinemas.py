@@ -13,6 +13,8 @@ from app.schemas.cinema import (
     HallCreate,
     HallOut,
     HallUpdate,
+    SeatBlockIn,
+    SeatBlockOut,
     SeatOut,
     SeatUpdate,
 )
@@ -134,3 +136,23 @@ def delete_hall(hall_id: Id, db: DbSession, _: AdminUser):
 )
 def update_seat(hall_id: Id, seat_id: Id, data: SeatUpdate, db: DbSession, _: AdminUser):
     return cinema_service.update_seat(db, hall_id, seat_id, data)
+
+
+@router.get(
+    "/halls/{hall_id}/seat-block",
+    response_model=SeatBlockOut,
+    responses={**_ADMIN, **_404},
+    summary="Rows the cinema sets aside for MovieBuddy in this hall (admin)",
+)
+def get_seat_block(hall_id: Id, db: DbSession, _: AdminUser):
+    return cinema_service.get_seat_block(db, hall_id)
+
+
+@router.put(
+    "/halls/{hall_id}/seat-block",
+    response_model=SeatBlockOut,
+    responses={**_ADMIN, **_404, **_409},
+    summary="Set the hall's seat block: only these rows are sold online (admin); no rows = whole hall",
+)
+def set_seat_block(hall_id: Id, data: SeatBlockIn, db: DbSession, _: AdminUser):
+    return cinema_service.set_seat_block(db, hall_id, data)

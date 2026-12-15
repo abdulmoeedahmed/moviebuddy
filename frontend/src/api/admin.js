@@ -20,6 +20,9 @@ export const adminApi = {
   createHall: (cinemaId, data) => api(`/cinemas/${cinemaId}/halls`, { method: 'POST', body: data }),
   updateHall: (id, data) => api(`/halls/${id}`, { method: 'PATCH', body: data }),
   deleteHall: (id) => api(`/halls/${id}`, { method: 'DELETE' }),
+  getHall: (id) => api(`/halls/${id}`),
+  getSeatBlock: (id) => api(`/halls/${id}/seat-block`),
+  setSeatBlock: (id, data) => api(`/halls/${id}/seat-block`, { method: 'PUT', body: data }),
 
   // Shows
   listShows: (query) => api('/shows', { query }),

@@ -39,7 +39,7 @@ from app.models.payment import PaymentAccount
 from app.models.show import Show
 from app.models.user import User
 from app.schemas.booking import BookedSeat, BookingCreate, BookingOut, Customer, PaymentSubmit
-from app.services import show_service
+from app.services import cinema_link, show_service
 from app.services.booking_holds import expire_stale_holds
 
 _REF_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no 0/O or 1/I, easy to read out
@@ -201,6 +201,9 @@ def create_booking(db: Session, user: User, data: BookingCreate) -> Booking:
         raise ConflictError(f"This show is {show.status} and cannot be booked.")
     if show.starts_at <= _now():
         raise ConflictError("This show has already started.")
+    link = cinema_link.link_for(db, show)
+    if link.closes_at(show) <= _now():
+        raise ConflictError("Online booking for this show has closed. Any seats left are sold at the cinema.")
     if not show.hall.is_active or not show.hall.cinema.is_active:
         raise ConflictError("This show's hall is currently closed.")
 
@@ -264,6 +267,17 @@ def create_booking(db: Session, user: User, data: BookingCreate) -> Booking:
             raise
 
     db.refresh(booking)  # picks up total_amount computed by the DB trigger
+
+    # Hold the seats at the cinema too (a no-op until a cinema's system is linked).
+    try:
+        link.hold(db, booking)
+    except cinema_link.SeatsGoneAtCinema as exc:
+        booking.status, booking.cancelled_at = "cancelled", _now()
+        db.commit()
+        gone = [matrix.seat(sid).label for sid in exc.seat_ids if sid in matrix]
+        raise ConflictError(
+            f"Just sold at the cinema: {', '.join(gone) or 'one of these seats'}.", details={"seats": gone}
+        )
 
     # Booking several films? Their unpaid holds share one timer (the newest),
     # so the customer can pay for all of them together.
@@ -369,8 +383,17 @@ def approve_payment(db: Session, ref: str, admin: User) -> Booking:
     _live_pending(db, booking, now)
     if booking.payment_submitted_at is None:
         raise ConflictError("The customer hasn't reported a payment for this booking yet.")
+    group = _payment_group(db, booking)
+    # turn the holds into sold tickets at the cinema (a no-op until a cinema's system is linked)
+    for b in group:
+        try:
+            cinema_link.link_for(db, b.show).sell(db, b)
+        except cinema_link.SeatsGoneAtCinema:
+            raise ConflictError(
+                f"The cinema no longer has the seats for booking {b.booking_ref}. Reject it as sold at the cinema."
+            )
     # one transfer paid for the whole group, so every booking in it is confirmed
-    for b in _payment_group(db, booking):
+    for b in group:
         b.status = "confirmed"
         b.confirmed_at = now
         b.payment_note = None
@@ -410,6 +433,8 @@ def reject_payment(
         if db.get(CinemaSoldSeat, (b.show_id, seat_id)) is None:
             db.add(CinemaSoldSeat(show_id=b.show_id, seat_id=seat_id, booking_id=b.id, marked_by=admin.id))
     db.commit()
+    for b in group:
+        cinema_link.release_quietly(db, b)
     db.refresh(booking)
     return booking
 
@@ -433,5 +458,6 @@ def cancel_booking(db: Session, ref: str, user: User) -> Booking:
 
     booking.cancelled_at = now
     db.commit()       # DB trigger releases the seats
+    cinema_link.release_quietly(db, booking)
     db.refresh(booking)
     return booking

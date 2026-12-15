@@ -38,6 +38,8 @@ class Hall(Base):
     name: Mapped[str] = mapped_column(String(50))
     hall_type: Mapped[str] = mapped_column(String(20), server_default="standard")
     is_active: Mapped[bool] = mapped_column(Boolean, server_default="true")
+    # seat block only: online booking closes this many minutes before a show (migration 021)
+    online_cutoff_minutes: Mapped[int] = mapped_column(SmallInteger, server_default="0")
 
     cinema: Mapped[Cinema] = relationship(back_populates="halls")
     seats: Mapped[list["Seat"]] = relationship(
@@ -76,3 +78,13 @@ Hall.capacity = column_property(
     .correlate_except(Seat)
     .scalar_subquery()
 )
+
+
+class HallOnlineSeat(Base):
+    """A seat the cinema sets aside for MovieBuddy in this hall (migration 021).
+    When a hall has any, only these seats are sold online."""
+
+    __tablename__ = "hall_online_seats"
+
+    hall_id: Mapped[int] = mapped_column(ForeignKey("halls.id", ondelete="CASCADE"), primary_key=True)
+    seat_id: Mapped[int] = mapped_column(ForeignKey("seats.id", ondelete="CASCADE"), primary_key=True)

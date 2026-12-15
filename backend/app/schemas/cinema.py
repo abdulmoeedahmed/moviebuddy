@@ -185,3 +185,21 @@ class CinemaBrief(BaseModel):
 class HallOut(HallSummary):
     cinema: CinemaBrief
     seats: list[SeatOut]
+
+
+# --------------------------------------------------------------- seat block --
+BlockRow = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True, pattern=r"^[A-Za-z]{1,2}$")]
+
+
+class SeatBlockIn(BaseModel):
+    """Whole rows the cinema sets aside for MovieBuddy; no rows = sell the whole hall."""
+
+    rows: list[BlockRow] = Field(default_factory=list, max_length=60)
+    cutoff_minutes: int = Field(0, ge=0, le=1440, description="Online booking closes this long before a show")
+
+
+class SeatBlockOut(BaseModel):
+    hall_id: int
+    rows: list[str]
+    seat_count: int
+    cutoff_minutes: int

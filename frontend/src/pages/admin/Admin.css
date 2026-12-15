@@ -231,3 +231,14 @@
   color: #151515;
   background: var(--accent);
 }
+
+/* Seat block (Cinemas -> hall -> Seat block) */
+.seat-block__intro { margin: 0 0 16px; font-size: 0.9rem; }
+.seat-block__rows { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.seat-block__row {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: 48px; padding: 8px 10px; border: 1px solid var(--line, #3a3a3a); border-radius: 8px;
+  cursor: pointer; font-weight: 700; user-select: none;
+}
+.seat-block__row input { accent-color: var(--accent); }
+.seat-block__row.is-on { border-color: var(--accent); color: var(--accent); }

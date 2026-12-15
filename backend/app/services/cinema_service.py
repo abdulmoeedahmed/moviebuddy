@@ -6,8 +6,17 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core.exceptions import ConflictError, NotFoundError
 from app.db.errors import is_reference_violation
-from app.models.cinema import Cinema, Hall, Seat
-from app.schemas.cinema import CinemaCreate, CinemaUpdate, HallCreate, HallUpdate, SeatUpdate
+from app.domain.seat_matrix import row_order_key
+from app.models.cinema import Cinema, Hall, HallOnlineSeat, Seat
+from app.schemas.cinema import (
+    CinemaCreate,
+    CinemaUpdate,
+    HallCreate,
+    HallUpdate,
+    SeatBlockIn,
+    SeatBlockOut,
+    SeatUpdate,
+)
 
 
 # ------------------------------------------------------------------ cinemas --
@@ -193,3 +202,37 @@ def update_seat(db: Session, hall_id: int, seat_id: int, data: SeatUpdate) -> Se
     db.commit()
     db.refresh(seat)
     return seat
+
+
+# --------------------------------------------------------------- seat block --
+def get_seat_block(db: Session, hall_id: int) -> SeatBlockOut:
+    """The rows a cinema set aside for MovieBuddy in this hall (empty = whole hall sold online)."""
+    hall = get_hall(db, hall_id)
+    rows = db.scalars(
+        select(Seat.row_label)
+        .join(HallOnlineSeat, HallOnlineSeat.seat_id == Seat.id)
+        .where(HallOnlineSeat.hall_id == hall.id)
+    ).all()
+    return SeatBlockOut(
+        hall_id=hall.id,
+        rows=sorted(set(rows), key=row_order_key),
+        seat_count=len(rows),
+        cutoff_minutes=hall.online_cutoff_minutes,
+    )
+
+
+def set_seat_block(db: Session, hall_id: int, data: SeatBlockIn) -> SeatBlockOut:
+    """Replace the hall's seat block with these whole rows (active seats on the layout only)."""
+    hall = get_hall(db, hall_id)
+    wanted = set(data.rows)
+    seats = db.scalars(
+        select(Seat).where(Seat.hall_id == hall.id, Seat.is_active.is_(True), Seat.col.is_not(None))
+    ).all()
+    unknown = sorted(wanted - {s.row_label for s in seats}, key=row_order_key)
+    if unknown:
+        raise ConflictError(f"This hall has no seats to sell in row {', '.join(unknown)}.")
+    db.query(HallOnlineSeat).filter(HallOnlineSeat.hall_id == hall.id).delete()
+    db.add_all(HallOnlineSeat(hall_id=hall.id, seat_id=s.id) for s in seats if s.row_label in wanted)
+    hall.online_cutoff_minutes = data.cutoff_minutes
+    db.commit()
+    return get_seat_block(db, hall.id)

@@ -8,7 +8,7 @@ cancelled here; the database trigger then releases their seats. This runs:
 
 from datetime import datetime, timezone
 
-from sqlalchemy import update
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.models.booking import Booking
@@ -23,6 +23,11 @@ def expire_stale_holds(db: Session, show_id: int | None = None) -> int:
     )
     if show_id is not None:
         stmt = stmt.where(Booking.show_id == show_id)
-    count = db.execute(stmt).rowcount
+    ids = db.scalars(stmt.returning(Booking.id)).all()
     db.commit()
-    return count
+    if ids:
+        from app.services import cinema_link  # local import: cinema_link imports the models too
+
+        for booking in db.scalars(select(Booking).where(Booking.id.in_(ids))):
+            cinema_link.release_quietly(db, booking)
+    return len(ids)

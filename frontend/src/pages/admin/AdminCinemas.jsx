@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import Button from '../../components/Button.jsx';
 import Modal from '../../components/Modal.jsx';
@@ -15,6 +15,7 @@ export default function AdminCinemas() {
   const { data: cinemas, error, loading, reload } = useApi(() => adminApi.listCinemas(), []);
   const [cinemaForm, setCinemaForm] = useState(null); // null | 'new' | cinema
   const [hallFor, setHallFor] = useState(null);       // cinema to add a hall to
+  const [blockFor, setBlockFor] = useState(null);     // hall whose seat block is being edited
 
   const run = async (action, message) => {
     try {
@@ -103,6 +104,7 @@ export default function AdminCinemas() {
                           <td><span className={`pill pill--${h.is_active ? 'active' : 'inactive'}`}>{h.is_active ? 'Open' : 'Closed'}</span></td>
                           <td>
                             <div className="actions">
+                              <Button size="sm" variant="ghost" onClick={() => setBlockFor(h)}>Seat block</Button>
                               <Button
                                 size="sm"
                                 variant="ghost"
@@ -144,6 +146,16 @@ export default function AdminCinemas() {
         cinema={hallFor}
         onClose={() => setHallFor(null)}
         onSaved={(h) => { setHallFor(null); notify(`Added ${h.name} with ${h.capacity} seats.`); reload(); }}
+      />
+      <SeatBlockForm
+        hall={blockFor}
+        onClose={() => setBlockFor(null)}
+        onSaved={(b) => {
+          setBlockFor(null);
+          notify(b.rows.length ? `${blockFor.name}: only rows ${b.rows.join(', ')} (${b.seat_count} seats) are sold online.`
+                               : `${blockFor.name}: the whole hall is sold online.`);
+          reload();
+        }}
       />
     </>
   );
@@ -288,6 +300,69 @@ function HallForm({ cinema, onClose, onSaved }) {
         </FormField>
         <button type="submit" hidden />
       </form>
+      {formError && <p className="form-error" role="alert">{formError}</p>}
+    </Modal>
+  );
+}
+
+/** Seat block: the rows a cinema sets aside for MovieBuddy in a hall. Only those seats are sold
+ *  online; unsold ones go back to the cinema `cutoff_minutes` before each show. */
+function SeatBlockForm({ hall, onClose, onSaved }) {
+  const [rows, setRows] = useState(null);       // all row labels in the hall
+  const [picked, setPicked] = useState([]);
+  const [cutoff, setCutoff] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState('');
+
+  useEffect(() => {
+    if (!hall) return;
+    setRows(null); setFormError('');
+    Promise.all([adminApi.getHall(hall.id), adminApi.getSeatBlock(hall.id)])
+      .then(([h, block]) => {
+        const labels = [...new Set(h.seats.filter((s) => s.is_active).map((s) => s.row_label))];
+        setRows(labels);
+        setPicked(block.rows);
+        setCutoff(block.cutoff_minutes);
+      })
+      .catch((err) => setFormError(err.message));
+  }, [hall]);
+
+  const toggle = (r) => setPicked((p) => (p.includes(r) ? p.filter((x) => x !== r) : [...p, r]));
+  const submit = async () => {
+    setSaving(true); setFormError('');
+    try {
+      onSaved(await adminApi.setSeatBlock(hall.id, { rows: picked, cutoff_minutes: Number(cutoff) || 0 }));
+    } catch (err) {
+      setFormError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Modal
+      open={Boolean(hall)}
+      title={hall ? `Seat block: ${hall.name}` : ''}
+      onClose={onClose}
+      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button onClick={submit} disabled={saving || !rows}>{saving ? 'Saving…' : 'Save'}</Button></>}
+    >
+      <p className="muted seat-block__intro">
+        Tick the rows the cinema has set aside for MovieBuddy. Only those seats are sold online; the rest show as
+        &ldquo;Not sold online&rdquo;. Tick none to sell the whole hall.
+      </p>
+      {!rows ? (formError ? null : <LoadingState label="Loading rows" />) : (
+        <div className="seat-block__rows" role="group" aria-label="Rows sold online">
+          {rows.map((r) => (
+            <label key={r} className={`seat-block__row${picked.includes(r) ? ' is-on' : ''}`}>
+              <input type="checkbox" checked={picked.includes(r)} onChange={() => toggle(r)} />
+              {r}
+            </label>
+          ))}
+        </div>
+      )}
+      <FormField label="Give unsold seats back (minutes before the show)" hint="Online booking closes then. 0 = at show time">
+        <input type="number" min="0" max="1440" value={cutoff} onChange={(e) => setCutoff(e.target.value)} />
+      </FormField>
       {formError && <p className="form-error" role="alert">{formError}</p>}
     </Modal>
   );

@@ -14,6 +14,7 @@ BEGIN;
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
 DROP VIEW  IF EXISTS v_show_seat_availability;
+DROP TABLE IF EXISTS hall_online_seats CASCADE;
 DROP TABLE IF EXISTS cinema_sold_seats CASCADE;
 DROP TABLE IF EXISTS booking_seats CASCADE;
 DROP TABLE IF EXISTS payment_accounts CASCADE;
@@ -139,7 +140,10 @@ CREATE TABLE halls (
   hall_type   VARCHAR(20) NOT NULL DEFAULT 'standard'
               CHECK (hall_type IN ('standard', 'imax', '3d', 'vip')),
   is_active   BOOLEAN     NOT NULL DEFAULT TRUE,
-  CONSTRAINT uq_halls_cinema_name UNIQUE (cinema_id, name)
+  -- seat block only: online booking closes this many minutes before a show
+  online_cutoff_minutes SMALLINT NOT NULL DEFAULT 0,
+  CONSTRAINT uq_halls_cinema_name UNIQUE (cinema_id, name),
+  CONSTRAINT ck_halls_online_cutoff CHECK (online_cutoff_minutes BETWEEN 0 AND 1440)
 );
 
 CREATE INDEX idx_halls_cinema ON halls (cinema_id);
@@ -349,6 +353,16 @@ $$;
 CREATE TRIGGER trg_bookings_release_seats
   AFTER UPDATE OF status ON bookings
   FOR EACH ROW EXECUTE FUNCTION release_seats_on_cancel();
+
+-- =============================================================================
+-- Seat blocks (migration 021): seats a cinema sets aside for MovieBuddy in a hall.
+-- When a hall has rows here, only these seats are sold online.
+-- =============================================================================
+CREATE TABLE hall_online_seats (
+  hall_id  BIGINT NOT NULL REFERENCES halls(id) ON DELETE CASCADE,
+  seat_id  BIGINT NOT NULL REFERENCES seats(id) ON DELETE CASCADE,
+  PRIMARY KEY (hall_id, seat_id)
+);
 
 -- =============================================================================
 -- CINEMA_SOLD_SEATS - seats sold at the cinema's own counter (migration 015).
