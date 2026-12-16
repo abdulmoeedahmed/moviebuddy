@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import RequireAuth from './components/RequireAuth.jsx';
 import BasketBar from './components/BasketBar.jsx';
-import { AuthProvider } from './context/AuthContext.jsx';
+import { AuthProvider, useAuth } from './context/AuthContext.jsx';
+import { OPEN_BEFORE_LAUNCH, PRELAUNCH, hasPreview, rememberPreview } from './config/site.js';
 import Home from './pages/Home.jsx';
 import MovieDetails from './pages/MovieDetails.jsx';
 import Cinemas from './pages/Cinemas.jsx';
@@ -50,6 +51,7 @@ export default function App() {
         <div className="app">
           <Chrome><Navbar /></Chrome>
           <main id="main">
+            <Gate>
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/movies/:slug" element={<MovieDetails />} />
@@ -75,6 +77,7 @@ export default function App() {
               </Route>
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </Gate>
           </main>
           <Chrome><Footer /><BasketBar /></Chrome>
         </div>
@@ -118,9 +121,30 @@ function ScrollManager() {
   return null;
 }
 
-/** The navbar, footer and basket bar, hidden on pages that stand alone (the waitlist). */
+/** Before launch: is this visitor shut out of the full site? (Admins and team previews aren't.) */
+function useLockedOut() {
+  const { user, checking } = useAuth();
+  const { search } = useLocation();
+  rememberPreview(search);
+  if (!PRELAUNCH || hasPreview()) return { locked: false, checking: false };
+  return { locked: user?.role !== 'admin', checking };
+}
+
+/** Before launch, sends visitors from every page except the open ones to /waitlist. */
+function Gate({ children }) {
+  const { pathname, search } = useLocation();
+  const { locked, checking } = useLockedOut();
+  if (!locked) return children;
+  if (checking) return null;                      // wait to see if it's an admin signing in
+  if (OPEN_BEFORE_LAUNCH.includes(pathname)) return children;
+  const ref = new URLSearchParams(search).get('ref');
+  return <Navigate to={ref ? `/waitlist?ref=${encodeURIComponent(ref)}` : '/waitlist'} replace />;
+}
+
+/** The navbar, footer and basket bar: hidden on the waitlist, and on every page before launch. */
 const STANDALONE = new Set(['/waitlist']);
 function Chrome({ children }) {
   const { pathname } = useLocation();
-  return STANDALONE.has(pathname) ? null : children;
+  const { locked } = useLockedOut();
+  return locked || STANDALONE.has(pathname) ? null : children;
 }

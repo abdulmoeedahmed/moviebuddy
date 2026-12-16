@@ -4,6 +4,7 @@ import Button from '../components/Button.jsx';
 import Field from '../components/FormField.jsx';
 import PasswordInput from '../components/PasswordInput.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { PRELAUNCH, hasPreview } from '../config/site.js';
 import './Login.css';
 
 /**
@@ -13,7 +14,8 @@ import './Login.css';
 export default function Login() {
   const [params] = useSearchParams();
   const next = safeNext(params.get('next'));
-  const [mode, setMode] = useState(params.get('mode') === 'register' ? 'register' : 'login');
+  const canRegister = !(PRELAUNCH && !hasPreview());   // before launch, people join the waitlist instead
+  const [mode, setMode] = useState(canRegister && params.get('mode') === 'register' ? 'register' : 'login');
   const [form, setForm] = useState({ full_name: '', email: '', phone: '', password: '' });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
@@ -68,9 +70,11 @@ export default function Login() {
           <button type="button" role="tab" aria-selected={!isRegister} className={!isRegister ? 'is-active' : ''} onClick={() => switchMode('login')}>
             Sign in
           </button>
-          <button type="button" role="tab" aria-selected={isRegister} className={isRegister ? 'is-active' : ''} onClick={() => switchMode('register')}>
-            Create account
-          </button>
+          {canRegister && (
+            <button type="button" role="tab" aria-selected={isRegister} className={isRegister ? 'is-active' : ''} onClick={() => switchMode('register')}>
+              Create account
+            </button>
+          )}
         </div>
 
         <form className="auth__form" onSubmit={onSubmit} noValidate>
