@@ -13,8 +13,8 @@ export default function AdminWaitlist() {
 
   const download = () => {
     const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const rows = [['#', 'Name', 'Mobile', 'E-mail', 'Favourite cinema', 'Came from', 'Joined']]
-      .concat([...w.entries].reverse().map((e, i) => [i + 1, e.name, e.phone, e.email, e.favourite_cinema, e.source, formatDateTime(e.created_at)]));
+    const rows = [['#', 'Name', 'E-mail', 'Favourite cinema', 'Came from', 'Joined']]
+      .concat([...w.entries].reverse().map((e, i) => [i + 1, e.name, e.email, e.favourite_cinema, e.source, formatDateTime(e.created_at)]));
     const blob = new Blob(['﻿' + rows.map((r) => r.map(esc).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'moviebuddy-waitlist.csv' });
     a.click();
@@ -32,7 +32,7 @@ export default function AdminWaitlist() {
       </header>
 
       <div className="kpi-grid">
-        <div className="kpi"><span className="kpi__label">People waiting</span><span className="kpi__value">{w.total}</span><span className="kpi__sub">one per mobile number</span></div>
+        <div className="kpi"><span className="kpi__label">People waiting</span><span className="kpi__value">{w.total}</span><span className="kpi__sub">one per e-mail</span></div>
         <div className="kpi"><span className="kpi__label">Last 7 days</span><span className="kpi__value">{w.last_7_days}</span><span className="kpi__sub">new sign-ups</span></div>
       </div>
 
@@ -48,14 +48,13 @@ export default function AdminWaitlist() {
         ) : (
           <div className="table-wrap">
             <table className="admin-table">
-              <thead><tr><th className="num">#</th><th>Name</th><th>Mobile</th><th>E-mail</th><th>Cinema</th><th>From</th><th>Joined</th></tr></thead>
+              <thead><tr><th className="num">#</th><th>Name</th><th>E-mail</th><th>Cinema</th><th>From</th><th>Joined</th></tr></thead>
               <tbody>
                 {w.entries.map((e, i) => (
                   <tr key={e.id}>
                     <td className="num">{w.total - i}</td>
                     <td><strong>{e.name}</strong></td>
-                    <td>{e.phone}</td>
-                    <td>{e.email ?? '–'}</td>
+                    <td>{e.email}</td>
                     <td>{e.favourite_cinema ?? '–'}</td>
                     <td>{e.source ?? '–'}</td>
                     <td>{formatDateTime(e.created_at)}</td>

@@ -10,12 +10,12 @@ const OTHER = 'Other';
 
 /**
  * /waitlist: the page Instagram links to before MovieBuddy opens. A page of its own
- * (no navbar or footer), so people see one thing: join. One place per mobile number;
+ * (no navbar or footer), so people see one thing: join. One place per e-mail;
  * ?ref=instagram (or any short word) records where they came from.
  */
 export default function Waitlist() {
   const [params] = useSearchParams();
-  const [form, setForm] = useState({ name: '', phone: '', email: '', favourite_cinema: '' });
+  const [form, setForm] = useState({ name: '', email: '', favourite_cinema: '' });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -97,7 +97,7 @@ export default function Waitlist() {
             <p className="wl__done-kicker">{joined.already_joined ? "You're already on the list" : "You're on the list"}</p>
             <p className="wl__place">#{joined.position}</p>
             <p className="wl__note">
-              We'll message you on WhatsApp when MovieBuddy opens, so you can book before everyone else.
+              We'll e-mail you when MovieBuddy opens, so you can book before everyone else.
             </p>
             <Button type="button" size="lg" variant="secondary" onClick={share}>
               {copied ? 'Link copied' : 'Share with a friend'}
@@ -113,11 +113,8 @@ export default function Waitlist() {
             <Field label="Your name" error={errors.name}>
               <input value={form.name} onChange={set('name')} autoComplete="name" required />
             </Field>
-            <Field label="Mobile (WhatsApp)" error={errors.phone} hint="We'll only message you about MovieBuddy">
-              <input type="tel" inputMode="tel" value={form.phone} onChange={set('phone')} placeholder="0300 1234567" autoComplete="tel" required />
-            </Field>
-            <Field label="E-mail (optional)" error={errors.email}>
-              <input type="email" value={form.email} onChange={set('email')} autoComplete="email" />
+            <Field label="E-mail" error={errors.email} hint="We'll only e-mail you about MovieBuddy">
+              <input type="email" inputMode="email" value={form.email} onChange={set('email')} placeholder="you@example.com" autoComplete="email" required />
             </Field>
             <Field label="Cinema you go to most" error={errors.favourite_cinema}>
               <select value={form.favourite_cinema} onChange={set('favourite_cinema')}>
@@ -128,7 +125,7 @@ export default function Waitlist() {
             </Field>
             {formError && <p className="wl__error" role="alert">{formError}</p>}
             {slow && <p className="wl__note" role="status">Waking our server up. This can take up to a minute the first time, please keep this page open.</p>}
-            <Button type="submit" size="lg" disabled={submitting || !form.name.trim() || !form.phone.trim()}>
+            <Button type="submit" size="lg" disabled={submitting || !form.name.trim() || !form.email.trim()}>
               {submitting ? 'Joining…' : 'Join the waitlist'}
             </Button>
             <p className="wl__fine">

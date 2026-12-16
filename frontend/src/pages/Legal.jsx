@@ -41,7 +41,7 @@ export function Privacy() {
         <li><strong>Your account:</strong> name, e-mail, mobile number (if you add one) and your password, which we only store in scrambled (hashed) form.</li>
         <li><strong>Your bookings:</strong> the show, seats, price, booking number and their status.</li>
         <li><strong>Your payments:</strong> the wallet (Easypaisa or JazzCash), the number you paid from and the transaction ID you give us, so we can match your payment. We never see your wallet PIN or card details.</li>
-        <li><strong>The waitlist:</strong> if you join it, your name, mobile number, e-mail (optional), favourite cinema and where you heard about us.</li>
+        <li><strong>The waitlist:</strong> if you join it, your name, e-mail, favourite cinema and where you heard about us.</li>
         <li><strong>Technical data:</strong> your IP address, used briefly to stop abuse (for example too many sign-in attempts). We don't use advertising trackers.</li>
       </ul>
 

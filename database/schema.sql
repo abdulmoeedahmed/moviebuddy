@@ -424,10 +424,10 @@ COMMIT;
 CREATE TABLE waitlist (
   id               BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   name             VARCHAR(80)  NOT NULL,
-  phone            VARCHAR(11)  NOT NULL CHECK (phone ~ '^03[0-9]{9}$'),
-  email            VARCHAR(255),
+  email            VARCHAR(255) NOT NULL,                          -- stored in lower case (migration 023)
   favourite_cinema VARCHAR(100),
   source           VARCHAR(40),
   created_at       TIMESTAMPTZ  NOT NULL DEFAULT now(),
-  CONSTRAINT uq_waitlist_phone UNIQUE (phone)
+  CONSTRAINT uq_waitlist_email UNIQUE (email),
+  CONSTRAINT ck_waitlist_email_lower CHECK (email = lower(email))
 );

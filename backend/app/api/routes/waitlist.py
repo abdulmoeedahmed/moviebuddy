@@ -17,7 +17,7 @@ _ADMIN = {401: {"model": ErrorResponse}, 403: {"model": ErrorResponse}}
     response_model=WaitlistJoined,
     status_code=status.HTTP_201_CREATED,
     responses={429: {"model": ErrorResponse}},
-    summary="Join the waitlist (one place per mobile number)",
+    summary="Join the waitlist (one place per e-mail)",
 )
 def join_waitlist(data: WaitlistJoin, request: Request, db: DbSession):
     rate_limit.check_waitlist_allowed(request)

@@ -17,16 +17,16 @@ def _position(db: Session, entry: WaitlistEntry) -> int:
 
 
 def join(db: Session, data: WaitlistJoin) -> WaitlistJoined:
-    """Add someone; joining twice with the same number keeps their first place."""
-    existing = db.scalar(select(WaitlistEntry).where(WaitlistEntry.phone == data.phone))
+    """Add someone; joining twice with the same e-mail keeps their first place."""
+    existing = db.scalar(select(WaitlistEntry).where(WaitlistEntry.email == data.email))
     if existing is None:
         entry = WaitlistEntry(**data.model_dump())
         db.add(entry)
         try:
             db.commit()
-        except IntegrityError:  # the same number sent twice at the same moment
+        except IntegrityError:  # the same e-mail sent twice at the same moment
             db.rollback()
-            existing = db.scalar(select(WaitlistEntry).where(WaitlistEntry.phone == data.phone))
+            existing = db.scalar(select(WaitlistEntry).where(WaitlistEntry.email == data.email))
         else:
             return WaitlistJoined(position=_position(db, entry), already_joined=False)
     return WaitlistJoined(position=_position(db, existing), already_joined=True)
@@ -57,8 +57,8 @@ def admin_overview(db: Session) -> WaitlistAdminOut:
 def as_csv(db: Session) -> str:
     out = io.StringIO()
     w = csv.writer(out)
-    w.writerow(["#", "Name", "Mobile", "E-mail", "Favourite cinema", "Came from", "Joined (UTC)"])
-    for e in db.scalars(select(WaitlistEntry).order_by(WaitlistEntry.id)):
-        w.writerow([e.id, e.name, e.phone, e.email or "", e.favourite_cinema or "", e.source or "",
+    w.writerow(["#", "Name", "E-mail", "Favourite cinema", "Came from", "Joined (UTC)"])
+    for n, e in enumerate(db.scalars(select(WaitlistEntry).order_by(WaitlistEntry.id)), 1):
+        w.writerow([n, e.name, e.email, e.favourite_cinema or "", e.source or "",
                     e.created_at.strftime("%Y-%m-%d %H:%M")])
     return out.getvalue()
