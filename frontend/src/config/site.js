@@ -18,13 +18,17 @@ export function whatsappLink(number) {
  * except Privacy/Terms and sign-in (for admins). Admins see everything. Set PRELAUNCH to
  * false on launch day.
  *
- * Team preview: open any page with ?preview=<PREVIEW_CODE> once and that browser sees the
- * full site (?preview=off turns it off). Not a real lock (the code is in this public repo),
+ * Team preview: open /team once (or any page with ?preview=<PREVIEW_CODE>) and that browser
+ * sees the full site (?preview=off turns it off). Not a real lock (the code is in this public repo),
  * just keeps ordinary visitors on the waitlist.
  */
 export const PRELAUNCH = true;
 export const PREVIEW_CODE = 'mb-team-2027';
 const PREVIEW_KEY = 'moviebuddy.preview';
+
+export function enablePreview() {
+  try { localStorage.setItem(PREVIEW_KEY, '1'); } catch { /* private mode: ignore */ }
+}
 
 export function hasPreview() {
   try { return localStorage.getItem(PREVIEW_KEY) === '1'; } catch { return false; }

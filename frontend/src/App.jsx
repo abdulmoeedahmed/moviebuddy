@@ -5,7 +5,7 @@ import Footer from './components/Footer.jsx';
 import RequireAuth from './components/RequireAuth.jsx';
 import BasketBar from './components/BasketBar.jsx';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
-import { OPEN_BEFORE_LAUNCH, PRELAUNCH, hasPreview, rememberPreview } from './config/site.js';
+import { OPEN_BEFORE_LAUNCH, PRELAUNCH, enablePreview, hasPreview, rememberPreview } from './config/site.js';
 import Home from './pages/Home.jsx';
 import MovieDetails from './pages/MovieDetails.jsx';
 import Cinemas from './pages/Cinemas.jsx';
@@ -134,6 +134,10 @@ function useLockedOut() {
 function Gate({ children }) {
   const { pathname, search } = useLocation();
   const { locked, checking } = useLockedOut();
+  if (pathname === '/team') {                     // the short team-preview link
+    enablePreview();
+    return <Navigate to="/" replace />;
+  }
   if (!locked) return children;
   if (checking) return null;                      // wait to see if it's an admin signing in
   if (OPEN_BEFORE_LAUNCH.includes(pathname)) return children;
