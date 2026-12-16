@@ -40,6 +40,7 @@ WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'moviebuddy') \gexec
 \ir migrations/019_password_resets.sql
 \ir migrations/020_lineup_dec_11_2026.sql
 \ir migrations/021_seat_blocks.sql
+\ir migrations/022_waitlist.sql
 
 \echo '>> Row counts:'
 SELECT 'users' AS table_name, COUNT(*) FROM users

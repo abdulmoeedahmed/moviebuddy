@@ -59,7 +59,7 @@ def test_database():
 def clean_tables(test_database):
     with psycopg.connect(PG_TEST_URL, autocommit=True) as conn:
         conn.execute(
-            "TRUNCATE payment_accounts, booking_seats, bookings, shows, seats, halls, cinemas, movies, users "
+            "TRUNCATE waitlist, payment_accounts, booking_seats, bookings, shows, seats, halls, cinemas, movies, users "
             "RESTART IDENTITY CASCADE"
         )
     yield

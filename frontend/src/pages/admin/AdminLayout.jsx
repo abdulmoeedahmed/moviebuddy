@@ -12,6 +12,7 @@ const SECTIONS = [
   { to: '/admin/shows', label: 'Shows', icon: 'clock' },
   { to: '/admin/bookings', label: 'Bookings', icon: 'ticket', badge: true },
   { to: '/admin/payments', label: 'Payments', icon: 'phone' },
+  { to: '/admin/waitlist', label: 'Waitlist', icon: 'star' },
 ];
 
 // How often to look for new customer payments while the admin page is open

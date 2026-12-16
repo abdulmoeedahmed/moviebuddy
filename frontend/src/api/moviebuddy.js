@@ -77,6 +77,13 @@ export const cinemasApi = {
   areas: () => api('/cinemas/areas'),
 };
 
+// ------------------------------------------------------------ waitlist --
+export const waitlistApi = {
+  // safe to repeat: the same mobile number keeps its first place
+  join: (data) => api('/waitlist', { method: 'POST', body: data, retry: true }),
+  count: () => api('/waitlist/count'),
+};
+
 // --------------------------------------------------------------- shows --
 export const showsApi = {
   list: async (query) => {

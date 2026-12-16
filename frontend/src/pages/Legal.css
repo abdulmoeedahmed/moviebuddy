@@ -1,0 +1,11 @@
+/* Privacy Policy and Terms of Use: plain reading pages in the site's editorial style. */
+.legal { max-width: 760px; padding-top: calc(var(--nav-height) + 56px); padding-bottom: 96px; line-height: 1.65; }
+.legal__kicker { margin: 0 0 12px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase; color: var(--faint); }
+.legal__title { margin: 0 0 24px; font-family: var(--font-display); font-weight: 900; text-transform: uppercase; font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1; letter-spacing: -0.02em; }
+.legal__lead { font-size: 1.08rem; color: var(--text); }
+.legal h2 { margin: 40px 0 12px; padding-top: 24px; border-top: 1px solid var(--line); font-family: var(--font-display); font-weight: 900; text-transform: uppercase; font-size: 1.15rem; letter-spacing: 0.01em; }
+.legal p, .legal li { color: var(--muted); }
+.legal strong { color: var(--text); }
+.legal ul { padding-left: 1.2em; display: grid; gap: 8px; }
+.legal a { color: var(--accent); }
+.legal__contact { list-style: none; padding-left: 0 !important; }

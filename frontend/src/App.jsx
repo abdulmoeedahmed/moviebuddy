@@ -16,6 +16,8 @@ import Login from './pages/Login.jsx';
 import ForgotPassword from './pages/ForgotPassword.jsx';
 import ResetPassword from './pages/ResetPassword.jsx';
 import NotFound from './pages/NotFound.jsx';
+import Waitlist from './pages/Waitlist.jsx';
+import { Privacy, Terms } from './pages/Legal.jsx';
 import RequireAdmin from './components/RequireAdmin.jsx';
 import AdminLayout from './pages/admin/AdminLayout.jsx';
 import AdminOverview from './pages/admin/AdminOverview.jsx';
@@ -24,6 +26,7 @@ import AdminCinemas from './pages/admin/AdminCinemas.jsx';
 import AdminShows from './pages/admin/AdminShows.jsx';
 import AdminBookings from './pages/admin/AdminBookings.jsx';
 import AdminPayments from './pages/admin/AdminPayments.jsx';
+import AdminWaitlist from './pages/admin/AdminWaitlist.jsx';
 
 /**
  * App shell: router + auth provider + the layout every page shares.
@@ -36,6 +39,7 @@ import AdminPayments from './pages/admin/AdminPayments.jsx';
  *   /bookings            My bookings            (sign-in required)
  *   /bookings/:ref       Payment / e-ticket     (sign-in required)
  *   /login               Sign in / create account
+ *   /waitlist            Join the waitlist      (no navbar/footer: the page Instagram links to)
  *   /admin/*             Admin dashboard        (admin role required)
  */
 export default function App() {
@@ -44,7 +48,7 @@ export default function App() {
       <AuthProvider>
         <ScrollManager />
         <div className="app">
-          <Navbar />
+          <Chrome><Navbar /></Chrome>
           <main id="main">
             <Routes>
               <Route path="/" element={<Home />} />
@@ -55,6 +59,9 @@ export default function App() {
               <Route path="/bookings" element={<RequireAuth><MyBookings /></RequireAuth>} />
               <Route path="/bookings/:ref" element={<RequireAuth><BookingDetails /></RequireAuth>} />
               <Route path="/login" element={<Login />} />
+              <Route path="/waitlist" element={<Waitlist />} />
+              <Route path="/privacy" element={<Privacy />} />
+              <Route path="/terms" element={<Terms />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/admin" element={<RequireAdmin><AdminLayout /></RequireAdmin>}>
@@ -64,12 +71,12 @@ export default function App() {
                 <Route path="shows" element={<AdminShows />} />
                 <Route path="bookings" element={<AdminBookings />} />
                 <Route path="payments" element={<AdminPayments />} />
+                <Route path="waitlist" element={<AdminWaitlist />} />
               </Route>
               <Route path="*" element={<NotFound />} />
             </Routes>
           </main>
-          <Footer />
-          <BasketBar />
+          <Chrome><Footer /><BasketBar /></Chrome>
         </div>
       </AuthProvider>
     </BrowserRouter>
@@ -109,4 +116,11 @@ function ScrollManager() {
   }, [pathname, hash]);
 
   return null;
+}
+
+/** The navbar, footer and basket bar, hidden on pages that stand alone (the waitlist). */
+const STANDALONE = new Set(['/waitlist']);
+function Chrome({ children }) {
+  const { pathname } = useLocation();
+  return STANDALONE.has(pathname) ? null : children;
 }

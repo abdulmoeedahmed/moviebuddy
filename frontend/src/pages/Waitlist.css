@@ -1,0 +1,59 @@
+/* /waitlist: a page of its own, in the reel's look (glow, Inter Black, Cormorant italic). */
+.wl {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 56px 20px 40px;
+  background:
+    radial-gradient(900px 520px at 50% -8%, rgba(255, 91, 31, 0.22), transparent 70%),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.4) 100%);
+}
+.wl__inner { width: 100%; max-width: 520px; text-align: center; }
+
+.wl__brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--font-display); font-weight: 900; font-size: 1.35rem; letter-spacing: 0.02em;
+}
+.wl__brand em { font-style: normal; color: var(--accent); }
+.wl__reel { width: 28px; height: 28px; color: var(--accent); }
+
+.wl__kicker {
+  margin: 44px 0 14px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.32em;
+  text-transform: uppercase; color: var(--faint);
+}
+.wl__title {
+  margin: 0; font-family: var(--font-display); font-weight: 900; text-transform: uppercase;
+  font-size: clamp(2rem, 8vw, 3.1rem); line-height: 0.98; letter-spacing: -0.02em;
+}
+.wl__title em { font-style: normal; color: var(--accent); }
+.wl__tagline {
+  margin: 18px 0 0; font-family: var(--font-display); font-weight: 900; text-transform: uppercase;
+  font-size: 1.05rem; letter-spacing: 0.02em; color: var(--muted);
+}
+.wl__tagline span {
+  font-family: var(--font-serif); font-style: italic; font-weight: 500; text-transform: none;
+  font-size: 1.45rem; color: var(--accent); letter-spacing: 0;
+}
+
+.wl__card {
+  margin-top: 36px; padding: 28px 24px; text-align: left;
+  display: flex; flex-direction: column; gap: 16px;
+  background: rgba(41, 41, 41, 0.85); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+.wl__card-title { margin: 0; font-family: var(--font-display); font-weight: 900; text-transform: uppercase; font-size: 1.3rem; }
+.wl__note { margin: -6px 0 4px; color: var(--muted); line-height: 1.5; font-size: 0.95rem; }
+.wl__note strong { color: var(--text); }
+.wl__error { margin: 0; color: #ff8a6a; font-size: 0.9rem; }
+.wl__fine { margin: 0; font-size: 0.78rem; color: var(--faint); line-height: 1.5; }
+.wl__fine a { color: var(--muted); }
+
+.wl__done { text-align: center; align-items: center; }
+.wl__done-kicker { margin: 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase; color: var(--faint); }
+.wl__place {
+  margin: 0; font-family: var(--font-display); font-weight: 900; font-size: clamp(3.5rem, 16vw, 5.5rem);
+  line-height: 1; color: var(--accent); letter-spacing: -0.03em;
+}
+.wl__done .wl__note { margin: 0 0 8px; }
+
+.wl__footer { margin: 40px 0 0; font-size: 0.75rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--faint); }

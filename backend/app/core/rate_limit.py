@@ -91,6 +91,17 @@ def check_signup_allowed(request: Request) -> None:
     signup_by_ip.hit(ip)
 
 
+# Waitlist sign-ups: 10 per address per hour.
+waitlist_by_ip = SlidingWindow(10, 60 * 60)
+
+
+def check_waitlist_allowed(request: Request) -> None:
+    ip = client_ip(request)
+    if waitlist_by_ip.blocked(ip):
+        raise TooManyRequestsError(_WAIT)
+    waitlist_by_ip.hit(ip)
+
+
 # "Forgot password" e-mails: 3 per e-mail and 10 per address per hour;
 # trying reset links: 20 per address in 15 minutes.
 reset_request_by_email = SlidingWindow(3, 60 * 60)
@@ -115,5 +126,5 @@ def check_reset_attempt_allowed(request: Request) -> None:
 
 def reset_all() -> None:
     for limiter in (failed_login_by_email, failed_login_by_ip, signup_by_ip,
-                    reset_request_by_email, reset_request_by_ip, reset_attempt_by_ip):
+                    reset_request_by_email, reset_request_by_ip, reset_attempt_by_ip, waitlist_by_ip):
         limiter.reset()

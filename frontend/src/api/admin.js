@@ -4,6 +4,7 @@ import { api } from './client.js';
 
 export const adminApi = {
   stats: (days = 7) => api('/admin/stats', { query: { days } }),
+  waitlist: () => api('/admin/waitlist'),
 
   // Movies
   listMovies: (query) => api('/movies', { query }),

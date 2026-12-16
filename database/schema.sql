@@ -14,6 +14,7 @@ BEGIN;
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
 DROP VIEW  IF EXISTS v_show_seat_availability;
+DROP TABLE IF EXISTS waitlist CASCADE;
 DROP TABLE IF EXISTS hall_online_seats CASCADE;
 DROP TABLE IF EXISTS cinema_sold_seats CASCADE;
 DROP TABLE IF EXISTS booking_seats CASCADE;
@@ -416,3 +417,17 @@ LEFT JOIN booking_seats bs
   ON bs.show_id = sh.id AND bs.seat_id = se.id AND bs.released_at IS NULL;
 
 COMMIT;
+
+-- =============================================================================
+-- Waitlist (migration 022): people waiting for MovieBuddy to open, one per mobile.
+-- =============================================================================
+CREATE TABLE waitlist (
+  id               BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name             VARCHAR(80)  NOT NULL,
+  phone            VARCHAR(11)  NOT NULL CHECK (phone ~ '^03[0-9]{9}$'),
+  email            VARCHAR(255),
+  favourite_cinema VARCHAR(100),
+  source           VARCHAR(40),
+  created_at       TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  CONSTRAINT uq_waitlist_phone UNIQUE (phone)
+);

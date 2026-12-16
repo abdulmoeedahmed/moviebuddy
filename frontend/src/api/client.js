@@ -78,7 +78,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function api(path, { method = 'GET', body, query, signal } = {}) {
+export async function api(path, { method = 'GET', body, query, signal, retry = false } = {}) {
   const url = new URL(BASE_URL + path, window.location.origin);
   Object.entries(query ?? {}).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, value);
@@ -89,7 +89,8 @@ export async function api(path, { method = 'GET', body, query, signal } = {}) {
   if (authToken) headers.Authorization = `Bearer ${authToken}`;
 
   // Only read requests are retried: repeating a booking or payment could do it twice.
-  const canRetry = method === 'GET';
+  // `retry: true` marks a write that is safe to repeat (e.g. joining the waitlist).
+  const canRetry = method === 'GET' || retry;
   let response;
   for (let attempt = 0; ; attempt += 1) {
     let failed = false;

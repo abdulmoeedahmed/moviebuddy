@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { NAV_LINKS } from './Navbar.jsx';
+import { CONTACT, whatsappLink } from '../config/site.js';
 import './Footer.css';
 
 /** Minimal footer: link columns, a giant wordmark and a slim meta row. */
@@ -52,6 +53,18 @@ export default function Footer() {
             <li><Link to="/bookings">My bookings</Link></li>
             <li><Link to="/login">Sign in</Link></li>
             <li><Link to="/login?mode=register">Create account</Link></li>
+          </ul>
+        </div>
+
+        <div className="footer__col">
+          <h3 className="footer__heading">Help</h3>
+          <ul className="footer__list">
+            {CONTACT.whatsapp && <li><a href={whatsappLink(CONTACT.whatsapp)} target="_blank" rel="noreferrer">WhatsApp us</a></li>}
+            {CONTACT.email && <li><a href={`mailto:${CONTACT.email}`}>E-mail us</a></li>}
+            {CONTACT.instagram && <li><a href={`https://instagram.com/${CONTACT.instagram}`} target="_blank" rel="noreferrer">Instagram</a></li>}
+            <li><Link to="/terms#refunds">Refunds</Link></li>
+            <li><Link to="/privacy">Privacy Policy</Link></li>
+            <li><Link to="/terms">Terms of Use</Link></li>
           </ul>
         </div>
       </div>
