@@ -14,7 +14,7 @@ export default function AdminWaitlist() {
   const download = () => {
     const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const rows = [['#', 'Name', 'Mobile', 'E-mail', 'Favourite cinema', 'Came from', 'Joined']]
-      .concat([...w.entries].reverse().map((e) => [e.id, e.name, e.phone, e.email, e.favourite_cinema, e.source, formatDateTime(e.created_at)]));
+      .concat([...w.entries].reverse().map((e, i) => [i + 1, e.name, e.phone, e.email, e.favourite_cinema, e.source, formatDateTime(e.created_at)]));
     const blob = new Blob(['﻿' + rows.map((r) => r.map(esc).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'moviebuddy-waitlist.csv' });
     a.click();
@@ -50,9 +50,9 @@ export default function AdminWaitlist() {
             <table className="admin-table">
               <thead><tr><th className="num">#</th><th>Name</th><th>Mobile</th><th>E-mail</th><th>Cinema</th><th>From</th><th>Joined</th></tr></thead>
               <tbody>
-                {w.entries.map((e) => (
+                {w.entries.map((e, i) => (
                   <tr key={e.id}>
-                    <td className="num">{e.id}</td>
+                    <td className="num">{w.total - i}</td>
                     <td><strong>{e.name}</strong></td>
                     <td>{e.phone}</td>
                     <td>{e.email ?? '–'}</td>
