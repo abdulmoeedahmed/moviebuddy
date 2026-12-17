@@ -26,7 +26,7 @@
 
 .wl__form { margin-top: 28px; text-align: left; opacity: 0; transform: translateY(16px);
   transition: opacity 1.2s 0.7s, transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.7s; }
-.wl--stage2 .wl__line, .wl--stage2 .wl__form, .wl--stage2 .wl__count { opacity: 1; transform: none; }
+.wl--stage2 .wl__line, .wl--stage2 .wl__tag, .wl--stage2 .wl__form, .wl--stage2 .wl__count { opacity: 1; transform: none; }
 
 .wl__row { display: flex; gap: 16px; }
 .wl__row > * { flex: 1; min-width: 0; }
@@ -70,5 +70,7 @@
 .wl__skip:hover { color: #ece6df; }
 
 @media (prefers-reduced-motion: reduce) {
-  .wl__bar, .wl__mark, .wl__line, .wl__form, .wl__count { transition: none; }
+  .wl__bar, .wl__mark, .wl__line, .wl__tag, .wl__form, .wl__count { transition: none; }
 }
+
+.wl__tag { margin: 14px 0 0; font: 600 12px/1 var(--font-body, inherit); letter-spacing: .32em; text-transform: uppercase; color: rgba(255,255,255,.55); opacity: 0; transition: opacity 1.2s 0.55s; }
