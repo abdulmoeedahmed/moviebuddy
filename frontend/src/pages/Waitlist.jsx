@@ -1,5 +1,6 @@
 import { cloneElement, useEffect, useId, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import BrandReel from '../components/BrandReel';
 import CinemaHall from '../components/CinemaHall.jsx';
 import { cinemasApi, waitlistApi } from '../api/moviebuddy.js';
 import './Waitlist.css';
@@ -84,7 +85,7 @@ export default function Waitlist() {
       <div className="wl__bar wl__bar--bottom" aria-hidden="true" />
 
       <div className="wl__ui">
-        <p className="wl__mark" aria-label="MovieBuddy"><img src="/favicon.svg" alt="" width="22" height="22" /><span>MOVIE<em>BUDDY</em></span></p>
+        <p className="wl__mark navbar__logo"><BrandReel />MovieBuddy</p>
 
         <div className="wl__bottom">
           {joined ? (

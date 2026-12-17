@@ -128,16 +128,18 @@ function drawFront(ctx, proj, sc, t, glow, W, H) {
     const hl = ctx.createRadialGradient(cxm, cym + h * 0.1, 0, cxm, cym, w * 0.55);
     hl.addColorStop(0, 'rgba(255,91,31,.35)'); hl.addColorStop(1, 'rgba(255,91,31,0)');
     ctx.fillStyle = hl; ctx.fillRect(cxm - w, cym - h, w * 2, h * 2);
-    const size = w * 0.085;
-    ctx.font = `900 ${size | 0}px Inter, sans-serif`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-    const a = ctx.measureText('MOVIE').width, b = ctx.measureText('BUDDY').width;
-    const lg = LOGO && LOGO.complete && LOGO.naturalWidth ? size * 1.05 : 0, gap = lg ? size * 0.32 : 0;
-    const x0 = cxm - (lg + gap + a + b) / 2 + lg + gap;
+    // same as the navbar logo: reel mark + MOVIEBUDDY in light, spaced capitals
+    const size = w * 0.06;
+    ctx.font = `600 ${size | 0}px Manrope, sans-serif`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = `${(size * 0.14).toFixed(1)}px`;
+    const word = ctx.measureText('MOVIEBUDDY').width;
+    const lg = LOGO && LOGO.complete && LOGO.naturalWidth ? size * 1.5 : 0, gap = lg ? size * 0.55 : 0;
+    const x0 = cxm - (lg + gap + word) / 2 + lg + gap;
     if (lg) ctx.drawImage(LOGO, x0 - gap - lg, cym - size * 0.15 - lg / 2, lg, lg);
-    ctx.fillStyle = '#ece6df'; ctx.fillText('MOVIE', x0, cym - size * 0.15);
-    ctx.fillStyle = '#ff5b1f'; ctx.fillText('BUDDY', x0 + a, cym - size * 0.15);
-    ctx.font = `italic 400 ${(size * 0.42) | 0}px "Cormorant Garamond", serif`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(236,230,223,.75)';
-    ctx.fillText('Entertainment, made easy', cxm, cym + size * 0.75);
+    ctx.fillStyle = '#ece6df'; ctx.fillText('MOVIEBUDDY', x0, cym - size * 0.15);
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    ctx.font = `italic 400 ${(size * 0.6) | 0}px "Cormorant Garamond", serif`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(236,230,223,.75)';
+    ctx.fillText('Entertainment made easy', cxm, cym + size * 1.05);
   }
   // a soft sheen, brighter in the middle like a real projected picture
   ctx.globalAlpha = glow;
