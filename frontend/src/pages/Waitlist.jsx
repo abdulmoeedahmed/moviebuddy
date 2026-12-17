@@ -6,14 +6,6 @@ import './Waitlist.css';
 
 const SHOW_COUNT_FROM = 50;   // a small number looks weak, so the count shows from here
 const OTHER = 'Other';
-const ROW_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';   // no I or O, like real cinemas
-const PER_ROW = 20;
-
-/** Place in the queue -> a seat: #1 = A1, #21 = B1 ... (past row Z, just the number). */
-export function seatFor(position) {
-  const row = Math.floor((position - 1) / PER_ROW);
-  return row < ROW_LETTERS.length ? { row: ROW_LETTERS[row], seat: ((position - 1) % PER_ROW) + 1 } : null;
-}
 
 /**
  * /waitlist: the page Instagram links to before MovieBuddy opens. A page of its own
@@ -85,8 +77,6 @@ export default function Waitlist() {
     } catch { /* closed the share sheet */ }
   };
 
-  const seat = joined ? seatFor(joined.position) : null;
-
   return (
     <div className={`wl wl--stage${stage}`}>
       <CinemaHall skipped={skipped} />
@@ -99,18 +89,18 @@ export default function Waitlist() {
         <div className="wl__bottom">
           {joined ? (
             <div className="wl__done" role="status">
-              <p className="wl__kicker">{joined.already_joined ? "You're already on the list" : 'Your seat'}</p>
-              <p className="wl__seat">
-                {seat ? <>ROW {seat.row} · <em>{seat.seat}</em></> : <>No. <em>{joined.position.toLocaleString()}</em></>}
+              <p className="wl__kicker">{joined.already_joined ? "You're already on the list" : 'Waitlist'}</p>
+              <p className="wl__seat">You're <em>in.</em></p>
+              <p className="wl__line wl__line--small">
+                You're number {joined.position.toLocaleString()} on the waitlist. We'll e-mail you the moment MovieBuddy opens.
               </p>
-              <p className="wl__line wl__line--small">Saved for you. We'll e-mail you when the doors open.</p>
               <button type="button" className="wl__go wl__go--share" onClick={share}>
-                <span>{copied ? 'Link copied' : 'Save a seat for a friend'}</span><i aria-hidden="true">→</i>
+                <span>{copied ? 'Link copied' : 'Tell a friend'}</span><i aria-hidden="true">→</i>
               </button>
             </div>
           ) : (
             <>
-              <h1 className="wl__line">Your seat is <em>waiting.</em></h1>
+              <h1 className="wl__line">Coming soon,<br /><em>to a screen near you.</em></h1>
               {count >= SHOW_COUNT_FROM && (
                 <p className="wl__count">{count.toLocaleString()} people already waiting in Karachi</p>
               )}
@@ -133,7 +123,7 @@ export default function Waitlist() {
                 {formError && <p className="wl__error" role="alert">{formError}</p>}
                 {slow && <p className="wl__fine" role="status">Waking our server up. The first time can take up to a minute, please keep this page open.</p>}
                 <button type="submit" className="wl__go" disabled={submitting || !form.name.trim() || !form.email.trim()}>
-                  <span>{submitting ? 'Reserving…' : 'Reserve my seat'}</span><i aria-hidden="true">→</i>
+                  <span>{submitting ? 'Joining…' : 'Join the waitlist'}</span><i aria-hidden="true">→</i>
                 </button>
                 <p className="wl__fine">
                   We'll only e-mail you about MovieBuddy's launch · <Link to="/privacy">Privacy</Link>

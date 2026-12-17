@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 /**
  * The waitlist's opening: a dark 3D cinema hall drawn on a canvas. The camera glides
  * from the back towards the screen, seats fill in, and one seat (the visitor's) lights
- * up orange with a "YOUR SEAT" marker. `skipped` jumps to the end; people who ask
+ * up orange. `skipped` jumps to the end; people who ask
  * their device for less motion see the end straight away.
  */
 const INTRO = 6;          // seconds until the camera settles
@@ -236,7 +236,7 @@ export default function CinemaHall({ skipped = false }) {
       ctx.fillStyle = lo; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = `rgba(11,11,11,${dark})`; ctx.fillRect(0, H * 0.64 - 1, W, H * 0.37);
 
-      // the visitor's seat, drawn last so nothing hides it
+      // one seat glowing orange (you, in the cinema soon), drawn last so nothing hides it
       const mp = proj(mine.x, mine.y, mine.z), on = ease((t - 3.6) / 1.4);
       if (mp && on > 0) {
         const w = mp.s * 0.62, h = mp.s * 0.5, rr = Math.min(w, h) * 0.28, ph = (t * 0.55) % 1;
@@ -248,13 +248,6 @@ export default function CinemaHall({ skipped = false }) {
         ctx.fillStyle = `rgba(255,91,31,${on})`; ctx.shadowColor = 'rgba(255,91,31,.9)'; ctx.shadowBlur = 14 * on;
         ctx.beginPath(); ctx.roundRect(mp.x - w / 2, mp.y - h, w, h * 0.62, [rr, rr, rr * 0.4, rr * 0.4]); ctx.fill();
         ctx.beginPath(); ctx.roundRect(mp.x - w / 2, mp.y - h * 0.36, w, h * 0.3, rr * 0.4); ctx.fill(); ctx.shadowBlur = 0;
-        const lab = ease((t - 4.3) / 0.9);
-        if (lab > 0) {
-          const top = mp.y - h - 34;
-          ctx.strokeStyle = `rgba(255,91,31,${0.7 * lab})`; ctx.beginPath(); ctx.moveTo(mp.x, mp.y - h - 4); ctx.lineTo(mp.x, top + 10 + (1 - lab) * 14); ctx.stroke();
-          ctx.save(); ctx.font = '700 10px Manrope, sans-serif'; ctx.textAlign = 'center'; ctx.letterSpacing = '3px';
-          ctx.fillStyle = `rgba(255,91,31,${lab})`; ctx.fillText('YOUR SEAT', mp.x + 1.5, top + 4); ctx.restore();
-        }
       }
 
       // keep a slow drift going (the browser pauses this while the tab is hidden)
