@@ -30,16 +30,16 @@
 
 .wl__row { display: flex; gap: 16px; }
 .wl__row > * { flex: 1; min-width: 0; }
-.wl__field { position: relative; margin-top: 4px; border-bottom: 1px solid rgba(236, 230, 223, 0.22); }
-.wl__field::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 1px; width: 0; background: var(--accent); transition: width 0.5s; }
+.wl__field { position: relative; margin-top: 4px; border-bottom: 1px solid rgba(236, 230, 223, 0.5); background: linear-gradient(to top, rgba(236, 230, 223, 0.05), transparent 70%); }
+.wl__field::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 2px; width: 0; background: var(--accent); transition: width 0.5s; }
 .wl__field:focus-within::after { width: 100%; }
 .wl__field.has-error { border-bottom-color: #e5484d; }
 .wl__field input, .wl__field select {
   width: 100%; background: none; border: 0; outline: 0; box-shadow: none; border-radius: 0;
-  color: #ece6df; font: 500 15px var(--font-body, Manrope, sans-serif); padding: 14px 0 9px; appearance: none; -webkit-appearance: none;
+  color: #ece6df; font: 600 16px var(--font-body, Manrope, sans-serif); padding: 16px 4px 10px; appearance: none; -webkit-appearance: none;
 }
-.wl__field input::placeholder { color: #6f6a65; }
-.wl__field select { color: #6f6a65; cursor: pointer; text-overflow: ellipsis; }
+.wl__field input::placeholder { color: #b5afa8; }
+.wl__field select { color: #b5afa8; cursor: pointer; text-overflow: ellipsis; }
 .wl__field select.is-set { color: #ece6df; }
 .wl__field select option { background: #1f1f1f; color: #ece6df; }
 .wl__field-error { display: block; position: absolute; top: 100%; margin-top: 3px; font-size: 11px; color: #ff8a80; }
@@ -73,4 +73,6 @@
   .wl__bar, .wl__mark, .wl__line, .wl__tag, .wl__form, .wl__count { transition: none; }
 }
 
-.wl__tag { margin: 14px 0 0; font: 600 12px/1 var(--font-body, inherit); letter-spacing: .32em; text-transform: uppercase; color: rgba(255,255,255,.55); opacity: 0; transition: opacity 1.2s 0.55s; }
+.wl__tag { margin: 14px 0 0; font: 900 clamp(18px, 2vw, 24px)/1 var(--font-display); letter-spacing: -0.045em; text-transform: uppercase; color: #ece6df; opacity: 0; transition: opacity 1.2s 0.55s; }
+.wl__tag em { margin-left: 0.18em; font: italic 500 1.12em var(--font-serif); letter-spacing: -0.01em; text-transform: none; color: var(--accent); }
+.wl__line--head { font: 900 clamp(26px, 3.4vw, 44px)/1.05 var(--font-display); letter-spacing: -0.045em; text-transform: uppercase; font-style: normal; }

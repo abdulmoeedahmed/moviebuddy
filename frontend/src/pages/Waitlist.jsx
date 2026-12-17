@@ -100,8 +100,8 @@ export default function Waitlist() {
             </div>
           ) : (
             <>
-              <h1 className="wl__line">MovieBuddy is almost <em>here.</em></h1>
-            <p className="wl__tag">Entertainment, made easy.</p>
+              <h1 className="wl__line wl__line--head">MovieBuddy is almost here<em>.</em></h1>
+            <p className="wl__tag">Entertainment <em>made easy</em></p>
               {count >= SHOW_COUNT_FROM && (
                 <p className="wl__count">{count.toLocaleString()} people already waiting in Karachi</p>
               )}
