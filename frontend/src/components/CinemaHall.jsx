@@ -56,6 +56,9 @@ function screenPath(ctx, top, bottom) {
 }
 
 /** Curtains, stage, the curved screen (with its black border) and what's playing on it. */
+// the MovieBuddy reel logo, shown next to the name on the screen
+const LOGO = typeof Image !== 'undefined' ? Object.assign(new Image(), { src: '/favicon.svg' }) : null;
+
 function drawFront(ctx, proj, sc, t, glow, W, H) {
   const { half, bottom: yb, top: yt, z, curve } = SCREEN;
 
@@ -127,7 +130,10 @@ function drawFront(ctx, proj, sc, t, glow, W, H) {
     ctx.fillStyle = hl; ctx.fillRect(cxm - w, cym - h, w * 2, h * 2);
     const size = w * 0.085;
     ctx.font = `900 ${size | 0}px Inter, sans-serif`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-    const a = ctx.measureText('MOVIE').width, b = ctx.measureText('BUDDY').width, x0 = cxm - (a + b) / 2;
+    const a = ctx.measureText('MOVIE').width, b = ctx.measureText('BUDDY').width;
+    const lg = LOGO && LOGO.complete && LOGO.naturalWidth ? size * 1.05 : 0, gap = lg ? size * 0.32 : 0;
+    const x0 = cxm - (lg + gap + a + b) / 2 + lg + gap;
+    if (lg) ctx.drawImage(LOGO, x0 - gap - lg, cym - size * 0.15 - lg / 2, lg, lg);
     ctx.fillStyle = '#ece6df'; ctx.fillText('MOVIE', x0, cym - size * 0.15);
     ctx.fillStyle = '#ff5b1f'; ctx.fillText('BUDDY', x0 + a, cym - size * 0.15);
     ctx.font = `italic 400 ${(size * 0.42) | 0}px "Cormorant Garamond", serif`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(236,230,223,.75)';

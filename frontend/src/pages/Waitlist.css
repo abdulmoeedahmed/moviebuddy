@@ -11,7 +11,8 @@
 
 .wl__ui { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center;
   padding: calc(7vh + 22px) 22px calc(7vh + 18px); overflow-y: auto; }
-.wl__mark { margin: 0; font: 900 12px var(--font-display); letter-spacing: 5px; opacity: 0; transition: opacity 1.2s 1.4s; }
+.wl__mark { margin: 0; display: inline-flex; align-items: center; gap: 12px; font: 900 13px var(--font-display); letter-spacing: 5px; opacity: 0; transition: opacity 1.2s 1.4s; }
+.wl__mark img { display: block; width: 22px; height: 22px; }
 .wl__mark em { font-style: normal; color: var(--accent); }
 .wl:not(.wl--stage0) .wl__mark { opacity: 1; }
 
@@ -75,4 +76,5 @@
 
 .wl__tag { margin: 14px 0 0; font: 900 clamp(18px, 2vw, 24px)/1 var(--font-display); letter-spacing: -0.045em; text-transform: uppercase; color: #ece6df; opacity: 0; transition: opacity 1.2s 0.55s; }
 .wl__tag em { margin-left: 0.18em; font: italic 500 1.12em var(--font-serif); letter-spacing: -0.01em; text-transform: none; color: var(--accent); }
-.wl__line--head { font: 900 clamp(26px, 3.4vw, 44px)/1.05 var(--font-display); letter-spacing: -0.045em; text-transform: uppercase; font-style: normal; }
+.wl__line--head { font: 700 clamp(20px, 6.4vw, 44px)/1.1 var(--font-display); letter-spacing: -0.035em; text-transform: none; font-style: normal; white-space: nowrap; color: #f3eee8; }
+.wl__line--head em { font-style: normal; }

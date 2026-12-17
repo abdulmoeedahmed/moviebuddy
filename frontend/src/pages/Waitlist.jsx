@@ -84,7 +84,7 @@ export default function Waitlist() {
       <div className="wl__bar wl__bar--bottom" aria-hidden="true" />
 
       <div className="wl__ui">
-        <p className="wl__mark" aria-label="MovieBuddy">MOVIE<em>BUDDY</em></p>
+        <p className="wl__mark" aria-label="MovieBuddy"><img src="/favicon.svg" alt="" width="22" height="22" /><span>MOVIE<em>BUDDY</em></span></p>
 
         <div className="wl__bottom">
           {joined ? (
