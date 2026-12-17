@@ -1,12 +1,19 @@
-import { useEffect, useMemo, useState } from 'react';
+import { cloneElement, useEffect, useId, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import Button from '../components/Button.jsx';
-import Field from '../components/FormField.jsx';
+import CinemaHall from '../components/CinemaHall.jsx';
 import { cinemasApi, waitlistApi } from '../api/moviebuddy.js';
 import './Waitlist.css';
 
 const SHOW_COUNT_FROM = 50;   // a small number looks weak, so the count shows from here
 const OTHER = 'Other';
+const ROW_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';   // no I or O, like real cinemas
+const PER_ROW = 20;
+
+/** Place in the queue -> a seat: #1 = A1, #21 = B1 ... (past row Z, just the number). */
+export function seatFor(position) {
+  const row = Math.floor((position - 1) / PER_ROW);
+  return row < ROW_LETTERS.length ? { row: ROW_LETTERS[row], seat: ((position - 1) % PER_ROW) + 1 } : null;
+}
 
 /**
  * /waitlist: the page Instagram links to before MovieBuddy opens. A page of its own
@@ -24,6 +31,17 @@ export default function Waitlist() {
   const [cinemas, setCinemas] = useState([]);
   const [copied, setCopied] = useState(false);
   const [slow, setSlow] = useState(false);       // the free server can take up to a minute to wake
+  // the opening: curtains open (0.5 s), then the words and form arrive (5.2 s); Skip jumps ahead
+  const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const [stage, setStage] = useState(reduced ? 2 : 0);
+  const [skipped, setSkipped] = useState(Boolean(reduced));
+
+  useEffect(() => {
+    if (skipped) { setStage(2); return undefined; }
+    const a = setTimeout(() => setStage(1), 500);
+    const b = setTimeout(() => setStage(2), 5200);
+    return () => { clearTimeout(a); clearTimeout(b); };
+  }, [skipped]);
 
   useEffect(() => {
     document.title = 'Join the waitlist | MovieBuddy';
@@ -67,75 +85,80 @@ export default function Waitlist() {
     } catch { /* closed the share sheet */ }
   };
 
+  const seat = joined ? seatFor(joined.position) : null;
+
   return (
-    <div className="wl">
-      <div className="wl__inner">
-        <div className="wl__brand" aria-label="MovieBuddy">
-          <svg className="wl__reel" viewBox="0 0 26 26" aria-hidden="true">
-            <defs>
-              <mask id="wl-holes">
-                <rect width="26" height="26" fill="#fff" />
-                {[0, 1, 2, 3, 4].map((k) => (
-                  <circle key={k} r="2.9" fill="#000"
-                    cx={(13 + Math.cos((k * 2 * Math.PI) / 5 - Math.PI / 2) * 6.6).toFixed(2)}
-                    cy={(13 + Math.sin((k * 2 * Math.PI) / 5 - Math.PI / 2) * 6.6).toFixed(2)} />
-                ))}
-                <circle cx="13" cy="13" r="1.4" fill="#000" />
-              </mask>
-            </defs>
-            <circle cx="13" cy="13" r="12" fill="currentColor" mask="url(#wl-holes)" />
-          </svg>
-          <span>MOVIE<em>BUDDY</em></span>
+    <div className={`wl wl--stage${stage}`}>
+      <CinemaHall skipped={skipped} />
+      <div className="wl__bar wl__bar--top" aria-hidden="true" />
+      <div className="wl__bar wl__bar--bottom" aria-hidden="true" />
+
+      <div className="wl__ui">
+        <p className="wl__mark" aria-label="MovieBuddy">MOVIE<em>BUDDY</em></p>
+
+        <div className="wl__bottom">
+          {joined ? (
+            <div className="wl__done" role="status">
+              <p className="wl__kicker">{joined.already_joined ? "You're already on the list" : 'Your seat'}</p>
+              <p className="wl__seat">
+                {seat ? <>ROW {seat.row} · <em>{seat.seat}</em></> : <>No. <em>{joined.position.toLocaleString()}</em></>}
+              </p>
+              <p className="wl__line wl__line--small">Saved for you. We'll e-mail you when the doors open.</p>
+              <button type="button" className="wl__go wl__go--share" onClick={share}>
+                <span>{copied ? 'Link copied' : 'Save a seat for a friend'}</span><i aria-hidden="true">→</i>
+              </button>
+            </div>
+          ) : (
+            <>
+              <h1 className="wl__line">Your seat is <em>waiting.</em></h1>
+              {count >= SHOW_COUNT_FROM && (
+                <p className="wl__count">{count.toLocaleString()} people already waiting in Karachi</p>
+              )}
+              <form className="wl__form" onSubmit={submit} noValidate>
+                <div className="wl__row">
+                  <Line label="Your name" error={errors.name}>
+                    <input value={form.name} onChange={set('name')} placeholder="Your name" autoComplete="name" required />
+                  </Line>
+                  <Line label="Cinema you go to most (optional)" error={errors.favourite_cinema}>
+                    <select value={form.favourite_cinema} onChange={set('favourite_cinema')} className={form.favourite_cinema ? 'is-set' : ''}>
+                      <option value="">Cinema · optional</option>
+                      {cinemas.map((c) => <option key={c} value={c}>{c}</option>)}
+                      <option value={OTHER}>{OTHER}</option>
+                    </select>
+                  </Line>
+                </div>
+                <Line label="E-mail" error={errors.email}>
+                  <input type="email" inputMode="email" value={form.email} onChange={set('email')} placeholder="E-mail" autoComplete="email" required />
+                </Line>
+                {formError && <p className="wl__error" role="alert">{formError}</p>}
+                {slow && <p className="wl__fine" role="status">Waking our server up. The first time can take up to a minute, please keep this page open.</p>}
+                <button type="submit" className="wl__go" disabled={submitting || !form.name.trim() || !form.email.trim()}>
+                  <span>{submitting ? 'Reserving…' : 'Reserve my seat'}</span><i aria-hidden="true">→</i>
+                </button>
+                <p className="wl__fine">
+                  We'll only e-mail you about MovieBuddy's launch · <Link to="/privacy">Privacy</Link>
+                </p>
+              </form>
+            </>
+          )}
         </div>
-
-        <p className="wl__kicker">Coming soon · Karachi</p>
-        <h1 className="wl__title">Book cinema seats from your phone. <em>No queues.</em></h1>
-        <p className="wl__tagline">Entertainment <span>made easy</span></p>
-
-        {joined ? (
-          <div className="wl__card wl__done" role="status">
-            <p className="wl__done-kicker">{joined.already_joined ? "You're already on the list" : "You're on the list"}</p>
-            <p className="wl__place">#{joined.position}</p>
-            <p className="wl__note">
-              We'll e-mail you when MovieBuddy opens, so you can book before everyone else.
-            </p>
-            <Button type="button" size="lg" variant="secondary" onClick={share}>
-              {copied ? 'Link copied' : 'Share with a friend'}
-            </Button>
-          </div>
-        ) : (
-          <form className="wl__card" onSubmit={submit} noValidate>
-            <h2 className="wl__card-title">Join the waitlist</h2>
-            <p className="wl__note">
-              Get early access before MovieBuddy opens to everyone.
-              {count >= SHOW_COUNT_FROM && <> <strong>{count.toLocaleString()} people</strong> are already waiting.</>}
-            </p>
-            <Field label="Your name" error={errors.name}>
-              <input value={form.name} onChange={set('name')} autoComplete="name" required />
-            </Field>
-            <Field label="E-mail" error={errors.email} hint="We'll only e-mail you about MovieBuddy">
-              <input type="email" inputMode="email" value={form.email} onChange={set('email')} placeholder="you@example.com" autoComplete="email" required />
-            </Field>
-            <Field label="Cinema you go to most" error={errors.favourite_cinema}>
-              <select value={form.favourite_cinema} onChange={set('favourite_cinema')}>
-                <option value="">Choose one (optional)</option>
-                {cinemas.map((c) => <option key={c} value={c}>{c}</option>)}
-                <option value={OTHER}>{OTHER}</option>
-              </select>
-            </Field>
-            {formError && <p className="wl__error" role="alert">{formError}</p>}
-            {slow && <p className="wl__note" role="status">Waking our server up. This can take up to a minute the first time, please keep this page open.</p>}
-            <Button type="submit" size="lg" disabled={submitting || !form.name.trim() || !form.email.trim()}>
-              {submitting ? 'Joining…' : 'Join the waitlist'}
-            </Button>
-            <p className="wl__fine">
-              By joining you agree we can contact you about MovieBuddy's launch. See our <Link to="/privacy">privacy policy</Link>.
-            </p>
-          </form>
-        )}
-
-        <p className="wl__footer">MovieBuddy · Karachi</p>
       </div>
+
+      {stage < 2 && (
+        <button type="button" className="wl__skip" onClick={() => setSkipped(true)}>Skip</button>
+      )}
+    </div>
+  );
+}
+
+/** One underlined field: the label is for screen readers, the placeholder shows it. */
+function Line({ label, error, children }) {
+  const id = useId();
+  return (
+    <div className={`wl__field${error ? ' has-error' : ''}`}>
+      <label htmlFor={id} className="sr-only">{label}</label>
+      {cloneElement(children, { id, 'aria-invalid': Boolean(error), 'aria-describedby': error ? `${id}-e` : undefined })}
+      {error && <span className="wl__field-error" id={`${id}-e`}>{String(error).charAt(0).toUpperCase() + String(error).slice(1)}</span>}
     </div>
   );
 }

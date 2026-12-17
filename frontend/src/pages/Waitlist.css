@@ -1,59 +1,74 @@
-/* /waitlist: a page of its own, in the reel's look (glow, Inter Black, Cormorant italic). */
-.wl {
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  padding: 56px 20px 40px;
-  background:
-    radial-gradient(900px 520px at 50% -8%, rgba(255, 91, 31, 0.22), transparent 70%),
-    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.4) 100%);
-}
-.wl__inner { width: 100%; max-width: 520px; text-align: center; }
+/* /waitlist: the cinema-hall opening (components/CinemaHall.jsx) with the form on top. */
+.wl { position: fixed; inset: 0; background: #0b0b0b; color: #ece6df; overflow: hidden; }
+.hall { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
-.wl__brand {
-  display: inline-flex; align-items: center; gap: 10px;
-  font-family: var(--font-display); font-weight: 900; font-size: 1.35rem; letter-spacing: 0.02em;
-}
-.wl__brand em { font-style: normal; color: var(--accent); }
-.wl__reel { width: 28px; height: 28px; color: var(--accent); }
+/* letterbox bars: closed, then open like a curtain */
+.wl__bar { position: absolute; left: 0; right: 0; height: 50%; background: #000; z-index: 2;
+  transition: height 1.6s cubic-bezier(0.7, 0, 0.2, 1); }
+.wl__bar--top { top: 0; }
+.wl__bar--bottom { bottom: 0; }
+.wl:not(.wl--stage0) .wl__bar { height: 7vh; }
 
-.wl__kicker {
-  margin: 44px 0 14px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.32em;
-  text-transform: uppercase; color: var(--faint);
-}
-.wl__title {
-  margin: 0; font-family: var(--font-display); font-weight: 900; text-transform: uppercase;
-  font-size: clamp(2rem, 8vw, 3.1rem); line-height: 0.98; letter-spacing: -0.02em;
-}
-.wl__title em { font-style: normal; color: var(--accent); }
-.wl__tagline {
-  margin: 18px 0 0; font-family: var(--font-display); font-weight: 900; text-transform: uppercase;
-  font-size: 1.05rem; letter-spacing: 0.02em; color: var(--muted);
-}
-.wl__tagline span {
-  font-family: var(--font-serif); font-style: italic; font-weight: 500; text-transform: none;
-  font-size: 1.45rem; color: var(--accent); letter-spacing: 0;
-}
+.wl__ui { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center;
+  padding: calc(7vh + 22px) 22px calc(7vh + 18px); overflow-y: auto; }
+.wl__mark { margin: 0; font: 900 12px var(--font-display); letter-spacing: 5px; opacity: 0; transition: opacity 1.2s 1.4s; }
+.wl__mark em { font-style: normal; color: var(--accent); }
+.wl:not(.wl--stage0) .wl__mark { opacity: 1; }
 
-.wl__card {
-  margin-top: 36px; padding: 28px 24px; text-align: left;
-  display: flex; flex-direction: column; gap: 16px;
-  background: rgba(41, 41, 41, 0.85); border: 1px solid var(--border); border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
-}
-.wl__card-title { margin: 0; font-family: var(--font-display); font-weight: 900; text-transform: uppercase; font-size: 1.3rem; }
-.wl__note { margin: -6px 0 4px; color: var(--muted); line-height: 1.5; font-size: 0.95rem; }
-.wl__note strong { color: var(--text); }
-.wl__error { margin: 0; color: #ff8a6a; font-size: 0.9rem; }
-.wl__fine { margin: 0; font-size: 0.78rem; color: var(--faint); line-height: 1.5; }
-.wl__fine a { color: var(--muted); }
+.wl__bottom { margin-top: auto; width: min(640px, 100%); text-align: center; }
+.wl__form, .wl__done .wl__go { max-width: 420px; margin-left: auto; margin-right: auto; }
+.wl__line { margin: 0; font: italic 400 clamp(36px, 6vw, 64px)/1 var(--font-serif); letter-spacing: 0; text-transform: none;
+  text-shadow: 0 2px 30px #0b0b0b; color: #ece6df;
+  opacity: 0; transform: translateY(14px); transition: opacity 1.4s 0.35s, transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.35s; }
+.wl__line em { color: var(--accent); }
+.wl__line--small { font-size: 20px; color: #c9c4be; margin-top: 12px; }
+.wl__count { margin: 12px 0 0; font-size: 12px; letter-spacing: 0.5px; color: #8d8882; opacity: 0; transition: opacity 1s 0.6s; }
 
-.wl__done { text-align: center; align-items: center; }
-.wl__done-kicker { margin: 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase; color: var(--faint); }
-.wl__place {
-  margin: 0; font-family: var(--font-display); font-weight: 900; font-size: clamp(3.5rem, 16vw, 5.5rem);
-  line-height: 1; color: var(--accent); letter-spacing: -0.03em;
-}
-.wl__done .wl__note { margin: 0 0 8px; }
+.wl__form { margin-top: 28px; text-align: left; opacity: 0; transform: translateY(16px);
+  transition: opacity 1.2s 0.7s, transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.7s; }
+.wl--stage2 .wl__line, .wl--stage2 .wl__form, .wl--stage2 .wl__count { opacity: 1; transform: none; }
 
-.wl__footer { margin: 40px 0 0; font-size: 0.75rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--faint); }
+.wl__row { display: flex; gap: 16px; }
+.wl__row > * { flex: 1; min-width: 0; }
+.wl__field { position: relative; margin-top: 4px; border-bottom: 1px solid rgba(236, 230, 223, 0.22); }
+.wl__field::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 1px; width: 0; background: var(--accent); transition: width 0.5s; }
+.wl__field:focus-within::after { width: 100%; }
+.wl__field.has-error { border-bottom-color: #e5484d; }
+.wl__field input, .wl__field select {
+  width: 100%; background: none; border: 0; outline: 0; box-shadow: none; border-radius: 0;
+  color: #ece6df; font: 500 15px var(--font-body, Manrope, sans-serif); padding: 14px 0 9px; appearance: none; -webkit-appearance: none;
+}
+.wl__field input::placeholder { color: #6f6a65; }
+.wl__field select { color: #6f6a65; cursor: pointer; text-overflow: ellipsis; }
+.wl__field select.is-set { color: #ece6df; }
+.wl__field select option { background: #1f1f1f; color: #ece6df; }
+.wl__field-error { display: block; position: absolute; top: 100%; margin-top: 3px; font-size: 11px; color: #ff8a80; }
+.wl__row + .wl__field { margin-top: 10px; }
+
+.wl__go { margin-top: 26px; display: flex; justify-content: space-between; align-items: center; width: 100%;
+  background: none; border: 0; padding: 0; color: #ece6df; cursor: pointer;
+  font: 600 11px var(--font-body, Manrope, sans-serif); letter-spacing: 4px; text-transform: uppercase; }
+.wl__go i { font-style: normal; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--accent);
+  display: grid; place-items: center; color: var(--accent); font-size: 16px; letter-spacing: 0; transition: background 0.3s, color 0.3s; }
+.wl__go:hover:not(:disabled) i, .wl__go:focus-visible i { background: var(--accent); color: #0b0b0b; }
+.wl__go:disabled { cursor: default; color: #8d8882; }
+.wl__go--share { margin-top: 28px; }
+
+.wl__fine { margin: 16px 0 0; text-align: center; font-size: 10.5px; color: #6d6863; }
+.wl__fine a { color: #a7a29c; text-decoration: underline; text-underline-offset: 3px; }
+.wl__error { margin: 14px 0 0; font-size: 12.5px; color: #ff8a80; }
+
+.wl__done { animation: wl-up 1s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.wl__kicker { margin: 0; font: 600 10px var(--font-body, Manrope, sans-serif); letter-spacing: 5px; color: #8d8882; text-transform: uppercase; }
+.wl__seat { margin: 8px 0 0; font: 900 clamp(40px, 7vw, 72px)/1 var(--font-display); letter-spacing: -2px; }
+.wl__seat em { font-style: normal; color: var(--accent); }
+.wl__done .wl__line { opacity: 1; transform: none; }
+@keyframes wl-up { from { opacity: 0; transform: translateY(14px); } }
+
+.wl__skip { position: absolute; right: 18px; bottom: calc(7vh + 12px); z-index: 4; background: none; border: 0; cursor: pointer;
+  font: 600 9px var(--font-body, Manrope, sans-serif); letter-spacing: 3px; text-transform: uppercase; color: #6d6863; }
+.wl__skip:hover { color: #ece6df; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wl__bar, .wl__mark, .wl__line, .wl__form, .wl__count { transition: none; }
+}
