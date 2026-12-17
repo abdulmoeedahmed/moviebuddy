@@ -23,15 +23,16 @@ export function whatsappLink(number) {
  * just keeps ordinary visitors on the waitlist.
  */
 export const PRELAUNCH = true;
-export const PREVIEW_CODE = 'mb-team-2027';
+// Changing this code shuts out every browser that had the old one (they go back to the waitlist).
+export const PREVIEW_CODE = 'mb-27e4e64a';
 const PREVIEW_KEY = 'moviebuddy.preview';
 
 export function enablePreview() {
-  try { localStorage.setItem(PREVIEW_KEY, '1'); } catch { /* private mode: ignore */ }
+  try { localStorage.setItem(PREVIEW_KEY, PREVIEW_CODE); } catch { /* private mode: ignore */ }
 }
 
 export function hasPreview() {
-  try { return localStorage.getItem(PREVIEW_KEY) === '1'; } catch { return false; }
+  try { return localStorage.getItem(PREVIEW_KEY) === PREVIEW_CODE; } catch { return false; }
 }
 
 /** Reads ?preview= from the address and remembers it in this browser. */
@@ -39,7 +40,7 @@ export function rememberPreview(search) {
   const v = new URLSearchParams(search).get('preview');
   if (v == null) return;
   try {
-    if (v === PREVIEW_CODE) localStorage.setItem(PREVIEW_KEY, '1');
+    if (v === PREVIEW_CODE) localStorage.setItem(PREVIEW_KEY, PREVIEW_CODE);
     else if (v === 'off') localStorage.removeItem(PREVIEW_KEY);
   } catch { /* private mode: ignore */ }
 }
