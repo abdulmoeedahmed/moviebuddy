@@ -90,18 +90,19 @@ export default function Waitlist() {
         <div className="wl__bottom">
           {joined ? (
             <div className="wl__done" role="status">
-              <p className="wl__kicker">{joined.already_joined ? "You're already on the list" : 'Waitlist'}</p>
-              <p className="wl__seat">You're <em>in.</em></p>
-              <p className="wl__line wl__line--small">
-                You're number {joined.position.toLocaleString()} on the waitlist. We'll e-mail you the moment MovieBuddy opens.
+              <p className="wl__line wl__line--in">{joined.already_joined ? <>You're already <em>in.</em></> : <>You're <em>in.</em></>}</p>
+              <p className="wl__place">
+                <span className="wl__place-no"><small>#</small>{joined.position.toLocaleString()}</span>
+                <span className="wl__place-label">your place on the waitlist</span>
               </p>
+              <p className="wl__line wl__line--small">We'll e-mail you the moment MovieBuddy opens.</p>
               <button type="button" className="wl__go wl__go--share" onClick={share}>
                 <span>{copied ? 'Link copied' : 'Tell a friend'}</span><i aria-hidden="true">→</i>
               </button>
             </div>
           ) : (
             <>
-              <h1 className="wl__line wl__line--head">MovieBuddy is almost here<em>.</em></h1>
+              <h1 className="wl__line wl__line--head">MovieBuddy is almost <em>here.</em></h1>
             <p className="wl__tag">Entertainment <em>made easy</em></p>
               {count >= SHOW_COUNT_FROM && (
                 <p className="wl__count">{count.toLocaleString()} people already waiting in Karachi</p>

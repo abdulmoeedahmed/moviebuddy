@@ -74,5 +74,10 @@
 
 .wl__tag { margin: 14px 0 0; font: 900 clamp(18px, 2vw, 24px)/1 var(--font-display); letter-spacing: -0.045em; text-transform: uppercase; color: #ece6df; opacity: 0; transition: opacity 1.2s 0.55s; }
 .wl__tag em { margin-left: 0.18em; font: italic 500 1.12em var(--font-serif); letter-spacing: -0.01em; text-transform: none; color: var(--accent); }
-.wl__line--head { font: 700 clamp(20px, 6.4vw, 44px)/1.1 var(--font-display); letter-spacing: -0.035em; text-transform: none; font-style: normal; white-space: nowrap; color: #f3eee8; }
-.wl__line--head em { font-style: normal; }
+.wl__line--head { font-size: clamp(30px, 8vw, 64px); white-space: nowrap; }
+.wl__line--in { font-size: clamp(34px, 6vw, 56px); }
+.wl__place { margin: 18px 0 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.wl__place-no { font: 900 clamp(72px, 14vw, 132px)/0.9 var(--font-display); letter-spacing: -0.05em; color: var(--accent);
+  text-shadow: 0 0 40px rgba(255, 91, 31, 0.25); }
+.wl__place-no small { font-size: 1em; vertical-align: baseline; margin-right: 0.02em; color: #ece6df; letter-spacing: 0; }
+.wl__place-label { font: 600 11px var(--font-body, Manrope, sans-serif); letter-spacing: 0.32em; text-transform: uppercase; color: #b5afa8; }
