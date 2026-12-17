@@ -7,7 +7,7 @@
   transition: height 1.6s cubic-bezier(0.7, 0, 0.2, 1); }
 .wl__bar--top { top: 0; }
 .wl__bar--bottom { bottom: 0; }
-.wl:not(.wl--stage0) .wl__bar { height: 7vh; }
+.wl:not(.wl--stage0) .wl__bar { height: 0; }
 
 .wl__ui { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center;
   padding: calc(7vh + 22px) 22px calc(7vh + 18px); overflow-y: auto; }
