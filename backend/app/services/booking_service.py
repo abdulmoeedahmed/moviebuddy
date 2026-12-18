@@ -206,6 +206,8 @@ def create_booking(db: Session, user: User, data: BookingCreate) -> Booking:
         raise ConflictError("Online booking for this show has closed. Any seats left are sold at the cinema.")
     if not show.hall.is_active or not show.hall.cinema.is_active:
         raise ConflictError("This show's hall is currently closed.")
+    if not show_service.advance_booking_open(db, show):
+        raise ConflictError("Advance booking for this film hasn't opened at this cinema yet.")
 
     expire_stale_holds(db, show_id=show.id)
 

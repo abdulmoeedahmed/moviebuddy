@@ -5,7 +5,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import func, select, update
+from sqlalchemy import exists, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -14,7 +14,7 @@ from app.core.exceptions import BusinessRuleError, ConflictError, NotFoundError
 from app.db.errors import EXCLUSION_VIOLATION, is_reference_violation, sqlstate
 from app.models.booking import Booking, BookingSeat, CinemaSoldSeat
 from app.models.cinema import Cinema, Hall, HallOnlineSeat, Seat
-from app.models.movie import Movie
+from app.models.movie import AdvanceBooking, Movie
 from app.models.show import Show
 from app.schemas.cinema import CinemaBrief
 from app.domain.schedule import HallSchedule, Interval
@@ -101,6 +101,27 @@ def show_out(db: Session, show: Show) -> ShowOut:
     return to_show_out(show, seat_counts(db, [show])[show.id])
 
 
+# ---------------------------------------------------------- advance booking --
+def open_for_booking():
+    """SQL condition: customers may see and book this show. A coming-soon film is only
+    open at the cinemas that opened advance booking for it (migration 024).
+    Needs Show, Movie and Hall in the query."""
+    return or_(
+        Movie.status != "coming_soon",
+        exists().where(AdvanceBooking.movie_id == Show.movie_id, AdvanceBooking.cinema_id == Hall.cinema_id),
+    )
+
+
+def advance_booking_open(db: Session, show: Show) -> bool:
+    if show.movie.status != "coming_soon":
+        return True
+    return db.scalar(
+        select(AdvanceBooking.id).where(
+            AdvanceBooking.movie_id == show.movie_id, AdvanceBooking.cinema_id == show.hall.cinema_id
+        )
+    ) is not None
+
+
 # -------------------------------------------------------------------- reads --
 def list_shows(
     db: Session,
@@ -113,6 +134,7 @@ def list_shows(
     include_past: bool = False,
     status: str = "scheduled",
     newest_first: bool = False,
+    customer_view: bool = True,
     page: int = 1,
     page_size: int = 50,
 ) -> tuple[list[ShowOut], int, int]:
@@ -123,6 +145,8 @@ def list_shows(
         stmt = stmt.where(Show.status == status)
     if status == "scheduled" and not include_past:
         stmt = stmt.where(Cinema.is_active.is_(True), Hall.is_active.is_(True))
+    if customer_view:                       # admins also see coming-soon shows not open yet
+        stmt = stmt.where(open_for_booking())
     if movie_slug:
         stmt = stmt.where(Movie.slug == movie_slug)
     if cinema_id:

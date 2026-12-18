@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Path, Query, Response, status
 
-from app.api.deps import AdminUser, DbSession
+from app.api.deps import AdminUser, DbSession, OptionalUser
 from app.schemas.common import ErrorResponse, Page
 from app.schemas.movie import SLUG_PATTERN
 from app.schemas.cinema import SeatType
@@ -23,6 +23,7 @@ _409 = {409: {"model": ErrorResponse}}
 @router.get("", response_model=Page[ShowOut], summary="Upcoming showtimes")
 def list_shows(
     db: DbSession,
+    user: OptionalUser,
     movie: Annotated[str | None, Query(pattern=SLUG_PATTERN, max_length=120, description="Movie slug")] = None,
     cinema_id: Annotated[int | None, Query(ge=1)] = None,
     city: Annotated[str | None, Query(max_length=100)] = None,
@@ -32,6 +33,9 @@ def list_shows(
         Literal["scheduled", "cancelled", "completed", "all"], Query(alias="status")
     ] = "scheduled",
     include_past: bool = False,
+    all_cinemas: Annotated[
+        bool, Query(description="Admins: also coming-soon shows at cinemas that haven't opened advance booking")
+    ] = False,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 50,
 ) -> Page[ShowOut]:
@@ -45,6 +49,7 @@ def list_shows(
         status=status_,
         include_past=include_past,
         newest_first=include_past,
+        customer_view=not (all_cinemas and user is not None and user.role == "admin"),
         page=page,
         page_size=page_size,
     )

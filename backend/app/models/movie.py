@@ -3,12 +3,13 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import BigInteger, Date, DateTime, Numeric, SmallInteger, String, Text, func
+from sqlalchemy import BigInteger, Date, DateTime, ForeignKey, Numeric, SmallInteger, String, Text, func
 from sqlalchemy.dialects.postgresql import ARRAY
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.schema import FetchedValue
 
 from app.db.session import Base
+from app.models.cinema import Cinema
 
 
 class Movie(Base):
@@ -35,3 +36,29 @@ class Movie(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), server_onupdate=FetchedValue()
     )
+
+    # cinemas that opened advance booking for this film while it is coming soon (migration 024)
+    advance_bookings: Mapped[list["AdvanceBooking"]] = relationship(
+        lazy="selectin", cascade="all, delete-orphan", passive_deletes=True
+    )
+
+    @property
+    def advance_cinemas(self) -> list[str]:
+        """Names of the open cinemas taking advance bookings (empty unless coming soon)."""
+        if self.status != "coming_soon":
+            return []
+        return sorted(a.cinema.name for a in self.advance_bookings if a.cinema.is_active)
+
+
+class AdvanceBooking(Base):
+    """A cinema has opened advance booking for a coming-soon film (migration 024)."""
+
+    __tablename__ = "advance_bookings"
+    __mapper_args__ = {"eager_defaults": True}
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    movie_id: Mapped[int] = mapped_column(ForeignKey("movies.id", ondelete="CASCADE"))
+    cinema_id: Mapped[int] = mapped_column(ForeignKey("cinemas.id", ondelete="CASCADE"))
+    opened_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    cinema: Mapped[Cinema] = relationship(lazy="joined")

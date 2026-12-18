@@ -127,6 +127,12 @@ export default function MovieDetails() {
             </p>
           ) : (
             <>
+              {movie.status === 'coming_soon' && (
+                <p className="showtimes__advance">
+                  <strong>Advance booking open</strong>
+                  {movie.releaseDate ? ` · In cinemas ${formatDate(movie.releaseDate)}` : ''}
+                </p>
+              )}
               <div className="showtimes__days" role="tablist" aria-label="Choose a day">
                 {days.map((d) => (
                   <button

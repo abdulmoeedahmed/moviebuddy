@@ -32,6 +32,7 @@ export function toMovie(m) {
     language: m.language ?? 'English',
     releaseDate: m.release_date ?? null,
     status: m.status ?? 'now_showing',
+    advanceCinemas: m.advance_cinemas ?? [],   // coming soon, but already bookable here
     director: m.director ?? null,
     cast: m.cast_members ?? [],
     poster: m.poster_url || BUILT_IN_POSTERS[m.slug] || null,

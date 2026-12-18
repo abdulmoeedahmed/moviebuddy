@@ -45,7 +45,8 @@ export default function Home() {
     () =>
       movies
         .filter((m) => m.status === 'coming_soon')
-        .sort((a, b) => a.releaseDate.localeCompare(b.releaseDate)),
+        // films you can already book ahead come first, then by release date
+        .sort((a, b) => (b.advanceCinemas.length > 0) - (a.advanceCinemas.length > 0) || a.releaseDate.localeCompare(b.releaseDate)),
     [movies]
   );
 

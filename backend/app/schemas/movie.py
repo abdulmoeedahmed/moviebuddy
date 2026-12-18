@@ -148,6 +148,8 @@ class MovieOut(BaseModel):
     status: MovieStatus
     poster_url: str | None
     trailer_url: str | None
+    # coming soon only: cinemas where it can already be booked (advance booking)
+    advance_cinemas: list[str] = []
     created_at: datetime
     updated_at: datetime
 

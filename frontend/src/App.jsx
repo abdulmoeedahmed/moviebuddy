@@ -28,6 +28,7 @@ import AdminShows from './pages/admin/AdminShows.jsx';
 import AdminBookings from './pages/admin/AdminBookings.jsx';
 import AdminPayments from './pages/admin/AdminPayments.jsx';
 import AdminWaitlist from './pages/admin/AdminWaitlist.jsx';
+import AdminAdvance from './pages/admin/AdminAdvance.jsx';
 
 /**
  * App shell: router + auth provider + the layout every page shares.
@@ -71,6 +72,7 @@ export default function App() {
                 <Route path="movies" element={<AdminMovies />} />
                 <Route path="cinemas" element={<AdminCinemas />} />
                 <Route path="shows" element={<AdminShows />} />
+                <Route path="advance" element={<AdminAdvance />} />
                 <Route path="bookings" element={<AdminBookings />} />
                 <Route path="payments" element={<AdminPayments />} />
                 <Route path="waitlist" element={<AdminWaitlist />} />

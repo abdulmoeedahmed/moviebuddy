@@ -12,7 +12,7 @@ import {
 } from '../../utils/format.js';
 
 const VIEWS = {
-  upcoming: { label: 'Upcoming', query: {} },
+  upcoming: { label: 'Upcoming', query: { all_cinemas: true } },
   cancelled: { label: 'Cancelled', query: { status: 'cancelled', include_past: true } },
   all: { label: 'All (incl. past)', query: { status: 'all', include_past: true } },
 };

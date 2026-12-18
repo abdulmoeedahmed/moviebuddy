@@ -14,6 +14,7 @@ BEGIN;
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
 DROP VIEW  IF EXISTS v_show_seat_availability;
+DROP TABLE IF EXISTS advance_bookings CASCADE;
 DROP TABLE IF EXISTS waitlist CASCADE;
 DROP TABLE IF EXISTS hall_online_seats CASCADE;
 DROP TABLE IF EXISTS cinema_sold_seats CASCADE;
@@ -431,3 +432,16 @@ CREATE TABLE waitlist (
   CONSTRAINT uq_waitlist_email UNIQUE (email),
   CONSTRAINT ck_waitlist_email_lower CHECK (email = lower(email))
 );
+
+-- =============================================================================
+-- Advance booking (migration 024): a coming-soon film is bookable only at the
+-- cinemas that opened advance booking for it (Admin -> Advance booking).
+-- =============================================================================
+CREATE TABLE advance_bookings (
+  id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  movie_id   BIGINT      NOT NULL REFERENCES movies(id)  ON DELETE CASCADE,
+  cinema_id  BIGINT      NOT NULL REFERENCES cinemas(id) ON DELETE CASCADE,
+  opened_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT uq_advance_bookings UNIQUE (movie_id, cinema_id)
+);
+CREATE INDEX ix_advance_bookings_cinema ON advance_bookings (cinema_id);

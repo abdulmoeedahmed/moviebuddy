@@ -6,6 +6,11 @@ export const adminApi = {
   stats: (days = 7) => api('/admin/stats', { query: { days } }),
   waitlist: () => api('/admin/waitlist'),
 
+  // Advance booking: coming-soon films, opened cinema by cinema
+  advanceBooking: () => api('/admin/advance-booking'),
+  openAdvance: (slug, cinemaId) => api(`/admin/advance-booking/${slug}/${cinemaId}`, { method: 'PUT' }),
+  closeAdvance: (slug, cinemaId) => api(`/admin/advance-booking/${slug}/${cinemaId}`, { method: 'DELETE' }),
+
   // Movies
   listMovies: (query) => api('/movies', { query }),
   createMovie: (data) => api('/movies', { method: 'POST', body: data }),
