@@ -366,6 +366,14 @@ def cancel_show(db: Session, show_id: int) -> ShowOut:
         raise ConflictError("This show has already finished.")
 
     now = _now()
+    # customers who paid, or reported a payment, hear about it by e-mail
+    affected = db.scalars(
+        select(Booking.id).where(
+            Booking.show_id == show.id,
+            or_(Booking.status == "confirmed",
+                (Booking.status == "pending") & Booking.payment_submitted_at.is_not(None)),
+        )
+    ).all()
     db.execute(
         update(Booking)
         .where(Booking.show_id == show.id, Booking.status == "pending")
@@ -379,6 +387,14 @@ def cancel_show(db: Session, show_id: int) -> ShowOut:
     show.status = "cancelled"
     db.commit()
     db.refresh(show)
+    if affected:
+        from app.services import notifications  # local import: notifications imports the booking model
+
+        db.expire_all()
+        notifications.send([
+            notifications.booking_cancelled(b, show_called_off=True)
+            for b in db.scalars(select(Booking).where(Booking.id.in_(affected)))
+        ])
     return show_out(db, show)
 
 

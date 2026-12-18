@@ -5,13 +5,14 @@ import threading
 from enum import Enum
 
 from sqlalchemy import func, or_, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import BusinessRuleError, ConflictError, NotFoundError
 from app.domain.title_index import MovieTitleIndex, TitleMatch
-from app.models.movie import Movie
-from app.schemas.movie import MovieCreate, MovieStatus, MovieUpdate
+from app.models.movie import Movie, MovieAlert
+from app.schemas.movie import MovieAlertOut, MovieCreate, MovieStatus, MovieUpdate
 
 
 class MovieSort(str, Enum):
@@ -180,3 +181,23 @@ def delete_movie(db: Session, slug: str) -> None:
             "This movie has shows scheduled or in its history, so it cannot be deleted. "
             "Set its status to 'archived' instead."
         )
+
+
+def add_alert(db: Session, slug: str, email: str | None, user) -> MovieAlertOut:
+    """'Notify me' on a coming-soon film. The e-mail goes out once, from
+    app.services.automation, when the film can be booked somewhere."""
+    movie = get_movie(db, slug)
+    if movie.status != "coming_soon":
+        raise BusinessRuleError("This film is already out: you can book it now.")
+    email = email or (user.email.lower() if user else None)
+    if not email:
+        raise BusinessRuleError("Enter your e-mail so we can tell you.")
+    stmt = (
+        pg_insert(MovieAlert)
+        .values(movie_id=movie.id, email=email, user_id=user.id if user else None)
+        .on_conflict_do_nothing(constraint="uq_movie_alerts")
+        .returning(MovieAlert.id)
+    )
+    created = db.scalar(stmt) is not None
+    db.commit()
+    return MovieAlertOut(email=email, already=not created)

@@ -48,6 +48,7 @@ class WaitlistEntryOut(BaseModel):
     favourite_cinema: str | None
     source: str | None
     created_at: datetime
+    launch_emailed_at: datetime | None = None
 
 
 class CountBy(BaseModel):
@@ -60,4 +61,10 @@ class WaitlistAdminOut(BaseModel):
     last_7_days: int
     by_cinema: list[CountBy]
     by_source: list[CountBy]
+    launch_emailed: int = 0
     entries: list[WaitlistEntryOut]
+
+
+class LaunchEmailResult(BaseModel):
+    sent: int = Field(description="E-mails sent now")
+    left: int = Field(description="Still to e-mail (sent in batches; press again tomorrow)")

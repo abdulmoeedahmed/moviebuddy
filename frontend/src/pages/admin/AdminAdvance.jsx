@@ -50,9 +50,9 @@ export default function AdminAdvance() {
         <div>
           <h1>Advance booking</h1>
           <p>
-            Coming-soon films can be booked only at the cinemas switched on here. When a cinema opens
-            advance booking: add the film's shows there on the <Link to="/admin/shows">Shows</Link> page,
-            then switch that cinema on.
+            Coming-soon films can be booked only at the cinemas switched on here. Their shows are added
+            by themselves from the cinemas' websites (<Link to="/admin/listings">Cinema listings</Link>);
+            when a cinema starts selling a film it says <strong>On sale at the cinema</strong>: check, then press Open.
           </p>
         </div>
       </header>
@@ -82,7 +82,10 @@ export default function AdminAdvance() {
                           </>
                         )}
                         <td>{c.name}<div className="muted">{c.area}</div></td>
-                        <td className="num">{c.upcoming_shows}</td>
+                        <td className="num">
+                          {c.upcoming_shows}
+                          {c.upcoming_shows > 0 && !c.is_open && <div className="on-sale">On sale at the cinema</div>}
+                        </td>
                         <td>
                           <div className="actions" style={{ justifyContent: 'flex-start', alignItems: 'center', gap: 10 }}>
                             <span className={`pill pill--${c.is_open ? 'active' : 'inactive'}`}>

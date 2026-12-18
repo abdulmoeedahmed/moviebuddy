@@ -40,6 +40,7 @@ class Booking(Base):
     payment_note: Mapped[str | None] = mapped_column(String(200))
     # bookings paid with one wallet transfer share this (the first booking's ref)
     payment_group: Mapped[str | None] = mapped_column(String(12))
+    reminder_sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # migration 025
     confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

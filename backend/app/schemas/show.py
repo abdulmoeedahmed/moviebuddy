@@ -46,6 +46,7 @@ class MovieBrief(BaseModel):
     certificate: str
     genres: list[str]
     poster_url: str | None
+    status: str = Field(description="coming_soon while it's booked in advance, then now_showing")
 
 
 class HallBrief(BaseModel):

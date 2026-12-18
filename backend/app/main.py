@@ -18,6 +18,7 @@ from app.api.router import api_router
 from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
 from app.db.session import SessionLocal, engine
+from app.services import automation
 from app.services.booking_holds import expire_stale_holds
 from app.web import mount_frontend
 
@@ -27,11 +28,14 @@ logger = logging.getLogger("moviebuddy")
 
 def _sweep_once() -> int:
     with SessionLocal() as db:
-        return expire_stale_holds(db)
+        released = expire_stale_holds(db)
+        automation.run_all(db)   # release days, show reminders, "Notify me" e-mails
+        return released
 
 
 async def _sweep_expired_holds(interval: int) -> None:
-    """Every `interval` seconds, cancel pending bookings whose hold ran out."""
+    """Every `interval` seconds, cancel pending bookings whose hold ran out and run the
+    automatic jobs (app.services.automation)."""
     while True:
         await asyncio.sleep(interval)
         try:

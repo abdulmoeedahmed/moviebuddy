@@ -144,15 +144,3 @@
 .time-chip span.is-low { color: var(--gold); }
 
 /* Coming soon, but already bookable at some cinemas */
-.showtimes__advance {
-  margin: 0 0 18px;
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-.showtimes__advance strong {
-  color: var(--accent);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-size: 0.75rem;
-}

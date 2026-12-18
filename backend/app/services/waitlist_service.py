@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models.waitlist import WaitlistEntry
-from app.schemas.waitlist import CountBy, WaitlistAdminOut, WaitlistEntryOut, WaitlistJoin, WaitlistJoined
+from app.schemas.waitlist import CountBy, LaunchEmailResult, WaitlistAdminOut, WaitlistEntryOut, WaitlistJoin, WaitlistJoined
 
 
 def _position(db: Session, entry: WaitlistEntry) -> int:
@@ -50,6 +50,7 @@ def admin_overview(db: Session) -> WaitlistAdminOut:
         last_7_days=sum(1 for e in entries if e.created_at >= week_ago),
         by_cinema=_count_by(db, WaitlistEntry.favourite_cinema),
         by_source=_count_by(db, WaitlistEntry.source),
+        launch_emailed=sum(1 for e in entries if e.launch_emailed_at),
         entries=[WaitlistEntryOut.model_validate(e) for e in entries],
     )
 
@@ -62,3 +63,27 @@ def as_csv(db: Session) -> str:
         w.writerow([n, e.name, e.email, e.favourite_cinema or "", e.source or "",
                     e.created_at.strftime("%Y-%m-%d %H:%M")])
     return out.getvalue()
+
+
+LAUNCH_BATCH = 400   # Gmail sends about 500 a day; the rest go when the admin presses again
+
+
+def send_launch_emails(db: Session) -> LaunchEmailResult:
+    """'MovieBuddy is open' to everyone on the waitlist not e-mailed yet, oldest first."""
+    from app.services import notifications
+
+    due = db.scalars(
+        select(WaitlistEntry)
+        .where(WaitlistEntry.launch_emailed_at.is_(None))
+        .order_by(WaitlistEntry.id)
+        .limit(LAUNCH_BATCH)
+        .with_for_update(skip_locked=True)
+    ).all()
+    now = datetime.now(timezone.utc)
+    messages = [notifications.launch(e.email, e.name) for e in due]
+    for entry in due:
+        entry.launch_emailed_at = now
+    db.commit()
+    notifications.send(messages)
+    left = db.scalar(select(func.count()).select_from(WaitlistEntry).where(WaitlistEntry.launch_emailed_at.is_(None)))
+    return LaunchEmailResult(sent=len(due), left=left or 0)

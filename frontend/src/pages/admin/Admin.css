@@ -248,3 +248,17 @@
 .wl-counts li { display: grid; grid-template-columns: minmax(0, 1.4fr) 1fr auto; gap: 12px; align-items: center; font-size: 0.92rem; }
 .wl-counts__bar { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
 .wl-counts__bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+
+/* Advance booking: a cinema already selling a coming-soon film that we haven't opened */
+.on-sale { margin-top: 4px; color: var(--accent); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+
+/* Cinema listings */
+.listings-sites { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.listings-sites li { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.listings-detail { margin-top: 12px; }
+.listings-detail summary { cursor: pointer; color: var(--muted); font-weight: 600; }
+.listings-detail ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); line-height: 1.7; }
+.listings-title { display: flex; gap: 12px; align-items: center; }
+.listings-title img { width: 40px; height: 60px; object-fit: cover; border-radius: 6px; background: var(--surface-2, #333); }
+.listings-link { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.listings-link select { max-width: 220px; }

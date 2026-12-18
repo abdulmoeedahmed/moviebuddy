@@ -62,3 +62,19 @@ class AdvanceBooking(Base):
     opened_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     cinema: Mapped[Cinema] = relationship(lazy="joined")
+
+
+class MovieAlert(Base):
+    """Someone pressed "Notify me" on a coming-soon film (migration 025).
+    E-mailed once (`sent_at`) when the film opens for booking somewhere."""
+
+    __tablename__ = "movie_alerts"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    movie_id: Mapped[int] = mapped_column(ForeignKey("movies.id", ondelete="CASCADE"))
+    email: Mapped[str] = mapped_column(String(255))
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    movie: Mapped[Movie] = relationship(lazy="joined")

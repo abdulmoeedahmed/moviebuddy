@@ -102,6 +102,17 @@ def check_waitlist_allowed(request: Request) -> None:
     waitlist_by_ip.hit(ip)
 
 
+# "Notify me" on coming-soon films: 20 per address per hour.
+alerts_by_ip = SlidingWindow(20, 60 * 60)
+
+
+def check_alert_allowed(request: Request) -> None:
+    ip = client_ip(request)
+    if alerts_by_ip.blocked(ip):
+        raise TooManyRequestsError(_WAIT)
+    alerts_by_ip.hit(ip)
+
+
 # "Forgot password" e-mails: 3 per e-mail and 10 per address per hour;
 # trying reset links: 20 per address in 15 minutes.
 reset_request_by_email = SlidingWindow(3, 60 * 60)

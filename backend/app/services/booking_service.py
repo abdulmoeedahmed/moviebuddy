@@ -39,7 +39,7 @@ from app.models.payment import PaymentAccount
 from app.models.show import Show
 from app.models.user import User
 from app.schemas.booking import BookedSeat, BookingCreate, BookingOut, Customer, PaymentSubmit
-from app.services import cinema_link, show_service
+from app.services import cinema_link, notifications, show_service
 from app.services.booking_holds import expire_stale_holds
 
 _REF_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no 0/O or 1/I, easy to read out
@@ -357,7 +357,9 @@ def submit_payments(db: Session, refs: list[str], user: User, data: PaymentSubmi
         raise
     for booking in bookings.values():
         db.refresh(booking)
-    return [bookings[ref] for ref in refs]
+    ordered = [bookings[ref] for ref in refs]
+    notifications.send([notifications.payment_received(ordered)])
+    return ordered
 
 
 def _payment_group(db: Session, booking: Booking) -> list[Booking]:
@@ -401,6 +403,7 @@ def approve_payment(db: Session, ref: str, admin: User) -> Booking:
         b.payment_note = None
     db.commit()
     db.refresh(booking)
+    notifications.send([notifications.booking_confirmed(group)])
     return booking
 
 
@@ -438,6 +441,7 @@ def reject_payment(
     for b in group:
         cinema_link.release_quietly(db, b)
     db.refresh(booking)
+    notifications.send([notifications.payment_rejected(group, booking.payment_note or "", sold_at_cinema=sold_at_cinema)])
     return booking
 
 
@@ -462,4 +466,6 @@ def cancel_booking(db: Session, ref: str, user: User) -> Booking:
     db.commit()       # DB trigger releases the seats
     cinema_link.release_quietly(db, booking)
     db.refresh(booking)
+    if user.is_admin and booking.user_id != user.id:   # the customer didn't do it: tell them
+        notifications.send([notifications.booking_cancelled(booking, show_called_off=False)])
     return booking

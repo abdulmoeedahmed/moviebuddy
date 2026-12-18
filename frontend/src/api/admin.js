@@ -5,11 +5,20 @@ import { api } from './client.js';
 export const adminApi = {
   stats: (days = 7) => api('/admin/stats', { query: { days } }),
   waitlist: () => api('/admin/waitlist'),
+  // launch day: "MovieBuddy is open" to everyone not e-mailed yet (400 per press)
+  launchEmail: () => api('/admin/waitlist/launch-email', { method: 'POST' }),
 
   // Advance booking: coming-soon films, opened cinema by cinema
   advanceBooking: () => api('/admin/advance-booking'),
   openAdvance: (slug, cinemaId) => api(`/admin/advance-booking/${slug}/${cinemaId}`, { method: 'PUT' }),
   closeAdvance: (slug, cinemaId) => api(`/admin/advance-booking/${slug}/${cinemaId}`, { method: 'DELETE' }),
+  // Cinema listings: showtimes read from the cinemas' websites every morning
+  listings: () => api('/admin/listings'),
+  checkListings: () => api('/admin/listings/run', { method: 'POST' }),
+  linkTitle: (titleKey, movieSlug) => api('/admin/listings/titles/link', { method: 'POST', body: { title_key: titleKey, movie_slug: movieSlug } }),
+  ignoreTitle: (titleKey) => api('/admin/listings/titles/ignore', { method: 'POST', body: { title_key: titleKey } }),
+  addFilmFromTitle: (titleKey, title, certificate) =>
+    api('/admin/listings/titles/create', { method: 'POST', body: { title_key: titleKey, title, certificate } }),
 
   // Movies
   listMovies: (query) => api('/movies', { query }),

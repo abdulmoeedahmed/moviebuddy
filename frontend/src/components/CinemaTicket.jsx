@@ -40,7 +40,7 @@ export default function CinemaTicket({ booking }) {
             <span className="cticket__beam" aria-hidden="true" />
             <ReelMark className="cticket__logo" />
             <div className="cticket__titles">
-              <p className="cticket__label">Now showing</p>
+              <p className="cticket__label">{show.movie.status === 'coming_soon' ? 'Advance booking' : 'Now showing'}</p>
               <h1 className="cticket__movie">{show.movie.title}</h1>
             </div>
           </div>

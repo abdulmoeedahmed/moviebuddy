@@ -8,6 +8,7 @@ import MovieGrid from '../components/MovieGrid.jsx';
 import FeatureCard from '../components/FeatureCard.jsx';
 import Founders from '../components/Founders.jsx';
 import Toast from '../components/Toast.jsx';
+import { useNotifyMe } from '../components/NotifyMe.jsx';
 import TitleSuggestions from '../components/TitleSuggestions.jsx';
 import Marquee from '../components/Marquee.jsx';
 import LoadingState, { ErrorState } from '../components/LoadingState.jsx';
@@ -64,10 +65,8 @@ export default function Home() {
   const filteredNowShowing = useMovieSearch(nowShowing, '', genre);
 
   const handleBook = useCallback((movie) => navigate(`/movies/${movie.slug}`), [navigate]);
-  const handleNotify = useCallback(
-    (movie) => setToast({ icon: 'bell', text: `We'll let you know when “${movie.title}” opens for booking.` }),
-    []
-  );
+  const notify = useNotifyMe(setToast);   // "Notify me": e-mailed once booking opens
+  const handleNotify = notify.ask;
   const closeToast = useCallback(() => setToast(''), []);
 
   if (loading && !data) {
@@ -193,7 +192,8 @@ export default function Home() {
         </section>
       </div>
 
-      <Toast message={toast} onClose={closeToast} />
+      {notify.dialog}
+      <Toast message={toast} onClose={closeToast} duration={4500} />
     </>
   );
 }

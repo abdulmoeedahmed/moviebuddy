@@ -17,3 +17,4 @@ class WaitlistEntry(Base):
     favourite_cinema: Mapped[str | None] = mapped_column(String(100))
     source: Mapped[str | None] = mapped_column(String(40))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    launch_emailed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # migration 025

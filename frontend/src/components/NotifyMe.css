@@ -1,0 +1,4 @@
+.notify { display: grid; gap: 16px; }
+.notify__lead { margin: 0; color: var(--muted); line-height: 1.6; }
+.notify__lead strong { color: var(--text); }
+.notify .btn { justify-self: start; }

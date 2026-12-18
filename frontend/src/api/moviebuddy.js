@@ -69,6 +69,9 @@ export const moviesApi = {
   get: async (slug) => toMovie(await api(`/movies/${encodeURIComponent(slug)}`)),
   genres: () => api('/movies/genres'),
   suggest: (q, limit = 6, signal) => api('/movies/suggest', { query: { q, limit }, signal }),
+  // "Notify me": signed-in customers can leave the e-mail out
+  notify: (slug, email) =>
+    api(`/movies/${encodeURIComponent(slug)}/notify`, { method: 'POST', body: email ? { email } : {} }),
 };
 
 // ------------------------------------------------------------- cinemas --

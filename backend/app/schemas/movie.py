@@ -9,6 +9,7 @@ from typing import Annotated, Literal
 from pydantic import (
     BaseModel,
     ConfigDict,
+    EmailStr,
     Field,
     HttpUrl,
     StringConstraints,
@@ -156,3 +157,19 @@ class MovieOut(BaseModel):
     @field_serializer("rating")
     def rating_as_float(self, v: Decimal | None) -> float | None:
         return None if v is None else float(v)
+
+
+class MovieAlertIn(BaseModel):
+    """'Notify me': signed-in customers can leave the e-mail out (their account's is used)."""
+
+    email: EmailStr | None = None
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def clean_email(cls, v):
+        return (v.strip().lower() or None) if isinstance(v, str) else v
+
+
+class MovieAlertOut(BaseModel):
+    email: str
+    already: bool = Field(description="This e-mail had already asked about this film")

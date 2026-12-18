@@ -27,6 +27,7 @@ if urlsplit(TEST_DB_URL).path.lstrip("/") == urlsplit(
     raise RuntimeError("TEST_DATABASE_URL must point at a different database than DATABASE_URL.")
 os.environ["DATABASE_URL"] = TEST_DB_URL
 os.environ["HOLD_SWEEP_INTERVAL_SECONDS"] = "0"   # tests trigger expiry explicitly
+os.environ["LISTINGS_DAILY"] = "false"             # never read the real cinema websites in tests
 
 from fastapi.testclient import TestClient  # noqa: E402
 

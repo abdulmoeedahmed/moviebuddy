@@ -17,6 +17,8 @@ PyJWT==2.15.1
 bcrypt==4.2.1
 python-multipart==0.0.34   # needed for the OAuth2 form login used by Swagger UI
 
+# Fetching the cinemas' showtimes (also used by the tests' client)
+httpx==0.28.1
+
 # Testing
 pytest==9.2.0
-httpx==0.28.1

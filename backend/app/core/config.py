@@ -44,6 +44,7 @@ class Settings(BaseSettings):
     max_seats_per_booking: int = 10
     cancellation_cutoff_minutes: int = 120    # confirmed bookings can be cancelled until this long before the show
     hold_sweep_interval_seconds: int = 60     # background release of expired holds; 0 disables it
+    listings_daily: bool = True               # read the cinemas' showtimes every morning (app.services.listings)
 
     # Comma-separated list of allowed frontend origins (only needed when the website
     # is hosted on a different domain than the API)

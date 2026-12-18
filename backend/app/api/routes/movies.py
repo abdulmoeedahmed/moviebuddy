@@ -2,13 +2,14 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Path, Query, Response, status
+from fastapi import APIRouter, Path, Query, Request, Response, status
 from pydantic import BaseModel
 
-from app.api.deps import AdminUser, DbSession
+from app.api.deps import AdminUser, DbSession, OptionalUser
+from app.core import rate_limit
 from app.core.config import get_settings
 from app.schemas.common import ErrorResponse, Page
-from app.schemas.movie import SLUG_PATTERN, MovieCreate, MovieOut, MovieStatus, MovieUpdate
+from app.schemas.movie import SLUG_PATTERN, MovieAlertIn, MovieAlertOut, MovieCreate, MovieOut, MovieStatus, MovieUpdate
 from app.services import movie_service
 from app.services.movie_service import MovieSort
 
@@ -117,3 +118,15 @@ def update_movie(slug: SlugPath, data: MovieUpdate, db: DbSession, _: AdminUser)
 def delete_movie(slug: SlugPath, db: DbSession, _: AdminUser) -> Response:
     movie_service.delete_movie(db, slug)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/{slug}/notify",
+    response_model=MovieAlertOut,
+    status_code=status.HTTP_201_CREATED,
+    responses={404: {"model": ErrorResponse}, 422: {"model": ErrorResponse}, 429: {"model": ErrorResponse}},
+    summary="Notify me: e-mail this address once the film can be booked",
+)
+def notify_me(slug: SlugPath, data: MovieAlertIn, request: Request, db: DbSession, user: OptionalUser) -> MovieAlertOut:
+    rate_limit.check_alert_allowed(request)
+    return movie_service.add_alert(db, slug, data.email, user)

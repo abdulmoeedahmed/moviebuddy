@@ -5,7 +5,7 @@ from fastapi import APIRouter, Request, Response, status
 from app.api.deps import AdminUser, DbSession
 from app.core import rate_limit
 from app.schemas.common import ErrorResponse
-from app.schemas.waitlist import WaitlistAdminOut, WaitlistCount, WaitlistJoin, WaitlistJoined
+from app.schemas.waitlist import LaunchEmailResult, WaitlistAdminOut, WaitlistCount, WaitlistJoin, WaitlistJoined
 from app.services import waitlist_service
 
 router = APIRouter(tags=["Waitlist"])
@@ -41,3 +41,13 @@ def admin_waitlist_csv(db: DbSession, _: AdminUser):
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": 'attachment; filename="moviebuddy-waitlist.csv"'},
     )
+
+
+@router.post(
+    "/admin/waitlist/launch-email",
+    response_model=LaunchEmailResult,
+    responses=_ADMIN,
+    summary="Launch day: e-mail everyone on the waitlist that MovieBuddy is open (admin)",
+)
+def admin_launch_email(db: DbSession, _: AdminUser):
+    return waitlist_service.send_launch_emails(db)

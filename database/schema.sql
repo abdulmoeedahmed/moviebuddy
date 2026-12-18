@@ -14,6 +14,9 @@ BEGIN;
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
 DROP VIEW  IF EXISTS v_show_seat_availability;
+DROP TABLE IF EXISTS listing_titles CASCADE;
+DROP TABLE IF EXISTS listing_runs CASCADE;
+DROP TABLE IF EXISTS movie_alerts CASCADE;
 DROP TABLE IF EXISTS advance_bookings CASCADE;
 DROP TABLE IF EXISTS waitlist CASCADE;
 DROP TABLE IF EXISTS hall_online_seats CASCADE;
@@ -223,6 +226,7 @@ CREATE TABLE bookings (
   payment_submitted_at TIMESTAMPTZ,       -- set while the payment waits for an admin
   payment_note         VARCHAR(200),      -- e.g. why a payment was rejected
   payment_group        VARCHAR(12),       -- bookings paid with one transfer share this (first booking_ref)
+  reminder_sent_at     TIMESTAMPTZ,       -- "your show is today" e-mail sent (migration 025)
   confirmed_at  TIMESTAMPTZ,
   cancelled_at  TIMESTAMPTZ,
   checked_in_at TIMESTAMPTZ,                -- first scan of the e-ticket QR at the door
@@ -429,6 +433,7 @@ CREATE TABLE waitlist (
   favourite_cinema VARCHAR(100),
   source           VARCHAR(40),
   created_at       TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  launch_emailed_at TIMESTAMPTZ,                                   -- "MovieBuddy is open" e-mail sent (migration 025)
   CONSTRAINT uq_waitlist_email UNIQUE (email),
   CONSTRAINT ck_waitlist_email_lower CHECK (email = lower(email))
 );
@@ -445,3 +450,42 @@ CREATE TABLE advance_bookings (
   CONSTRAINT uq_advance_bookings UNIQUE (movie_id, cinema_id)
 );
 CREATE INDEX ix_advance_bookings_cinema ON advance_bookings (cinema_id);
+
+-- =============================================================================
+-- "Notify me" (migration 025): e-mailed once when the film opens for booking.
+-- =============================================================================
+CREATE TABLE movie_alerts (
+  id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  movie_id    BIGINT       NOT NULL REFERENCES movies(id) ON DELETE CASCADE,
+  email       VARCHAR(255) NOT NULL,
+  user_id     BIGINT       REFERENCES users(id) ON DELETE SET NULL,
+  created_at  TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  sent_at     TIMESTAMPTZ,
+  CONSTRAINT uq_movie_alerts UNIQUE (movie_id, email),
+  CONSTRAINT ck_movie_alerts_email_lower CHECK (email = lower(email))
+);
+CREATE INDEX ix_movie_alerts_unsent ON movie_alerts (movie_id) WHERE sent_at IS NULL;
+
+-- =============================================================================
+-- Cinema listings (migration 026): showtimes read from the cinemas' websites.
+-- =============================================================================
+CREATE TABLE listing_runs (
+  id           BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  started_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  finished_at  TIMESTAMPTZ,
+  trigger      VARCHAR(10) NOT NULL DEFAULT 'daily' CHECK (trigger IN ('daily', 'admin')),
+  ok           BOOLEAN,
+  summary      JSONB       NOT NULL DEFAULT '{}'
+);
+CREATE INDEX ix_listing_runs_started ON listing_runs (started_at DESC);
+
+CREATE TABLE listing_titles (
+  title_key    VARCHAR(200) PRIMARY KEY,              -- normalised title, e.g. 'avengers doomsday'
+  sample_title VARCHAR(255) NOT NULL,                 -- as a cinema wrote it
+  movie_id     BIGINT       REFERENCES movies(id) ON DELETE SET NULL,
+  ignored      BOOLEAN      NOT NULL DEFAULT false,
+  sources      TEXT[]       NOT NULL DEFAULT '{}',    -- which cinemas list it
+  details      JSONB        NOT NULL DEFAULT '{}',    -- poster, runtime, release date... when published
+  first_seen   TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  last_seen    TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
