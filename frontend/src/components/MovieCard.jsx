@@ -8,7 +8,7 @@ import './MovieCard.css';
  * like the inspiration's "NOTES ON VISION · 12 IMAGES".
  * Hover: the poster zooms slightly and an orange "Book tickets" bar slides up.
  * Coming-soon films show their release date and a "Notify me" link instead, unless a
- * cinema has opened advance booking: then "Book tickets" (these films have their own home section).
+ * cinema has opened advance booking: then an "Advance booking" tag and "Book tickets".
  */
 export default function MovieCard({ movie, onNotify }) {
   const isComingSoon = movie.status === 'coming_soon';
@@ -20,6 +20,7 @@ export default function MovieCard({ movie, onNotify }) {
       <Link to={href} className="movie-card__media" aria-label={`${movie.title} - details and showtimes`}>
         <Poster movie={movie} />
         <span className="movie-card__cert">{movie.certificate}</span>
+        {advance && <span className="movie-card__advance">Advance booking</span>}
         <span className="movie-card__hover" aria-hidden="true">
           {isComingSoon && !advance ? 'View details' : 'Book tickets'} <span>→</span>
         </span>

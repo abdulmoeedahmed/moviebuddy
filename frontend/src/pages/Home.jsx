@@ -41,17 +41,14 @@ export default function Home() {
 
   const movies = data?.movies ?? [];
   const nowShowing = useMemo(() => movies.filter((m) => m.status === 'now_showing'), [movies]);
-  // coming soon, but some cinemas already sell them: their own section (hidden when empty)
-  const byRelease = (a, b) => a.releaseDate.localeCompare(b.releaseDate);
-  const advance = useMemo(
-    () => movies.filter((m) => m.status === 'coming_soon' && m.advanceCinemas.length > 0).sort(byRelease),
-    [movies]
-  );
   const comingSoon = useMemo(
-    () => movies.filter((m) => m.status === 'coming_soon' && m.advanceCinemas.length === 0).sort(byRelease),
+    () =>
+      movies
+        .filter((m) => m.status === 'coming_soon')
+        // films you can already book ahead come first, then by release date
+        .sort((a, b) => (b.advanceCinemas.length > 0) - (a.advanceCinemas.length > 0) || a.releaseDate.localeCompare(b.releaseDate)),
     [movies]
   );
-  const shift = advance.length > 0 ? 1 : 0;   // section numbers after it move up by one
 
   const debouncedQuery = useDebounce(query.trim(), 300);
   const isSearching = query.trim().length > 0;
@@ -150,22 +147,10 @@ export default function Home() {
               />
             </section>
 
-            {advance.length > 0 && (
-              <section className="home__section" id="advance-booking" aria-labelledby="advance-title">
-                <SectionHeader
-                  id="advance-title"
-                  index={2}
-                  title="Advance Booking"
-                  subtitle="Not out yet, but you can book now"
-                />
-                <MovieGrid movies={advance} layout="row" onBook={handleBook} />
-              </section>
-            )}
-
             <section className="home__section" id="coming-soon" aria-labelledby="soon-title">
               <SectionHeader
                 id="soon-title"
-                index={2 + shift}
+                index={2}
                 title="Coming Soon"
                 subtitle="Get notified when bookings open"
               />
@@ -180,7 +165,7 @@ export default function Home() {
         )}
 
         <section className="home__section" id="features" aria-labelledby="features-title">
-          <SectionHeader id="features-title" index={3 + shift} title="Why MovieBuddy" />
+          <SectionHeader id="features-title" index={3} title="Why MovieBuddy" />
           <div className="home__features">
             <FeatureCard number={1} title="Pick your seats">
               See the live seat map and choose exactly where you want to sit.
@@ -200,7 +185,7 @@ export default function Home() {
         <section className="home__section" id="founders" aria-labelledby="founders-title">
           <SectionHeader
             id="founders-title"
-            index={4 + shift}
+            index={4}
             title="Meet the Founders"
             subtitle="The people behind MovieBuddy"
           />
